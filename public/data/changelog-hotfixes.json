@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-02",
+    "title": "Dashboard functionality fixes",
+    "items": [
+      "Fixed the Logs tab live status preview by sharing its renderer with the dashboard controller.",
+      "Prevented duplicate save and discard listeners when switching persistent dashboard tabs."
+    ]
+  },
+  {
     "date": "2026-11-08",
     "title": "Command directory layout fixes",
     "items": [
