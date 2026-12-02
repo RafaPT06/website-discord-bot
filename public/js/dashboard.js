@@ -1,7 +1,7 @@
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
 import { renderSettingsView } from './pages/dashboard/Settings.js';
-import { renderLogsPage } from './pages/dashboard/Logs.js';
+import { renderLogsPage, logStatus } from './pages/dashboard/Logs.js';
 import { renderModerationPage } from './pages/dashboard/Moderation.js';
 import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
@@ -1004,7 +1004,9 @@ async function saveDirtyTabs(guildId) {
 }
 function attachGlobalSaveBar(server) {
   const host = document.querySelector('[data-server-save-host]');
-  host?.addEventListener('click', async (event) => {
+  if (!host || host.dataset.saveHandlerAttached === 'true') return;
+  host.dataset.saveHandlerAttached = 'true';
+  host.addEventListener('click', async (event) => {
     const save = event.target.closest('[data-save-drafts]');
     const discard = event.target.closest('[data-discard-drafts]');
     if (save) await saveDirtyTabs(server.id);
