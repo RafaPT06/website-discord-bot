@@ -5,7 +5,8 @@
     "items": [
       "Aligned core dashboard cards, form controls and preview spacing with shared design tokens.",
       "Changed core feature and leveling reward grids to respond to available content width.",
-      "Added responsive card-boundary checks for all six core tabs."
+      "Added responsive card-boundary checks for all six core tabs.",
+      "Simplified the outer tab grid to one bounded column, retaining independent nested feature grids and improving overflow test diagnostics."
     ]
   },
   {
