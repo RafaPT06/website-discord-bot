@@ -1,6 +1,6 @@
 .starboard-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(18rem, 0.8fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
   gap: clamp(1rem, 2vw, 1.5rem);
   align-items: start;
 }
