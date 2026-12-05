@@ -188,3 +188,37 @@ test('Legacy light theme preference cannot change the dashboard theme', async ({
   expect(await page.evaluate(() => localStorage.getItem('meowzTheme'))).toBeNull();
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowzDashboardPreferences')).theme)).toBeUndefined();
 });
+
+test('Public pages and command details fit the viewport', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.route('**/api/bot-commands', route => route.fulfill({
+    json: { ok: true, commands: [
+      { name: 'ping', category: 'Utility', description: 'Check bot latency.', visibility: 'public', options: [] },
+      { name: 'rank', category: 'Leveling', description: 'Show your server rank.', visibility: 'public', options: [{ name: 'member', description: 'Choose a member', required: false }] }
+    ] }
+  }));
+  for (const [url, marker] of [['/', '.bot-card'], ['/docs', '.meowz-command-card'], ['/changelog', '[data-changelog-hotfixes] .changelog-card']]) {
+    await page.goto(url);
+    await expect(page.locator(marker).first()).toBeVisible();
+    await expect(page.locator('body')).toHaveClass(/public-site/);
+    await expect.poll(async () => page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return Array.from(document.querySelectorAll('.nav[data-global-navbar], .footer-card, .section, .bot-card, .meowz-command-card, .changelog-card'))
+        .filter(el => el.getClientRects().length)
+        .filter(el => { const r = el.getBoundingClientRect(); return r.left < -2 || r.right > width + 2; })
+        .map(el => el.className);
+    }), { message: url + ' public page bounds' }).toEqual([]);
+    if (url === '/docs') {
+      await page.locator('[data-command-search]').fill('rank');
+      await expect(page.locator('.meowz-command-card')).toHaveCount(1);
+      await page.locator('.meowz-command-card').click();
+      await expect(page.locator('[data-command-detail]')).toBeVisible();
+      await expect(page.locator('[data-command-detail] h3')).toHaveText('/rank');
+      await page.locator('[data-command-detail-close]').click();
+      await expect(page.locator('[data-command-detail]')).not.toBeVisible();
+    }
+    await page.screenshot({ path: test.info().outputPath((url === '/' ? 'home' : url.slice(1)) + '-public.png'), fullPage: true });
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
