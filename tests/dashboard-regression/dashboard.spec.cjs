@@ -140,14 +140,13 @@ test('Core dashboard cards fit their available content width', async ({ page }) 
     await page.goto(base + '#' + section);
     const host = page.locator('.dash-tab-content');
     await expect(host.locator(marker).first()).toBeVisible();
-    const overflowing = await host.evaluate(root => {
+    await expect.poll(async () => host.evaluate(root => {
       const outer = root.getBoundingClientRect();
       return Array.from(root.querySelectorAll('.dash-card, .dash-preview, .dash-reward-editor'))
         .filter(el => el.getClientRects().length)
         .filter(el => { const r = el.getBoundingClientRect(); return r.left < outer.left - 2 || r.right > outer.right + 2; })
-        .map(el => el.className);
-    });
-    expect(overflowing, section).toEqual([]);
+        .map(el => ({ className: el.className, left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right, hostLeft: outer.left, hostRight: outer.right }));
+    }), { message: section + ' card bounds' }).toEqual([]);
     await page.screenshot({ path: test.info().outputPath(section + '.png'), fullPage: true });
   }
 });
