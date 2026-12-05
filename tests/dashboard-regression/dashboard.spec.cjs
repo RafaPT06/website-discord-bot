@@ -89,7 +89,7 @@ test('Shared dashboard styles and responsive card bounds', async ({ page }) => {
     });
   });
   expect(bounds).toBeTruthy();
-  await page.screenshot({ path: test.info().outputPath('avatar-tracker.png'), fullPage: true });
+  await page.screenshot({ path: test.info().outputPath('avatar-tracker.png'), fullPage: true, animations: 'disabled' });
 });
 
 test('Server switcher uses fake demo servers and stays within the viewport', async ({ page }) => {
@@ -105,7 +105,7 @@ test('Server switcher uses fake demo servers and stays within the viewport', asy
   const bounds = await menu.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(-1);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
-  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), fullPage: true });
+  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), fullPage: true, animations: 'disabled' });
   await menu.locator('[data-server-switcher-close]').click();
   await expect(menu).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -123,7 +123,7 @@ test('Mobile navigation surface has a bounded scroll area', async ({ page }) => 
   await expect(surface).toBeVisible();
   const bounds = await surface.boundingBox();
   expect(bounds.height).toBeLessThanOrEqual(page.viewportSize().height + 1);
-  await page.screenshot({ path: test.info().outputPath('navigation.png'), fullPage: true });
+  await page.screenshot({ path: test.info().outputPath('navigation.png'), fullPage: true, animations: 'disabled' });
   await page.locator('[data-menu-close]').click();
   await expect(page.locator('[data-mobile-nav-dialog]')).not.toBeVisible();
 });
@@ -148,7 +148,7 @@ test('Core dashboard cards fit their available content width', async ({ page }) 
         .filter(el => { const r = el.getBoundingClientRect(); return r.left < outer.left - 2 || r.right > outer.right + 2; })
         .map(el => ({ className: el.className, left: el.getBoundingClientRect().left, right: el.getBoundingClientRect().right, hostLeft: outer.left, hostRight: outer.right }));
     }), { message: section + ' card bounds' }).toEqual([]);
-    await page.screenshot({ path: test.info().outputPath(section + '.png'), fullPage: true });
+    await page.screenshot({ path: test.info().outputPath(section + '.png'), fullPage: true, animations: 'disabled' });
   }
 });
 
@@ -171,7 +171,7 @@ test('Extended feature cards and controls fit the dashboard', async ({ page }) =
         .map(node => ({ tag: node.tagName, className: node.className, left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right }))
         .filter(rect => rect.left < bounds.left - 2 || rect.right > bounds.right + 2);
     }), { message: section + ' feature bounds' }).toEqual([]);
-    await page.screenshot({ path: test.info().outputPath(section + '-feature.png'), fullPage: true });
+    await page.screenshot({ path: test.info().outputPath(section + '-feature.png'), fullPage: true, animations: 'disabled' });
   }
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
@@ -215,11 +215,11 @@ test('Public pages and command details fit the viewport', async ({ page }) => {
       await page.locator('.meowz-command-card').click();
       await expect(page.locator('[data-command-detail]')).toBeVisible();
       await expect(page.locator('[data-command-detail] h3')).toHaveText('/rank');
-      await page.screenshot({ path: test.info().outputPath('command-detail.png'), fullPage: true });
+      await page.screenshot({ path: test.info().outputPath('command-detail.png'), fullPage: true, animations: 'disabled' });
       await page.locator('[data-command-detail-close]').click();
       await expect(page.locator('[data-command-detail]')).not.toBeVisible();
     }
-    await page.screenshot({ path: test.info().outputPath((url === '/' ? 'home' : url.slice(1)) + '-public.png'), fullPage: true });
+    await page.screenshot({ path: test.info().outputPath((url === '/' ? 'home' : url.slice(1)) + '-public.png'), fullPage: true, animations: 'disabled' });
   }
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
@@ -241,4 +241,20 @@ test('Demo landing and settings remain responsive', async ({ page }) => {
   }
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
+});
+
+test('Desktop sidebar and main content occupy their intended columns', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'desktop', 'Desktop grid only');
+  await isolate(page);
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  await expect.poll(async () => page.locator('.dash-shell').evaluate(shell => {
+    const rail = shell.querySelector(':scope > .dash-sidebar').getBoundingClientRect();
+    const main = shell.querySelector(':scope > .dash-main').getBoundingClientRect();
+    const banner = shell.querySelector(':scope > .demo-banner').getBoundingClientRect();
+    const card = shell.querySelector('[data-settings-form="logs"]').getBoundingClientRect();
+    return rail.left <= 2 && rail.right <= main.left + 2 && main.left >= banner.left - 32 &&
+      main.top >= banner.bottom - 2 && card.top < window.innerHeight && rail.width < main.width;
+  })).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('desktop-shell.png'), fullPage: true, animations: 'disabled' });
 });
