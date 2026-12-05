@@ -240,9 +240,21 @@ export function initCustomSelects() {
   bindEvents();
   if (observer || !document.body) return;
   observer = new MutationObserver((mutations) => {
-    mutations.forEach((mutation) => mutation.addedNodes.forEach((node) => {
-      if (node.nodeType === Node.ELEMENT_NODE) scan(node);
-    }));
+    const changed = new Set();
+    mutations.forEach(mutation => {
+      const select = (mutation.target.nodeType === Node.TEXT_NODE ? mutation.target.parentElement : mutation.target).closest?.('select[data-meowz-select-ready="true"]');
+      if (select) changed.add(select);
+      mutation.addedNodes.forEach(node => {
+        if (node.nodeType === Node.ELEMENT_NODE) scan(node);
+      });
+    });
+    changed.forEach(select => {
+      const root = findRoot(select);
+      if (!root || !select.isConnected) return;
+      close(root);
+      renderOptions(select, root);
+      sync(select);
+    });
   });
-  observer.observe(document.body, { childList: true, subtree: true });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'label', 'value', 'selected'], characterData: true });
 }

@@ -104,13 +104,13 @@ async function loadPlayer(id, host, force = false) {
     root.querySelector('[data-player-current]').textContent = data.current?.title || 'Nothing playing';
     const selector = root.querySelector('[data-player-track]');
     const previous = selector.value;
-    selector.innerHTML = '<option value="">Select a track</option>' + (data.tracks || []).map(track =>
+    selector.innerHTML = '<option value="">' + (data.tracks?.length ? 'Select a track' : 'No tracks available') + '</option>' + (data.tracks || []).map(track =>
       '<option value="' + escapeHtml(track.id) + '">' + escapeHtml(track.title) + '</option>').join('');
     if ([...selector.options].some(option => option.value === previous)) selector.value = previous;
     root.querySelector('[data-player-queue-list]').innerHTML = (data.queue || []).map(track => '<li>' + escapeHtml(track.title) + '</li>').join('') || '<li>Queue is empty</li>';
     if (!demo() && !data.tracks?.length) message.textContent = 'No tracks configured. Set MEOWZ_MUSIC_DIR on the bot Railway service and provide permitted audio files.';
   } catch (error) {
-    if (root.isConnected) message.textContent = error.message;
+    if (root.isConnected) { message.textContent = error.message; root.querySelector('[data-player-track]').innerHTML = '<option value="">Catalog unavailable</option>'; }
   }
 }
 function bindPlayer(id, host) {

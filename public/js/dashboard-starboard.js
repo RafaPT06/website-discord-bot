@@ -1,3 +1,5 @@
+import { switchField } from './components/forms.js';
+import { getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
 const draftByGuild = new Map();
 const loadedByGuild = new Map();
@@ -100,9 +102,10 @@ async function loadStarboard(guildId) {
 
   const [settingsResult, serverResult] = await Promise.all([
     getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/starboard`),
-    getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}`),
+    getDashboardServer(guildId),
   ]);
   const channels = Array.isArray(serverResult?.server?.channels) ? serverResult.server.channels : [];
+  if (!channels.length && serverResult?.channelErrors?.length) throw new Error(serverResult.channelErrors.join(' · '));
   const data = { settings: normalizeSettings(settingsResult?.settings), channels };
   loadedByGuild.set(guildId, data);
   return data;
@@ -153,7 +156,7 @@ function ensureNavigation() {
 function channelOptions(channels, selected) {
   const usable = channels.filter((channel) => {
     const type = String(channel.typeName ?? channel.type ?? '').toLowerCase();
-    return !type || type.includes('text') || type === '0' || type.includes('announcement');
+    return !type || type.includes('text') || ['0', '5'].includes(type) || type.includes('announcement');
   });
   return '<option value="">Choose a channel</option>' + usable.map((channel) => {
     const id = String(channel.id || '');
@@ -189,7 +192,7 @@ function pageMarkup(guildId, data, state) {
     ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>Preview Starboard safely. Real settings cannot be changed here.</span></div>' : ''}
     <form class="dash-card dash-form-card" data-starboard-form>
       <div class="dash-card-head"><div><span>Starboard</span><h2>Highlight the best messages</h2><p>Repost messages that reach a reaction threshold into a dedicated channel.</p></div><b class="status ${settings.enabled ? 'enabled' : 'disabled'}">${settings.enabled ? 'Enabled' : 'Disabled'}</b></div>
-      <label class="dash-switch"><input type="checkbox" name="enabled" ${settings.enabled ? 'checked' : ''}><span></span><div><strong>Enable Starboard</strong><small>Watch reactions and repost qualifying messages.</small></div></label>
+      ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
       <hr>
       <label class="dash-field"><span>Starboard Channel</span><select name="channelId">${channelOptions(data.channels, settings.channelId)}</select><small>Only Discord text channels can be used.</small></label>
       <label class="dash-field"><span>Reaction Emoji</span><input name="emoji" value="${esc(settings.emoji)}" maxlength="64" autocomplete="off" inputmode="text"><small>Unicode or a Discord custom emoji can be used.</small></label>
