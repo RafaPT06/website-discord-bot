@@ -22,6 +22,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Dashboard browser regression
         run: npx playwright test --config playwright.dashboard.config.cjs
+      - name: Retain visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: meowz-visual-review
+          path: test-results/**/*.png
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
