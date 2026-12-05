@@ -44,3 +44,31 @@ test('Core tabs render without runtime errors', async ({ page }) => {
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Extended demo tabs render with no API writes', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  for (const [section, marker] of [
+    ['avatar-tracker', '[data-avatar-page]'],
+    ['starboard', '[data-starboard-page]'],
+    ['backups', '[data-backups-page]'],
+    ['server-layout', '[data-server-layout-page]'],
+    ['music-voice', '[data-music-voice-page]']
+  ]) {
+    await page.goto(base + '#' + section);
+    await expect(page.locator(marker)).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Avatar Tracker demo controls are disabled', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#avatar-tracker');
+  const root = page.locator('[data-avatar-page]');
+  await expect(root).toBeVisible();
+  await expect(root.locator('input[name="user"]')).toBeDisabled();
+  await expect(root.locator('select[name="channelId"]')).toBeDisabled();
+  await expect(root.locator('[data-avatar-save]').first()).toBeDisabled();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
