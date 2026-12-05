@@ -1,7 +1,7 @@
 .backups-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: clamp(1rem, 2vw, 1.5rem);
+  gap: var(--mz-card-gap);
   align-items: start;
 }
 
@@ -41,14 +41,14 @@
   display: grid;
   gap: 0.2rem;
   padding: 0.85rem 0.9rem;
-  border: 1px solid rgba(139, 92, 246, 0.2);
-  border-radius: 0.9rem;
-  background: linear-gradient(145deg, rgba(139, 92, 246, 0.08), rgba(34, 211, 238, 0.03));
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-radius);
+  background: var(--mz-field);
 }
 
 .backup-timeline small,
 .backup-timeline span {
-  color: var(--muted, #aab1c5);
+  color: var(--mz-muted);
 }
 
 .backup-timeline strong {
@@ -68,7 +68,7 @@
   border-color: rgba(248, 113, 113, 0.35);
 }
 
-@media (max-width: 900px) {
+@container (max-width: 52rem) {
   .backups-layout {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -78,7 +78,7 @@
   }
 }
 
-@media (max-width: 620px) {
+@container (max-width: 38rem) {
   .backup-status-head {
     align-items: stretch;
     flex-direction: column;
