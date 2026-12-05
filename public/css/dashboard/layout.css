@@ -181,9 +181,9 @@ body.dashboard-app-body .dash-simulation-actions > button {
 }
 
 /* Place the long Leveling preview beside the form, then use the full width for simulation. */
-@media (min-width: 1100px) {
+@container (min-width: 52rem) {
   body.dashboard-app-body [data-settings-form="leveling"] {
-    grid-template-columns: minmax(0, .96fr) minmax(26rem, 1.04fr) !important;
+    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr) !important;
     grid-auto-flow: row;
     gap: clamp(1.1rem, 1.8vw, 1.6rem) !important;
   }
@@ -321,7 +321,7 @@ body.dashboard-app-body .dash-simulation-actions > button {
   color: rgba(235, 240, 255, .78) !important;
 }
 
-@media (max-width: 1099px) {
+@container (width < 52rem) {
   body.dashboard-app-body [data-settings-form="leveling"] > .dash-section-stack {
     display: grid !important;
     gap: 1.35rem;

@@ -99,3 +99,16 @@ body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=check
   max-width: 100%;
   min-height: var(--mz-control-height);
 }
+
+/* Shared settings form rhythm and visible keyboard focus for custom switches. */
+body.dashboard-app-body .dash-tab-content .dash-form-card { gap: 1rem !important; }
+body.dashboard-app-body .dash-tab-content .dash-field { gap: .45rem !important; min-width: 0; margin: 0 !important; }
+body.dashboard-app-body .dash-tab-content .dash-field > span { font-weight: 600; font-size: .875rem; }
+body.dashboard-app-body .dash-tab-content .dash-switch { min-width: 0; gap: .75rem; }
+body.dashboard-app-body .dash-tab-content .dash-switch strong { font-weight: 600; }
+body.dashboard-app-body .dash-tab-content .dash-switch small { color: var(--mz-muted); overflow-wrap: anywhere; }
+body.dashboard-app-body .dash-switch input:focus-visible + i { outline: 2px solid var(--mz-accent); outline-offset: 3px; }
+body.dashboard-app-body .dash-switch input:checked + i { background: var(--mz-accent) !important; }
+body.dashboard-app-body .dash-switch input:disabled + i { opacity: .55; }
+body.dashboard-app-body .dash-tab-content .dash-variable-row > div { display: flex; flex-wrap: wrap; gap: .4rem; }
+body.dashboard-app-body .dash-tab-content .dash-field textarea { resize: vertical; min-height: 7rem !important; }
