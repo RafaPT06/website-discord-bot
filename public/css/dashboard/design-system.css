@@ -18,6 +18,8 @@ body.dashboard-app-body {
   --mz-focus: rgba(120, 180, 168, .45);
   --mz-radius: .75rem;
   --mz-card-gap: 1.25rem;
+  --mz-card-padding: clamp(1rem, 1.8vw, 1.5rem);
+  --mz-control-height: 2.75rem;
   --bg: var(--mz-bg);
   --panel: var(--mz-surface);
   --panel-strong: var(--mz-raised);

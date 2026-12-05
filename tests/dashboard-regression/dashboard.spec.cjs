@@ -72,3 +72,22 @@ test('Avatar Tracker demo controls are disabled', async ({ page }) => {
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Shared dashboard styles and responsive card bounds', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#avatar-tracker');
+  await expect(page.locator('[data-avatar-page]')).toBeVisible();
+  const styles = await page.evaluate(() => Array.from(document.styleSheets).map(sheet => sheet.href || ''));
+  for (const name of ['design-system', 'controls', 'surfaces', 'avatar-tracker']) {
+    expect(styles.some(url => url.endsWith('/dashboard/' + name + '.css'))).toBeTruthy();
+  }
+  const bounds = await page.locator('[data-avatar-page]').evaluate(root => {
+    const outer = root.getBoundingClientRect();
+    return Array.from(root.querySelectorAll('.dash-card, .avatar-tracker-row')).every(card => {
+      const rect = card.getBoundingClientRect();
+      return rect.left >= outer.left - 1 && rect.right <= outer.right + 1;
+    });
+  });
+  expect(bounds).toBeTruthy();
+  await page.screenshot({ path: test.info().outputPath('avatar-tracker.png'), fullPage: true });
+});

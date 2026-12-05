@@ -1,0 +1,18 @@
+.avatar-tracker-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--mz-card-gap);
+  min-width: 0;
+  align-items: start;
+}
+.avatar-tracker-page > :first-child, .avatar-tracker-page > [role="status"] { grid-column: 1 / -1; }
+.avatar-tracker-form, .avatar-tracker-list, .avatar-tracker-row { display: grid; gap: .85rem; min-width: 0; align-content: start; }
+.avatar-tracker-row { padding: 1rem; border: 1px solid var(--mz-border); border-radius: var(--mz-radius); background: var(--mz-field); }
+.avatar-tracker-row :is(h3,p), .avatar-tracker-form h2, .avatar-tracker-list h2 { margin: 0; overflow-wrap: anywhere; }
+.avatar-tracker-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+.avatar-tracker-actions button { flex: 1 1 7rem; min-width: 0; }
+.avatar-tracker-page .dash-field { min-width: 0; }
+.avatar-tracker-page [role="status"]:empty { display: none; }
+@container (max-width: 44rem) {
+  .avatar-tracker-page { grid-template-columns: minmax(0, 1fr); }
+}

@@ -1,7 +1,6 @@
 /* Shared cards, page headings and mobile layout rhythm. */
 body.dashboard-app-body {
   --mz-heading-space: 1.5rem;
-  --mz-card-padding: clamp(1rem, 1.8vw, 1.5rem);
 }
 body.dashboard-app-body :is(
   .dash-card, .dash-form-card, .dash-feature-card, .dash-simulation-card,
@@ -103,4 +102,14 @@ body.dashboard-app-body .dash-tabs a.is-active {
   ) {
     gap: var(--mz-card-gap) !important;
   }
+}
+
+/* Feature grids respond to the available content width, not the viewport. */
+body.dashboard-app-body .dash-tab-content { container-type: inline-size; }
+body.dashboard-app-body :is(.starboard-layout, .backups-layout, .layout-main-grid, .music-voice-grid) { gap: var(--mz-card-gap); }
+@container (max-width: 44rem) {
+  body.dashboard-app-body :is(.starboard-layout, .backups-layout, .layout-main-grid, .music-voice-grid) { grid-template-columns: minmax(0, 1fr); }
+  body.dashboard-app-body :is(.starboard-layout, .backups-layout) .dash-sticky-column { position: static; }
+  body.dashboard-app-body .layout-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.dashboard-app-body .layout-hero { flex-wrap: wrap; }
 }

@@ -48,20 +48,20 @@ async function render() {
       const type = String(c.typeName ?? c.type ?? '').toLowerCase();
       return !type || type === '0' || type.includes('text') || type.includes('announcement');
     });
-    const rows = (trackers.trackers || []).map(t => `<div class="dash-card" data-avatar-user="${esc(t.userId)}" style="margin-top:12px">
+    const rows = (trackers.trackers || []).map(t => `<div class="avatar-tracker-row" data-avatar-user="${esc(t.userId)}">
       <h3>${esc(t.username)}</h3><p>Roblox ID: ${esc(t.userId)}</p>
-      <label>Notification channel <select data-avatar-channel style="width:100%;padding:12px;margin:8px 0">${options(t.channelId)}</select></label>
-      <label style="display:block;margin:12px 0"><input data-avatar-enabled type="checkbox" ${t.enabled ? 'checked' : ''}> Enabled</label>
-      <button type="button" class="btn btn-primary" data-avatar-save>Save</button>
-      <button type="button" class="btn btn-secondary" data-avatar-remove>Remove</button>
+      <label class="dash-field"><span>Notification channel</span><select data-avatar-channel>${options(t.channelId)}</select></label>
+      <label class="dash-switch"><input data-avatar-enabled type="checkbox" ${t.enabled ? 'checked' : ''}><i></i><span><strong>Enabled</strong></span></label>
+      <div class="avatar-tracker-actions"><button type="button" class="dash-save-btn" data-avatar-save>Save</button>
+      <button type="button" class="dash-secondary-btn" data-avatar-remove>Remove</button></div>
     </div>`).join('');
-    host.innerHTML = `<section class="dash-designer" data-avatar-page>
+    host.innerHTML = `<section class="avatar-tracker-page" data-avatar-page>
       <article class="dash-card"><span>Roblox Avatar Tracker</span><h2>Track Roblox avatar changes</h2><p>Meowz checks every five minutes and notifies your selected Discord channel.</p></article>
-      <form class="dash-card" data-avatar-add style="margin-top:16px"><h2>Add Roblox user</h2>
-      <input name="user" required maxlength="150" placeholder="Username, user ID or profile link" style="width:100%;padding:12px;margin:10px 0">
-      <select name="channelId" required style="width:100%;padding:12px;margin:10px 0">${options('')}</select>
-      <button class="btn btn-primary">Add tracker</button></form>
-      <article class="dash-card" style="margin-top:16px"><h2>Tracked users</h2>${rows || '<p>No users tracked yet.</p>'}</article>
+      <form class="dash-card avatar-tracker-form" data-avatar-add><h2>Add Roblox user</h2>
+      <label class="dash-field"><span>Roblox user</span><input name="user" required maxlength="150" placeholder="Username, user ID or profile link"></label>
+      <label class="dash-field"><span>Notification channel</span><select name="channelId" required>${options('')}</select></label>
+      <button class="dash-save-btn" type="submit">Add tracker</button></form>
+      <article class="dash-card avatar-tracker-list"><h2>Tracked users</h2>${rows || '<p>No users tracked yet.</p>'}</article>
       <p data-avatar-message role="status"></p>
     </section>`;
     if (location.pathname.startsWith('/demo')) host.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
