@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Shared dashboard styling foundation",
+    "items": [
+      "Aligned demo and authenticated dashboard shared design stylesheet loading.",
+      "Refactored Avatar Tracker to use shared cards, form controls and responsive spacing.",
+      "Improved feature grid sizing using available content width and added tablet and responsive card checks."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Extended dashboard regression coverage",
     "items": [
       "Added desktop and mobile smoke tests for Avatar Tracker, Starboard, Backups, Server Layout and Music & Voice.",
