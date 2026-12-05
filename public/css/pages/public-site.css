@@ -1,0 +1,51 @@
+/* Public pages only; dashboard tokens and layouts remain independent. */
+body.public-site {
+  --public-width: 72rem;
+  --public-gutter: clamp(.85rem, 3vw, 2rem);
+  --public-gap: clamp(.85rem, 2vw, 1.25rem);
+  --public-radius: 1rem;
+  --public-padding: clamp(1rem, 2vw, 1.5rem);
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.public-site > main { flex: 1 0 auto; min-width: 0; width: 100%; }
+.public-site > .nav[data-global-navbar],
+.public-site > .footer-card,
+.public-site .section {
+  box-sizing: border-box;
+  width: min(var(--public-width), calc(100% - 2 * var(--public-gutter))) !important;
+  max-width: none;
+  margin-inline: auto !important;
+}
+.public-site > .nav[data-global-navbar] { position: relative; border-radius: var(--public-radius); }
+.public-site > .footer-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem 1rem; padding: var(--public-padding); }
+.public-site > .footer-card p { margin: 0; overflow-wrap: anywhere; }
+.public-site .section { padding-inline: 0; min-width: 0; }
+.public-site .page-header { margin-bottom: var(--public-gap); }
+.public-site .section-heading h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.2; }
+.public-site :is(.feature-card,.bot-card,.stat-card,.changelog-card,.meowz-command-card) { min-width: 0; box-sizing: border-box; border-radius: var(--public-radius); }
+.public-site :is(.feature-card,.changelog-card,.meowz-command-card) { padding: var(--public-padding); overflow-wrap: anywhere; }
+.public-site .feature-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap: var(--public-gap); }
+body.public-site:has(.hero) .hero { width: min(var(--public-width), calc(100% - 2 * var(--public-gutter))); min-height: 0; padding-block: clamp(2.5rem, 7vh, 5rem); gap: clamp(1.5rem, 4vw, 3rem); }
+body.public-site:has(.hero) .stats-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,7rem),1fr)); }
+.public-site .actions { flex-wrap: wrap; }
+.public-site .actions .btn { min-width: 0; max-width: 100%; white-space: normal; }
+.public-site .commands-section .commands-header { flex-wrap: wrap; }
+.public-site .commands-section .command-toolbar { min-width: 0; }
+.public-site .meowz-command-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: var(--public-gap); }
+.public-site .meowz-command-card { min-height: 0; }
+.public-site .commands-section .search-box { min-height: 2.75rem; box-sizing: border-box; }
+.public-site .commands-section .search-box input { min-width: 0; }
+.public-site .commands-section .pagination { flex-wrap: wrap; gap: .4rem; }
+.public-site .command-detail-panel :is(code,p,h3,strong) { overflow-wrap: anywhere; white-space: normal; }
+.public-site .command-detail-panel .detail-option > div { flex-wrap: wrap; }
+.public-site .changelog-list { gap: var(--public-gap); min-width: 0; }
+.public-site .changelog-card-top { flex-wrap: wrap; gap: .5rem; }
+.public-site .change-list li { min-width: 0; overflow-wrap: anywhere; }
+.public-site .change-list li > :last-child { min-width: 0; }
+@media (max-width: 48rem) {
+  .public-site > .footer-card { flex-direction: column; align-items: center; text-align: center; }
+  .public-site .commands-section .command-detail-panel.is-open { max-height: 90dvh; overscroll-behavior: contain; }
+  .public-site .changelog-month-heading { flex-wrap: wrap; }
+}
