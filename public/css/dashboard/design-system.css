@@ -5,17 +5,17 @@
  * feature-specific layout rules remain in their own stylesheets.
  */
 body.dashboard-app-body {
-  --mz-bg: #101113;
-  --mz-rail: #141517;
-  --mz-surface: #1b1c1f;
-  --mz-raised: #232428;
-  --mz-field: #17181b;
-  --mz-border: #33353a;
-  --mz-text: #f2f2f3;
-  --mz-muted: #a4a5ac;
-  --mz-accent: #78b4a8;
-  --mz-accent-hover: #91c6bb;
-  --mz-focus: rgba(120, 180, 168, .45);
+  --mz-bg: #080913;
+  --mz-rail: #0b0e1b;
+  --mz-surface: #15192a;
+  --mz-raised: #20253a;
+  --mz-field: #101424;
+  --mz-border: #343a50;
+  --mz-text: #f7f7fb;
+  --mz-muted: #a7a8b8;
+  --mz-accent: #8b5cf6;
+  --mz-accent-hover: #a78bfa;
+  --mz-focus: rgba(139, 92, 246, .45);
   --mz-radius: .75rem;
   --mz-card-gap: 1.25rem;
   --mz-card-padding: clamp(1rem, 1.8vw, 1.5rem);
@@ -27,9 +27,9 @@ body.dashboard-app-body {
   --muted: var(--mz-muted);
   --border: var(--mz-border);
   --primary: var(--mz-accent);
-  --primary-2: var(--mz-accent-hover);
+  --primary-2: #22d3ee;
   --dash-card-grid-gap: var(--mz-card-gap);
-  --dashboard-floating-bg: rgba(27, 28, 31, .98);
+  --dashboard-floating-bg: rgba(21, 25, 42, .98);
   --dashboard-floating-border: var(--mz-border);
   color: var(--mz-text);
   background: var(--mz-bg);
@@ -48,17 +48,17 @@ body.dashboard-app-body .dash-shell::before {
   box-shadow: none;
 }
 body.dashboard-app-body .dash-sidebar {
-  scrollbar-color: #494c50 transparent;
+  scrollbar-color: #51476b transparent;
 }
 body.dashboard-app-body .dash-sidebar::-webkit-scrollbar-thumb,
 body.dashboard-app-body .dash-sidebar:hover::-webkit-scrollbar-thumb {
-  background: #494c50;
+  background: #51476b;
 }
-body.dashboard-app-body .dash-shell,
+body.dashboard-app-body .dash-shell {
+  background: radial-gradient(circle at 88% 14%, rgba(139,92,246,.13), transparent 38%), radial-gradient(circle at 12% 90%, rgba(34,211,238,.07), transparent 35%), var(--mz-bg) !important;
+}
 body.dashboard-app-body .dash-main,
-body.dashboard-app-body .dash-content {
-  background: var(--mz-bg) !important;
-}
+body.dashboard-app-body .dash-content { background: transparent !important; }
 body.dashboard-app-body :is(.dash-card, .dash-current-server, .dash-help-card, .dashboard-login-card) {
   background: var(--mz-surface);
   background-image: none;
@@ -84,12 +84,12 @@ body.dashboard-app-body .dash-server-switcher-menu {
   box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
 }
 body.dashboard-app-body .dash-switcher-server.is-current {
-  background: rgba(120, 180, 168, .12);
+  background: rgba(139, 92, 246, .12);
   border-color: var(--mz-focus);
 }
 body.dashboard-app-body .dash-switcher-head small,
 body.dashboard-app-body .dash-current-server em {
-  color: var(--mz-accent) !important;
+  color: var(--primary-2) !important;
 }
 body.dashboard-app-body :is(input, textarea, select):focus-visible,
 body.dashboard-app-body :is(button, a):focus-visible {
