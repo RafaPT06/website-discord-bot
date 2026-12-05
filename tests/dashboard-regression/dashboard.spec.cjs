@@ -258,3 +258,22 @@ test('Desktop sidebar and main content occupy their intended columns', async ({ 
   })).toBe(true);
   await page.screenshot({ path: test.info().outputPath('desktop-shell.png'), fullPage: true, animations: 'disabled' });
 });
+
+test('Enhanced dropdown reflects asynchronous native options', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#music-voice');
+  const select = page.locator('[data-player-track]');
+  await expect(select.locator('option[value="demo-song"]')).toHaveCount(1);
+  const trigger = page.locator('[data-player-track] + [data-meowz-select] [data-meowz-select-trigger]');
+  await expect(trigger).toBeVisible();
+  await select.evaluate(el => { el.innerHTML = '<option value="">No tracks available</option>'; });
+  await expect(trigger).toContainText('No tracks available');
+  await select.evaluate(el => { el.innerHTML = '<option value="new">New track</option>'; });
+  await expect(trigger).toContainText('New track');
+});
+test('Starboard uses the shared switch markup', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#starboard');
+  const track = page.locator('[data-starboard-form] .dash-switch input + i');
+  await expect(track).toBeVisible();
+});
