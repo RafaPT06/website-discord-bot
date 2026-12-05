@@ -54,9 +54,10 @@ body.dashboard-app-body .dash-sidebar::-webkit-scrollbar-thumb,
 body.dashboard-app-body .dash-sidebar:hover::-webkit-scrollbar-thumb {
   background: #494c50;
 }
+body.dashboard-app-body .dash-shell,
 body.dashboard-app-body .dash-main,
 body.dashboard-app-body .dash-content {
-  background-color: var(--mz-bg);
+  background: var(--mz-bg) !important;
 }
 body.dashboard-app-body :is(.dash-card, .dash-current-server, .dash-help-card, .dashboard-login-card) {
   background: var(--mz-surface);

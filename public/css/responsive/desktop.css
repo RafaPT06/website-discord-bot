@@ -39,8 +39,23 @@
 
   body.dashboard-app-body .dash-shell {
     min-height: calc(100dvh - var(--dashboard-nav-height) - var(--dashboard-footer-height)) !important;
+    display: grid !important;
     grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
+    grid-template-areas: 'sidebar main';
+    grid-template-rows: minmax(0, 1fr);
     border-radius: 0 !important;
+  }
+
+  body.dashboard-app-body .dash-shell > .dash-sidebar { grid-area: sidebar; min-width: 0; width: 100%; }
+  body.dashboard-app-body .dash-shell > .dash-main { grid-area: main; min-width: 0; width: 100%; }
+  body.dashboard-app-body .dash-shell:has(> .demo-banner) {
+    grid-template-areas: 'sidebar banner' 'sidebar main';
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  body.dashboard-app-body .dash-shell > .demo-banner {
+    grid-area: banner;
+    min-width: 0;
+    margin: 1rem clamp(1rem, 2vw, 2rem) 0;
   }
 
   /* The global navbar already owns branding and account controls. */
