@@ -4,7 +4,7 @@
 
 body.dashboard-app-body [data-settings-form="leveling"] .dash-reward-editor {
   display: grid !important;
-  grid-template-columns: minmax(7.5rem, .42fr) minmax(15rem, 1fr) !important;
+  grid-template-columns: minmax(0, .42fr) minmax(0, 1fr) !important;
   align-items: end !important;
   gap: .75rem !important;
   margin-top: .75rem;
@@ -135,13 +135,8 @@ body.dashboard-app-body .dash-level-reward-toggle {
   margin-top: .65rem !important;
 }
 
-@media (max-width: 1180px) {
-  body.dashboard-app-body [data-settings-form="leveling"] .dash-reward-editor {
-    grid-template-columns: minmax(7rem, .4fr) minmax(13rem, 1fr) !important;
-  }
-}
 
-@media (max-width: 760px) {
+@container (max-width: 52rem) {
   body.dashboard-app-body [data-settings-form="leveling"] .dash-reward-editor,
   body.dashboard-app-body .dash-role-create-controls {
     grid-template-columns: minmax(0, 1fr) !important;
