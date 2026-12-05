@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Dropdown viewport placement",
+    "items": [
+      "Shared dropdown menus choose the side with available viewport space and scroll internally.",
+      "Raised active dropdown stacking and visually hid the accessible search label."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Live dashboard control reliability",
     "items": [
       "Custom dropdowns now refresh when native options change asynchronously.",

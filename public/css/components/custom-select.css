@@ -274,3 +274,21 @@ body.dashboard-app-body > .toast-host .status-toast { width: 100% !important; ma
   .meowz-select-trigger,
   .meowz-select-chevron { transition: none; }
 }
+
+/* Keep the open menu within the available viewport, including narrow layouts. */
+.meowz-select.is-open { z-index: 4000 !important; }
+.meowz-select.is-open .meowz-select-menu {
+  position: absolute !important;
+  inset: calc(100% + .45rem) 0 auto !important;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 !important;
+  max-height: var(--select-menu-height, 24rem) !important;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.meowz-select.is-open.opens-up .meowz-select-menu { inset: auto 0 calc(100% + .45rem) !important; }
+/* Raise only the ancestors of the active select above sibling cards and footer. */
+body.dashboard-app-body :is(.dash-shell,.dash-main,.dash-content,.dash-tab-content,.dash-card,.avatar-tracker-form):has(.meowz-select.is-open) { z-index: 4001; }
+.meowz-select-search .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
