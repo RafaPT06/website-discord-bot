@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Desktop dashboard shell correction",
+    "items": [
+      "Fixed demo banner grid placement so desktop navigation and content stay side by side.",
+      "Removed the legacy dashboard shell gradient that conflicted with the shared dark palette.",
+      "Added regression checks for actual desktop sidebar and main content placement."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Public website layout consistency",
     "items": [
       "Shared responsive spacing and page widths across Home, Documentation and Changelog.",
