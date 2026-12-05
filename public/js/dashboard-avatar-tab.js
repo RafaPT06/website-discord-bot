@@ -1,6 +1,6 @@
 const SECTION = 'avatar-tracker';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const guildId = () => location.pathname.match(/\/(?:dashboard|demo)\/server\/(\d{15,25})/)?.[1];
+const guildId = () => location.pathname.match(/\/(?:dashboard|demo)\/server\/([^/]+)/)?.[1];
 const active = () => location.hash.toLowerCase() === '#avatar-tracker';
 let busy = false;
 let lastGuild = null;

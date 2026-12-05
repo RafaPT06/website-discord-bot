@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Extended dashboard regression coverage",
+    "items": [
+      "Added desktop and mobile smoke tests for Avatar Tracker, Starboard, Backups, Server Layout and Music & Voice.",
+      "Enabled the Avatar Tracker module in demo mode and allowed demo server identifiers so its fake read-only controls can render."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Automated dashboard regression checks",
     "items": [
       "Added GitHub Actions static JavaScript checks and isolated desktop/mobile Chromium tests for core dashboard tabs and Logs rendering.",
