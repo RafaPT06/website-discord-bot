@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-05",
+    "title": "Dashboard tab reliability",
+    "items": [
+      "Guarded asynchronous tab responses against stale server and navigation state.",
+      "Prevented automatic retry loops in Avatar Tracker and Server Layout and restored snapshot controls after failed requests.",
+      "Added fake read-only Avatar Tracker demo data and refreshed music player cache after voice changes."
+    ]
+  },
+  {
     "date": "2026-12-02",
     "title": "Dashboard functionality fixes",
     "items": [
