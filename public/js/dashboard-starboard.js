@@ -323,7 +323,7 @@ async function renderStarboard() {
 
   try {
     const data = await loadStarboard(guildId);
-    if (token !== renderToken || !isStarboardHash()) return;
+    if (token !== renderToken || !isStarboardHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
     const state = ensureDraft(guildId, data.settings);
     host.innerHTML = pageMarkup(guildId, data, state);
     document.title = 'Starboard — Meowz';
@@ -331,11 +331,12 @@ async function renderStarboard() {
     bindPage(guildId, data);
     syncSaveBar(guildId);
   } catch (error) {
-    if (token !== renderToken) return;
+    if (token !== renderToken || !isStarboardHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
     autoRetryBlocked = true;
     host.innerHTML = `<article class="dash-card"><span>Starboard</span><h2>Could not load Starboard</h2><p>${esc(error.message || 'Try again later.')}</p><button type="button" class="dash-save-btn" data-starboard-retry>Try Again</button></article>`;
   } finally {
     renderInFlight = false;
+    scheduleRender();
   }
 }
 
