@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Live dashboard control reliability",
+    "items": [
+      "Custom dropdowns now refresh when native options change asynchronously.",
+      "Starboard uses the shared switch and cached server lookup, including announcement channels and channel lookup errors.",
+      "Music catalog displays explicit empty and error states."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Restored Meowz dashboard branding",
     "items": [
       "Restored the original navy, purple and cyan palette with subtle dashboard gradients.",
