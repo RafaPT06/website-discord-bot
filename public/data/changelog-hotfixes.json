@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Public website layout consistency",
+    "items": [
+      "Shared responsive spacing and page widths across Home, Documentation and Changelog.",
+      "Improved command cards, live statistics, pagination, changelog wrapping and footer layout.",
+      "Added public page and command interaction regression coverage."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Legacy CSS cleanup",
     "items": [
       "Removed 104 exclusively light-theme rules from the main stylesheet, dashboard layout and custom selects; Meowz is dark-only.",
