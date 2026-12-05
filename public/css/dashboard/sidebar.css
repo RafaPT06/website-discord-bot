@@ -5,17 +5,7 @@
 /* Every server tab uses the same vertical layout rhythm. Keeping this on the
    shared tab host means Overview, Welcome/Goodbye, Leveling, AI access, Logs
    and Moderation all receive identical spacing on desktop and mobile. */
-body.dashboard-app-body .dash-tab-content {
-  display: grid;
-  align-content: start;
-  gap: var(--dash-card-grid-gap, 1.25rem);
-  min-height: 32rem;
-}
-
-body.dashboard-app-body .dash-tab-content > * {
-  min-width: 0;
-  margin-block: 0;
-}
+/* Tab grid ownership: dashboard/card-grid.css. */
 
 @media (min-width: 981px) {
   body.dashboard-app-body .dashboard-app[data-dashboard] {
