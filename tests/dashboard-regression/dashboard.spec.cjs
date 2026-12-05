@@ -175,3 +175,16 @@ test('Extended feature cards and controls fit the dashboard', async ({ page }) =
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Legacy light theme preference cannot change the dashboard theme', async ({ page }) => {
+  await isolate(page);
+  await page.addInitScript(() => {
+    localStorage.setItem('meowzTheme', 'light');
+    localStorage.setItem('meowzDashboardPreferences', JSON.stringify({ theme: 'light', language: 'en' }));
+  });
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect(await page.evaluate(() => localStorage.getItem('meowzTheme'))).toBeNull();
+  expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowzDashboardPreferences')).theme)).toBeUndefined();
+});
