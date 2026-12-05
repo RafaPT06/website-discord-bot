@@ -277,3 +277,25 @@ test('Starboard uses the shared switch markup', async ({ page }) => {
   const track = page.locator('[data-starboard-form] .dash-switch input + i');
   await expect(track).toBeVisible();
 });
+
+test('Open dropdown stays within the viewport', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#music-voice');
+  const select = page.locator('[data-player-track]');
+  await expect(select.locator('option[value="demo-song"]')).toHaveCount(1);
+  await select.evaluate(el => {
+    el.disabled = false;
+    for (let i = 0; i < 20; i++) el.add(new Option('Track ' + i, 'track-' + i));
+  });
+  const root = page.locator('[data-player-track] + [data-meowz-select]');
+  const trigger = root.locator('[data-meowz-select-trigger]');
+  await expect(trigger).toBeEnabled();
+  await trigger.evaluate(el => el.scrollIntoView({block:'end'}));
+  await trigger.click();
+  const menu = root.locator('[data-meowz-select-menu]');
+  await expect(menu).toBeVisible();
+  await expect.poll(() => menu.evaluate(el => {
+    const r = el.getBoundingClientRect();
+    return r.top >= -2 && r.bottom <= innerHeight + 2;
+  })).toBe(true);
+});
