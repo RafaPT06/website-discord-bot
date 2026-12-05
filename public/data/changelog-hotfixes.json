@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Automated dashboard regression checks",
+    "items": [
+      "Added GitHub Actions static JavaScript checks and isolated desktop/mobile Chromium tests for core dashboard tabs and Logs rendering.",
+      "Blocked external requests in browser tests and checked that tested demo navigation sends no API writes."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Dashboard tab reliability",
     "items": [
       "Guarded asynchronous tab responses against stale server and navigation state.",

@@ -1,0 +1,46 @@
+const { test, expect } = require('@playwright/test');
+const base = '/demo/server/demo-souless';
+
+async function isolate(page) {
+  const errors = [], writes = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.route('**/*', async route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== 'http://127.0.0.1:4173') return route.abort();
+    if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) {
+      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push(request.method() + ' ' + url.pathname);
+      return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Offline regression fixture' }) });
+    }
+    return route.continue();
+  });
+  return { errors, writes };
+}
+
+test('Logs renders and preview helper is available', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#logs');
+  const form = page.locator('[data-settings-form="logs"]');
+  await expect(form).toBeVisible();
+  await expect(form.locator('.dash-log-status')).toHaveCount(4);
+  const helper = await page.evaluate(async () => {
+    const { logStatus } = await import('/js/pages/dashboard/Logs.js');
+    return [logStatus('Test', true), logStatus('Test', false)];
+  });
+  expect(helper[0]).toContain('Enabled');
+  expect(helper[1]).toContain('Disabled');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Core tabs render without runtime errors', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  for (const section of ['welcome', 'leveling', 'moderation', 'logs']) {
+    await page.evaluate(section => { location.hash = section; }, section);
+    await expect(page.locator('[data-settings-form="' + section + '"]')).toBeVisible();
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

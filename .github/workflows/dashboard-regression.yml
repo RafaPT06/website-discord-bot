@@ -1,0 +1,30 @@
+name: Dashboard regression
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Browser JavaScript syntax and undefined variables
+        run: npx --yes --package eslint@8.57.1 eslint --no-eslintrc --env browser,es2022 --parser-options '{"sourceType":"module","ecmaVersion":"latest"}' --rule 'no-undef:error' public/js
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Dashboard browser regression
+        run: npx playwright test --config playwright.dashboard.config.cjs
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: dashboard-test-results
+          path: test-results/
+          if-no-files-found: ignore
