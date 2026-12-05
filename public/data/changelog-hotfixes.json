@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Dashboard navigation consistency",
+    "items": [
+      "Bounded mobile navigation scrolling and restored sticky desktop sidebar positioning.",
+      "Aligned navbar and drawer surfaces with shared dashboard colors.",
+      "Improved server switcher sizing and isolated demo server lists from authenticated cache."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Shared dashboard styling foundation",
     "items": [
       "Aligned demo and authenticated dashboard shared design stylesheet loading.",
