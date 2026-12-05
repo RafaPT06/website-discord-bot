@@ -48,15 +48,11 @@ body.dashboard-app-body .dash-tab-content :is(
   align-content: start;
   align-items: start;
   gap: var(--dash-card-grid-gap) !important;
-  row-gap: var(--dash-card-grid-gap) !important;
-  column-gap: var(--dash-card-grid-gap) !important;
 }
 
 /* Future tab containers that directly arrange cards inherit the same gutter. */
 body.dashboard-app-body .dash-tab-content :is(section, form, div, aside):has(> .dash-card) {
   gap: var(--dash-card-grid-gap) !important;
-  row-gap: var(--dash-card-grid-gap) !important;
-  column-gap: var(--dash-card-grid-gap) !important;
 }
 
 /* Cards in asymmetric form/preview columns should size from their own content. */
@@ -140,13 +136,8 @@ body.dashboard-app-body .dash-tab-content .dash-welcome-preview-column {
 }
 
 @media (max-width: 900px) {
-  body.dashboard-app-body .dash-tab-content,
   body.dashboard-app-body .dash-tab-content .dash-grid.two {
     grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  body.dashboard-app-body .dash-tab-content > * {
-    grid-column: 1;
   }
 
   body.dashboard-app-body .dash-tab-content .dash-grid.two > .dash-card {
