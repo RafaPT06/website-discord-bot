@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Restored Meowz dashboard branding",
+    "items": [
+      "Restored the original navy, purple and cyan palette with subtle dashboard gradients.",
+      "Preserved shared components, responsive layouts and corrected desktop grid placement."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Desktop dashboard shell correction",
     "items": [
       "Fixed demo banner grid placement so desktop navigation and content stay side by side.",
