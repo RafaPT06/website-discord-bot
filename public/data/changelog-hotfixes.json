@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Extended dashboard feature styling",
+    "items": [
+      "Aligned Avatar Tracker, Starboard, Backups, Server Layout and Music & Voice with shared spacing and control tokens.",
+      "Made feature layouts respond to dashboard content width and improved wrapping of permission, restore and music controls.",
+      "Added responsive bounds checks and screenshots for extended demo tabs."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Core dashboard layout consistency",
     "items": [
       "Aligned core dashboard cards, form controls and preview spacing with shared design tokens.",

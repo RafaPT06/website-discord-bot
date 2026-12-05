@@ -1,7 +1,7 @@
 .starboard-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-  gap: clamp(1rem, 2vw, 1.5rem);
+  gap: var(--mz-card-gap);
   align-items: start;
 }
 
@@ -50,19 +50,19 @@
   justify-content: space-between;
   margin-bottom: 0.8rem;
   font-size: 0.84rem;
-  color: var(--muted, #aab1c5);
+  color: var(--mz-muted);
 }
 
 .starboard-preview-embed small {
   display: block;
-  color: var(--muted, #aab1c5);
+  color: var(--mz-muted);
 }
 
 .starboard-error-note {
   margin-bottom: 1rem;
 }
 
-@media (max-width: 900px) {
+@container (max-width: 52rem) {
   .starboard-layout {
     grid-template-columns: minmax(0, 1fr);
   }
