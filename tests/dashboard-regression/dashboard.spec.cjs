@@ -150,3 +150,28 @@ test('Core dashboard cards fit their available content width', async ({ page }) 
     await page.screenshot({ path: test.info().outputPath(section + '.png'), fullPage: true });
   }
 });
+
+test('Extended feature cards and controls fit the dashboard', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  for (const [section, marker] of [
+    ['avatar-tracker', '[data-avatar-page]'],
+    ['starboard', '[data-starboard-page]'],
+    ['backups', '[data-backups-page]'],
+    ['server-layout', '[data-server-layout-page]'],
+    ['music-voice', '[data-music-voice-page]']
+  ]) {
+    await page.goto(base + '#' + section);
+    const root = page.locator(marker);
+    await expect(root).toBeVisible();
+    await expect.poll(async () => root.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      return Array.from(el.querySelectorAll('.dash-card, .avatar-tracker-row, .layout-hero, .layout-stats article, .music-voice-card, input:not([type=hidden]):not([type=checkbox]), select'))
+        .filter(node => node.getClientRects().length && node.getBoundingClientRect().width > 0)
+        .map(node => ({ tag: node.tagName, className: node.className, left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right }))
+        .filter(rect => rect.left < bounds.left - 2 || rect.right > bounds.right + 2);
+    }), { message: section + ' feature bounds' }).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath(section + '-feature.png'), fullPage: true });
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
