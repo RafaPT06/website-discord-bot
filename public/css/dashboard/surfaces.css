@@ -113,3 +113,30 @@ body.dashboard-app-body :is(.starboard-layout, .backups-layout, .layout-main-gri
   body.dashboard-app-body .layout-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   body.dashboard-app-body .layout-hero { flex-wrap: wrap; }
 }
+
+/* Core tab layout follows usable dashboard width rather than screen width. */
+body.dashboard-app-body .dash-tab-content :is(.dash-designer, .dash-moderation-layout) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  align-items: start;
+}
+@container (min-width: 52rem) {
+  body.dashboard-app-body .dash-tab-content :is(.dash-designer, .dash-moderation-layout) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  }
+  body.dashboard-app-body .dash-tab-content .dash-moderation-settings { grid-row: span 2; }
+}
+@container (width < 52rem) {
+  body.dashboard-app-body .dash-tab-content .dash-moderation-settings { grid-row: auto; }
+  body.dashboard-app-body .dash-tab-content .dash-grid.two { grid-template-columns: minmax(0, 1fr) !important; }
+}
+body.dashboard-app-body .dash-tab-content :is(.dash-card, .dash-form-card, .dash-preview) {
+  padding: var(--mz-card-padding) !important;
+  border-radius: var(--mz-radius) !important;
+  box-sizing: border-box;
+}
+body.dashboard-app-body .dash-tab-content .dash-card-head { margin-bottom: .25rem; }
+body.dashboard-app-body .dash-tab-content .dash-card-head h2 { font-size: clamp(1.05rem, 1.5vw, 1.3rem); margin-block: .2rem .35rem; }
+body.dashboard-app-body .dash-tab-content :is(.dash-info-row strong, .dash-role-row strong, .dash-card-head p) { min-width: 0; overflow-wrap: anywhere; }
+body.dashboard-app-body .dash-tab-content .dash-feature-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) !important; }
+body.dashboard-app-body .dash-tab-content .dash-feature-card { min-width: 0; min-height: 0 !important; padding: 1rem !important; }
+body.dashboard-app-body .dash-tab-content .dash-log-status-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)) !important; }
