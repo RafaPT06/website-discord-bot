@@ -428,7 +428,7 @@ async function renderBackups() {
 
   try {
     const data = await loadBackups(guildId);
-    if (token !== renderToken || !isBackupsHash()) return;
+    if (token !== renderToken || !isBackupsHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
     const state = ensureDraft(guildId, data.settings);
     host.innerHTML = pageMarkup(guildId, data, state);
     document.title = 'Backups — Meowz';
@@ -436,11 +436,12 @@ async function renderBackups() {
     bindPage(guildId, data);
     syncSaveBar(guildId);
   } catch (err) {
-    if (token !== renderToken) return;
+    if (token !== renderToken || !isBackupsHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
     autoRetryBlocked = true;
     host.innerHTML = `<article class="dash-card"><span>Backups</span><h2>Could not load backups</h2><p>${esc(err.message || 'Try again later.')}</p><button type="button" class="dash-save-btn" data-backups-retry>Try Again</button></article>`;
   } finally {
     renderInFlight = false;
+    scheduleRender();
   }
 }
 
