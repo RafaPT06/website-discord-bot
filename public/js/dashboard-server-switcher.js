@@ -122,7 +122,7 @@ function closeMenu() {
 }
 
 function hostForTrigger(trigger) {
-  return trigger.closest('.dash-sidebar, .dash-mobile-bar') || trigger.closest('.dash-shell');
+  return trigger.closest('.dash-sidebar, .dash-mobile-bar, .dash-compact-switcher') || trigger.closest('.dash-shell');
 }
 
 async function openMenu(trigger) {
@@ -193,7 +193,7 @@ function enhance() {
     return;
   }
 
-  shell.querySelectorAll('.dash-sidebar .dash-brand, .dash-sidebar .dash-current-server, .dash-mobile-bar .dash-brand').forEach(makeTrigger);
+  shell.querySelectorAll('.dash-sidebar .dash-brand, .dash-sidebar .dash-current-server, .dash-mobile-bar .dash-brand, [data-compact-server-switcher]').forEach(makeTrigger);
 }
 
 function queueEnhance() {
