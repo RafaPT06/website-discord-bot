@@ -195,6 +195,18 @@ function collectStylesheetReferences() {
     }
   }
 
+  // CSS imports are stylesheet references too (e.g. leveling role components).
+  for (const file of walk(CSS_DIR, file => file.endsWith('.css'))) {
+    const source = fs.readFileSync(file, 'utf8');
+    const imports = /@import\s+(?:url\(\s*)?["']([^"']+\.css)["']/g;
+    for (const match of source.matchAll(imports)) {
+      if (/^(?:https?:|\/\/)/i.test(match[1])) continue;
+      const target = match[1].startsWith('/') ? path.join(PUBLIC_DIR, match[1].slice(1)) : path.resolve(path.dirname(file), match[1]);
+      const href = '/' + path.relative(PUBLIC_DIR, target).replaceAll(path.sep, '/');
+      if (!references.has(href)) references.set(href, []);
+      references.get(href).push({ file: relative(file), line: lineAt(source, match.index) });
+    }
+  }
   stats.referencedStylesheets = references.size;
   return references;
 }
