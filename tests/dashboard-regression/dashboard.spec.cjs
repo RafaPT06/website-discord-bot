@@ -105,6 +105,7 @@ test('Server switcher uses fake demo servers and stays within the viewport', asy
   const bounds = await menu.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(-1);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
+  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), fullPage: true });
   await menu.locator('[data-server-switcher-close]').click();
   await expect(menu).toHaveCount(0);
   expect(errors).toEqual([]);
@@ -214,10 +215,29 @@ test('Public pages and command details fit the viewport', async ({ page }) => {
       await page.locator('.meowz-command-card').click();
       await expect(page.locator('[data-command-detail]')).toBeVisible();
       await expect(page.locator('[data-command-detail] h3')).toHaveText('/rank');
+      await page.screenshot({ path: test.info().outputPath('command-detail.png'), fullPage: true });
       await page.locator('[data-command-detail-close]').click();
       await expect(page.locator('[data-command-detail]')).not.toBeVisible();
     }
     await page.screenshot({ path: test.info().outputPath((url === '/' ? 'home' : url.slice(1)) + '-public.png'), fullPage: true });
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Demo landing and settings remain responsive', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  for (const [url, name] of [['/demo/dashboard', 'demo-dashboard'], ['/demo/settings', 'demo-settings']]) {
+    await page.goto(url);
+    await expect(page.locator('.dashboard-app-root')).toBeVisible();
+    await expect.poll(async () => page.evaluate(() => {
+      const width = document.documentElement.clientWidth;
+      return [...document.querySelectorAll('.dashboard-app-root, .dash-card, .server-card, .dashboard-card')]
+        .filter(el => el.getClientRects().length && el.getBoundingClientRect().width > 0)
+        .filter(el => { const r = el.getBoundingClientRect(); return r.left < -2 || r.right > width + 2; })
+        .map(el => el.className);
+    }), { message: name + ' bounds' }).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath(name + '.png'), fullPage: true, animations: 'disabled' });
   }
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
