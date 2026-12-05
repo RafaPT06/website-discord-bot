@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-05",
+    "title": "Legacy CSS cleanup",
+    "items": [
+      "Removed 104 exclusively light-theme rules from the main stylesheet, dashboard layout and custom selects; Meowz is dark-only.",
+      "Consolidated duplicate dashboard grid declarations and improved CSS audit coverage of imported stylesheets.",
+      "Added regression coverage for legacy stored theme preferences."
+    ]
+  },
+  {
+    "date": "2026-12-05",
     "title": "Extended dashboard feature styling",
     "items": [
       "Aligned Avatar Tracker, Starboard, Backups, Server Layout and Music & Voice with shared spacing and control tokens.",
