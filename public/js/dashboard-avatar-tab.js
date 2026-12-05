@@ -14,7 +14,7 @@ function nav() {
       if (!container.querySelector('[data-avatar-tracker-tab]')) {
         const link = document.createElement('a');
         link.dataset.avatarTrackerTab = 'true';
-        link.href = '/dashboard/server/' + id + '#avatar-tracker';
+        link.href = (location.pathname.startsWith('/demo') ? '/demo' : '/dashboard') + '/server/' + id + '#avatar-tracker';
         link.textContent = 'Avatar Tracker';
         container.append(link);
       }
@@ -42,8 +42,8 @@ async function render() {
   document.querySelectorAll('[data-dashboard-active-crumb]').forEach(crumb => { crumb.textContent = 'Avatar Tracker'; crumb.hidden = false; });
   host.innerHTML = '<article class="dash-card"><h2>Loading Avatar Tracker…</h2></article>';
   try {
-    const [trackers, server] = await Promise.all([api('/api/dashboard/servers/' + id + '/avatar-trackers'),api('/api/dashboard/servers/' + id)]);
-    if (!active() || id !== guildId()) return;
+    const [trackers, server] = location.pathname.startsWith('/demo') ? [{trackers:[{userId:'123456789',username:'DemoRobloxUser',channelId:'demo-channel',enabled:true}]},{server:{channels:[{id:'demo-channel',name:'avatar-updates',type:0}]}}] : await Promise.all([api('/api/dashboard/servers/' + id + '/avatar-trackers'),api('/api/dashboard/servers/' + id)]);
+    if (!active() || id !== guildId() || !host.isConnected) return;
     channels = (server?.server?.channels || []).filter(c => {
       const type = String(c.typeName ?? c.type ?? '').toLowerCase();
       return !type || type === '0' || type.includes('text') || type.includes('announcement');
@@ -64,8 +64,10 @@ async function render() {
       <article class="dash-card" style="margin-top:16px"><h2>Tracked users</h2>${rows || '<p>No users tracked yet.</p>'}</article>
       <p data-avatar-message role="status"></p>
     </section>`;
+    if (location.pathname.startsWith('/demo')) host.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
     document.title = 'Avatar Tracker — Meowz';
   } catch(err) {
+    if (!active() || id !== guildId() || !host.isConnected) return;
     host.innerHTML = '<article class="dash-card"><h2>Could not load Avatar Tracker</h2><p>' + esc(err.message) + '</p><button data-avatar-retry>Try again</button></article>';
   } finally { busy = false; }
 }
@@ -113,7 +115,7 @@ function schedule() {
   nav();
   if (active()) {
     const host = document.querySelector('[data-server-tab-content]');
-    if (host && (host.dataset.activeSection !== SECTION || !host.querySelector('[data-avatar-page]'))) render();
+    if (host && (host.dataset.activeSection !== SECTION || !host.querySelector('[data-avatar-page], [data-avatar-retry]'))) render();
   }
 }
 window.addEventListener('hashchange',schedule);
