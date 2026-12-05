@@ -47,7 +47,7 @@ body.dashboard-app-body :is(
 }
 body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-pills > span:nth-child(2) {
   border-color: var(--mz-focus) !important;
-  background: rgba(120,180,168,.12) !important;
+  background: rgba(139,92,246,.12) !important;
   color: var(--mz-accent-hover) !important;
 }
 body.dashboard-app-body .dash-mobile-drawer {
@@ -60,7 +60,7 @@ body.dashboard-app-body .dash-mobile-drawer a.is-active {
   color: var(--mz-text);
 }
 body.dashboard-app-body .dash-tabs {
-  scrollbar-color: #494c50 transparent;
+  scrollbar-color: #51476b transparent;
 }
 body.dashboard-app-body .dash-tabs a.is-active {
   color: var(--mz-text);
