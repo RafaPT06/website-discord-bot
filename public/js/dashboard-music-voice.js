@@ -79,11 +79,12 @@ async function render(force = false) {
   host.innerHTML = '<div class="music-voice-loading">Loading voice channels…</div>';
   try {
     const data = demo() ? demoState() : (!force && cache.has(id) ? cache.get(id) : await request(endpoint(id)));
-    if (!active() || token !== generation) return;
+    if (!active() || token !== generation || id !== guildId() || !host.isConnected) return;
     cache.set(id, data);
     host.innerHTML = page(data);
     bind(id, host);
   } catch (err) {
+    if (!active() || token !== generation || id !== guildId() || !host.isConnected) return;
     if (token === generation) { errorVisible = true; host.innerHTML = '<div class="dash-card music-voice-card"><h2>Could not load voice channels</h2><p>' + escapeHtml(err.message) + '</p><button class="dash-secondary-btn" data-music-voice-retry>Retry</button></div>'; }
     host.querySelector('[data-music-voice-retry]')?.addEventListener('click', () => render(true));
   } finally { loading = false; }
@@ -217,7 +218,8 @@ function bind(id, host) {
     try {
       await request(endpoint(id) + '/' + kind, { method:'POST', body:JSON.stringify(kind === 'join' ? { channelId } : {}) });
       cache.delete(id);
-      await render(true);
+      playerCache.delete(id);
+      if (active() && id === guildId() && host.isConnected) await render(true);
     } catch (err) {
       message.textContent = err.message;
       buttons.forEach(button => button.disabled = false);
