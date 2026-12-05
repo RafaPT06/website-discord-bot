@@ -126,3 +126,28 @@ test('Mobile navigation surface has a bounded scroll area', async ({ page }) => 
   await page.locator('[data-menu-close]').click();
   await expect(page.locator('[data-mobile-nav-dialog]')).not.toBeVisible();
 });
+
+test('Core dashboard cards fit their available content width', async ({ page }) => {
+  await isolate(page);
+  for (const [section, marker] of [
+    ['overview', '.dash-grid.two'],
+    ['welcome', '[data-settings-form="welcome"]'],
+    ['leveling', '[data-settings-form="leveling"]'],
+    ['moderation', '[data-moderation-page]'],
+    ['logs', '[data-settings-form="logs"]'],
+    ['ai-image-access', '[data-ai-page]']
+  ]) {
+    await page.goto(base + '#' + section);
+    const host = page.locator('.dash-tab-content');
+    await expect(host.locator(marker).first()).toBeVisible();
+    const overflowing = await host.evaluate(root => {
+      const outer = root.getBoundingClientRect();
+      return Array.from(root.querySelectorAll('.dash-card, .dash-preview, .dash-reward-editor'))
+        .filter(el => el.getClientRects().length)
+        .filter(el => { const r = el.getBoundingClientRect(); return r.left < outer.left - 2 || r.right > outer.right + 2; })
+        .map(el => el.className);
+    });
+    expect(overflowing, section).toEqual([]);
+    await page.screenshot({ path: test.info().outputPath(section + '.png'), fullPage: true });
+  }
+});
