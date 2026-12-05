@@ -1,4 +1,5 @@
 import { getDashboardGuilds } from './api.js';
+import { DEMO_DASHBOARD } from './demoData.js';
 
 const SNAPSHOT_KEY = 'meowzDashboardServerSnapshots';
 const VIEW_MODE_KEY = 'meowzDashboardViewMode';
@@ -35,6 +36,7 @@ function esc(value) {
 }
 
 function readCachedServers() {
+  if (isDemo()) return DEMO_DASHBOARD.installed;
   try {
     const parsed = JSON.parse(sessionStorage.getItem(SNAPSHOT_KEY) || '{}');
     return Array.isArray(parsed?.servers) ? parsed.servers : [];
@@ -56,6 +58,7 @@ function cacheServers(servers) {
 }
 
 async function loadServers() {
+  if (isDemo()) return DEMO_DASHBOARD.installed;
   const cached = readCachedServers();
   if (cached.length && lastFreshLoadAt && Date.now() - lastFreshLoadAt < FRESH_LIST_MS) return cached;
   if (request) return request;
@@ -135,7 +138,8 @@ async function openMenu(trigger) {
   closeMenu();
 
   let menu = host.querySelector(':scope > [data-server-switcher-menu]');
-  if (!menu) {
+  if (menu) menu.remove();
+  {
     const placeholder = document.createElement('div');
     placeholder.innerHTML = menuMarkup(readCachedServers(), guildId);
     menu = placeholder.firstElementChild;
@@ -149,7 +153,7 @@ async function openMenu(trigger) {
 
   try {
     const servers = await loadServers();
-    if (!activeMenu || activeMenu.menu !== menu) return;
+    if (!activeMenu || activeMenu.menu !== menu || !menu.isConnected || currentGuildId() !== guildId) return;
     const replacement = document.createElement('div');
     replacement.innerHTML = menuMarkup(servers, guildId);
     const next = replacement.firstElementChild;
@@ -157,7 +161,7 @@ async function openMenu(trigger) {
     next.hidden = false;
     activeMenu = { menu: next, trigger };
   } catch (error) {
-    if (!activeMenu || activeMenu.menu !== menu) return;
+    if (!activeMenu || activeMenu.menu !== menu || !menu.isConnected || currentGuildId() !== guildId) return;
     const cached = readCachedServers();
     if (cached.length) {
       const replacement = document.createElement('div');
