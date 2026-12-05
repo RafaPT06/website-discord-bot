@@ -14,6 +14,7 @@
   right: 1rem;
   top: 5rem;
   display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: .8rem;
   max-height: min(32rem, calc(100dvh - 7rem));
   padding: .85rem;
@@ -188,10 +189,10 @@
 
 @media (max-width: 980px) {
   .dash-mobile-bar > .dash-server-switcher-menu {
-    position: fixed;
-    top: max(4.5rem, calc(env(safe-area-inset-top) + 4rem));
-    left: clamp(.75rem, 4vw, 1.25rem);
-    right: clamp(.75rem, 4vw, 1.25rem);
+    position: absolute;
+    top: calc(100% + .5rem);
+    left: 0;
+    right: 0;
     max-height: min(34rem, calc(100dvh - 6rem));
   }
 }
@@ -210,5 +211,25 @@
   .dash-switcher-icon {
     width: 2.3rem;
     height: 2.3rem;
+  }
+}
+
+/* The shared shell has no mobile bar; expose a real switcher button when the rail is hidden. */
+.dash-compact-switcher { display: none; }
+@media (max-width: 980px) {
+  body.dashboard-app-body .dash-compact-switcher {
+    position: relative;
+    display: flex;
+    justify-content: flex-end;
+    margin: .75rem clamp(.75rem, 3vw, 1.5rem) 0;
+    min-width: 0;
+    z-index: 31;
+  }
+  .dash-compact-switcher > button { display: inline-flex; align-items: center; gap: .6rem; }
+  .dash-compact-switcher > .dash-server-switcher-menu {
+    top: calc(100% + .5rem);
+    left: auto;
+    right: 0;
+    width: min(24rem, 100%);
   }
 }

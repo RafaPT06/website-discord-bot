@@ -38,9 +38,9 @@ body.dashboard-app-body::before { opacity: 0; }
 body.dashboard-app-body .bg-glow { display: none; }
 
 body.dashboard-app-body .nav[data-global-navbar] {
-  background: var(--mz-rail);
+  background: var(--mz-rail) !important;
   border-color: var(--mz-border);
-  box-shadow: none;
+  box-shadow: none !important;
 }
 body.dashboard-app-body .dash-shell::before {
   background: var(--mz-rail) !important;
@@ -101,3 +101,14 @@ body.dashboard-app-body .dash-tab-content {
 @media (max-width: 980px) {
   body.dashboard-app-body .dash-shell::before { display: none; }
 }
+
+body.dashboard-app-body .mobile-nav-surface {
+  background: var(--mz-rail);
+  border-color: var(--mz-border);
+}
+body.dashboard-app-body .mobile-nav-link:is(:hover, :focus-visible, .active) {
+  background: var(--mz-raised);
+  border-color: var(--mz-border);
+  color: var(--mz-text);
+}
+body.dashboard-app-body .mobile-nav-link { font-weight: 600; }

@@ -8,7 +8,7 @@
 body.dashboard-app-body .dash-tab-content {
   display: grid;
   align-content: start;
-  gap: 20px;
+  gap: var(--dash-card-grid-gap, 1.25rem);
   min-height: 32rem;
 }
 
@@ -48,6 +48,7 @@ body.dashboard-app-body .dash-tab-content > * {
   }
 
   body.dashboard-app-body .dash-sidebar {
+    position: sticky !important;
     align-self: start !important;
     top: 0 !important;
     height: calc(100dvh - var(--dashboard-nav-height, 4.25rem)) !important;

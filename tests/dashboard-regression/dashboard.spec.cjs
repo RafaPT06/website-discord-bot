@@ -91,3 +91,38 @@ test('Shared dashboard styles and responsive card bounds', async ({ page }) => {
   expect(bounds).toBeTruthy();
   await page.screenshot({ path: test.info().outputPath('avatar-tracker.png'), fullPage: true });
 });
+
+test('Server switcher uses fake demo servers and stays within the viewport', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  const trigger = page.locator('[data-server-switcher-trigger]:visible').first();
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+  const menu = page.locator('[data-server-switcher-menu]:visible');
+  await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(4);
+  await expect(menu.locator('[data-server-id="demo-auu"]')).toBeVisible();
+  const bounds = await menu.boundingBox();
+  expect(bounds.x).toBeGreaterThanOrEqual(-1);
+  expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
+  await menu.locator('[data-server-switcher-close]').click();
+  await expect(menu).toHaveCount(0);
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Mobile navigation surface has a bounded scroll area', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  const toggle = page.locator('[data-menu-toggle]');
+  if (!(await toggle.isVisible())) return;
+  await toggle.click();
+  const surface = page.locator('[data-mobile-nav-surface]');
+  await expect(surface).toBeVisible();
+  const bounds = await surface.boundingBox();
+  expect(bounds.height).toBeLessThanOrEqual(page.viewportSize().height + 1);
+  await page.screenshot({ path: test.info().outputPath('navigation.png'), fullPage: true });
+  await page.locator('[data-menu-close]').click();
+  await expect(page.locator('[data-mobile-nav-dialog]')).not.toBeVisible();
+});

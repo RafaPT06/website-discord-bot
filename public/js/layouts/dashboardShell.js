@@ -34,6 +34,7 @@ export function renderDashboardShell({
       <div class="dash-main">
         ${topbar}
         ${breadcrumb}
+        ${serverId ? '<div class="dash-compact-switcher"><button type="button" class="dash-secondary-btn" data-compact-server-switcher>Switch server <span aria-hidden="true">⌄</span></button></div>' : ''}
         <div class="dash-content">
           ${content}
         </div>
