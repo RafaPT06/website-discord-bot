@@ -67,7 +67,7 @@ function close(root, restoreFocus = false) {
   if (!root) return;
   const menu = root.querySelector('[data-meowz-select-menu]');
   const trigger = root.querySelector('[data-meowz-select-trigger]');
-  root.classList.remove('is-open');
+  root.classList.remove('is-open', 'opens-up');
   trigger?.setAttribute('aria-expanded', 'false');
   if (menu) menu.hidden = true;
   if (restoreFocus) trigger?.focus({ preventScroll: true });
@@ -83,6 +83,23 @@ function visibleOptions(root) {
   return [...root.querySelectorAll('[data-meowz-select-option]')].filter((option) => !option.hidden && !option.disabled);
 }
 
+function positionMenu(root) {
+  const menu = root.querySelector('[data-meowz-select-menu]');
+  const trigger = root.querySelector('[data-meowz-select-trigger]');
+  if (!menu || !trigger || menu.hidden) return;
+  const rect = trigger.getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const top = viewport?.offsetTop || 0;
+  const bottom = top + (viewport?.height || window.innerHeight);
+  const gap = 8;
+  const below = Math.max(0, bottom - rect.bottom - gap * 2);
+  const above = Math.max(0, rect.top - top - gap * 2);
+  const upward = below < Math.min(menu.scrollHeight, 384) && above > below;
+  const height = Math.min(384, upward ? above : below);
+  menu.style.setProperty('--select-menu-height', height + 'px');
+  root.classList.toggle('opens-up', upward);
+}
+
 function open(root, focus = false) {
   if (!root) return;
   const menu = root.querySelector('[data-meowz-select-menu]');
@@ -92,6 +109,7 @@ function open(root, focus = false) {
   root.classList.add('is-open');
   trigger.setAttribute('aria-expanded', 'true');
   menu.hidden = false;
+  positionMenu(root);
   const search = root.querySelector('[data-meowz-select-search]');
   if (search) {
     search.value = '';
@@ -227,6 +245,11 @@ function bindEvents() {
     requestAnimationFrame(() => event.target.querySelectorAll?.('select[data-meowz-select-ready="true"]').forEach(sync));
   });
 
+  document.addEventListener('scroll', event => {
+    if (event.target.closest?.('[data-meowz-select-menu]')) return;
+    document.querySelectorAll('[data-meowz-select].is-open').forEach(positionMenu);
+  }, { capture: true, passive: true });
+  window.visualViewport?.addEventListener('resize', () => document.querySelectorAll('[data-meowz-select].is-open').forEach(positionMenu));
   window.addEventListener('resize', () => {
     const width = Math.round(window.visualViewport?.width || window.innerWidth || 0);
     const widthChanged = Math.abs(width - lastViewportWidth) > 2;
