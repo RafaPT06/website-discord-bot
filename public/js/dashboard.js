@@ -195,15 +195,15 @@ function renderGlobalSaveBar(guildId) {
 }
 function syncSectionStatus(form, section) {
   if (!form) return;
-  const status = form.querySelector('.dash-card-head .status');
-  if (!status) return;
-  const enabledInput = section === 'welcome'
-    ? form.querySelector('input[name="welcomeEnabled"]')
-    : form.querySelector('input[name="enabled"]');
-  const enabled = enabledInput ? Boolean(enabledInput.checked) : status.classList.contains('enabled');
-  status.textContent = enabled ? 'Enabled' : 'Disabled';
-  status.classList.toggle('enabled', enabled);
-  status.classList.toggle('disabled', !enabled);
+  const names = section === 'welcome' ? ['welcomeEnabled', 'goodbyeEnabled'] : ['enabled'];
+  for (const name of names) {
+    const input = form.querySelector(`input[name="${name}"]`);
+    const status = input?.closest('.dash-card')?.querySelector('.dash-card-head .status');
+    if (!status) continue;
+    status.textContent = input.checked ? 'Enabled' : 'Disabled';
+    status.classList.toggle('enabled', input.checked);
+    status.classList.toggle('disabled', !input.checked);
+  }
 }
 
 function isDemoMode() { return isDemoRoute(); }
@@ -923,7 +923,6 @@ function attachSettingsForm(server, section) {
     if (section === 'welcome') updateWelcomePreview(server, form);
     if (section === 'leveling') updateLevelingPreview(server, form);
     if (section === 'logs') updateLogsPreview(form);
-    syncSectionStatus(form, section);
   };
   syncSectionStatus(form, section);
   form.addEventListener('input', refreshFormPreview);
@@ -934,8 +933,12 @@ function attachSettingsForm(server, section) {
       const textarea = form.querySelector(`textarea[name="${CSS.escape(target)}"]`);
       if (!textarea) return;
       const v = btn.dataset.insertVariable || '';
-      const start = textarea.selectionStart || textarea.value.length;
-      const end = textarea.selectionEnd || textarea.value.length;
+      const start = textarea.selectionStart ?? textarea.value.length;
+      const end = textarea.selectionEnd ?? textarea.value.length;
+      if (textarea.maxLength >= 0 && textarea.value.length - (end - start) + v.length > textarea.maxLength) {
+        showStatusToast('info', 'Message limit reached', 'Remove some text before inserting this variable.');
+        return;
+      }
       textarea.value = `${textarea.value.slice(0,start)}${v}${textarea.value.slice(end)}`;
       textarea.focus(); textarea.selectionStart = textarea.selectionEnd = start + v.length;
       textarea.dispatchEvent(new Event('input', { bubbles:true }));
