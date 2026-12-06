@@ -31,9 +31,9 @@ async function fetchJson(url, options = {}) {
 
   const data = await response.json().catch(() => null);
 
-  if (!response.ok) {
-    const error = new Error(data?.error || `Request failed with ${response.status}`);
-    error.statusCode = response.status;
+  if (!response.ok || data?.ok === false || data === null) {
+    const error = new Error(data?.error || (response.ok ? 'The API returned an unsuccessful or invalid response.' : `Request failed with ${response.status}`));
+    error.statusCode = response.ok ? 502 : response.status;
     error.errors = Array.isArray(data?.errors) ? data.errors : [];
     error.diagnostics = data?.diagnostics || null;
     throw error;
