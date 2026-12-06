@@ -32,8 +32,8 @@ export function textChannels(server) {
   const channels = Array.isArray(server?.channels) ? server.channels : [];
   return channels
     .filter((channel) => {
-      const type = String(channel.type ?? channel.channelType ?? '').toUpperCase();
-      return !type || type === '0' || type === 'GUILD_TEXT' || type === 'TEXT' || type === 'ANNOUNCEMENT' || type === 'GUILD_ANNOUNCEMENT';
+      const type = String(channel.type ?? channel.channelType ?? channel.typeName ?? '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+      return !type || type === '0' || type === 'GUILDTEXT' || type === 'TEXT' || type === '5' || type === 'ANNOUNCEMENT' || type === 'GUILDANNOUNCEMENT';
     })
     .map((channel) => ({
       id: String(channel.id ?? channel.value ?? channel.name ?? ''),
@@ -45,18 +45,19 @@ export function textChannels(server) {
 
 export function channelSelectField(server, name, label, value, fallbackName = 'general') {
   const channels = textChannels(server);
-  const current = normalizeChannelValue(value || fallbackName);
+  const current = normalizeChannelValue(value);
+  const selectedChannel = channels.find(channel => channel.id === String(value)) || (current ? channels.find(channel => normalizeChannelValue(channel.name) === current) : null);
   if (!channels.length) {
     const savedValue = value === undefined || value === null ? '' : String(value);
     return `<label class="dash-field"><span>${escapeHtml(label)}</span><select data-meowz-select-ignore disabled><option>Channel list unavailable</option></select><input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(savedValue)}" /><small>The saved channel is preserved, but the channel list could not be loaded.</small></label>`;
   }
-  const hasCurrent = channels.some((channel) => channel.id === String(value) || normalizeChannelValue(channel.name) === current);
+  const hasCurrent = Boolean(selectedChannel);
   const options = channels.map((channel) => {
-    const selected = channel.id === String(value) || normalizeChannelValue(channel.name) === current;
+    const selected = channel === selectedChannel;
     return `<option value="${escapeHtml(channel.id)}" ${selected ? 'selected' : ''}>#${escapeHtml(channel.name)}</option>`;
   }).join('');
-  const custom = hasCurrent || !value ? '' : `<option value="${escapeHtml(String(value))}" selected>#${escapeHtml(String(value).replace(/^#\s*/, ''))}</option>`;
-  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}">${custom}${options}</select></label>`;
+  const custom = hasCurrent || !value ? '' : `<option value="${escapeHtml(String(value))}" selected>Unavailable channel (${escapeHtml(String(value))})</option>`;
+  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}"><option value="" ${!value ? 'selected' : ''}>Select channel</option>${custom}${options}</select></label>`;
 }
 
 export function guildRoles(server) {

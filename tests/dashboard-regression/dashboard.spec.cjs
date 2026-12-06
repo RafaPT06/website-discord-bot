@@ -329,3 +329,28 @@ test('Music primary action buttons retain rounded corners when enabled', async (
   await primary.evaluate(el => { el.disabled = true; });
   expect(await primary.evaluate(radius)).toBe(await secondary.evaluate(radius));
 });
+
+test('Channel fields normalize types and preserve missing or empty selections', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#welcome');
+  const result = await page.evaluate(async () => {
+    const { channelSelectField, textChannels } = await import('/js/components/forms.js');
+    const server = { channels: [
+      { id:'1', name:'general', type:'GuildText' },
+      { id:'2', name:'news', type:5 },
+      { id:'3', name:'voice', type:2 },
+      { id:'4', name:'updates', typeName:'GuildAnnouncement' }
+    ] };
+    const field = value => {
+      const host = document.createElement('div');
+      host.innerHTML = channelSelectField(server, 'channelId', 'Channel', value);
+      const select = host.querySelector('select');
+      return { value:select.value, label:select.selectedOptions[0].textContent };
+    };
+    return { ids:textChannels(server).map(c=>c.id).sort(), saved:field('2'), missing:field('999'), empty:field('') };
+  });
+  expect(result.ids).toEqual(['1','2','4']);
+  expect(result.saved).toEqual({value:'2',label:'#news'});
+  expect(result.missing).toEqual({value:'999',label:'Unavailable channel (999)'});
+  expect(result.empty.value).toBe('');
+});
