@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Welcome and goodbye editor reliability",
+    "items": [
+      "Update welcome and goodbye status badges independently.",
+      "Insert message variables at the selected caret position without exceeding the message limit."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Consistent active server navigation",
     "items": [
       "Server navigation uses the current URL hash instead of independent feature highlights."
