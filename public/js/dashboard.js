@@ -698,6 +698,11 @@ function updateWelcomePreview(server, form) {
   hydrateWelcomePreview(server, settings);
 }
 
+export function refreshLevelingRewards(guildId) {
+  tabDataCache.delete(`${guildId}:leveling`);
+  const route = routeInfo();
+  if (route?.id === guildId && route.section === 'leveling') return renderServerPage(guildId, 'leveling');
+}
 function levelingPage(server) {
   const s = readSettings(server.id, 'leveling', { enabled:true, xpPerMessage:15, cooldownSeconds:60, channelId:'demo-ch-level-up', stackRoles:true }, server);
   const rewards = Array.isArray(server?.settings?.levelRewards) ? server.settings.levelRewards : [];
@@ -950,11 +955,11 @@ function attachSettingsForm(server, section) {
     if (isDemoMode()) { readOnlyDemoToast(); return; }
     const level = form.querySelector('input[name="rewardLevel"]')?.value;
     const roleId = form.querySelector('select[name="rewardRoleId"]')?.value;
-    if (!level || !roleId) return showStatusToast('error', 'Missing reward data', 'Choose a level and an editable role.');
+    if (!Number.isSafeInteger(Number(level)) || Number(level) < 1 || !roleId) return showStatusToast('error', 'Invalid reward data', 'Choose a positive whole level and an editable role.');
     try {
       await saveLevelReward(server.id, level, roleId);
       showStatusToast('success', 'Reward role saved', 'The level reward was updated.');
-      renderServerPage(server.id, 'leveling');
+      refreshLevelingRewards(server.id);
     } catch (err) {
       showStatusToast('error', 'Reward save failed', err.message || 'Could not save reward role.');
     }
@@ -965,7 +970,7 @@ function attachSettingsForm(server, section) {
       try {
         await deleteLevelReward(server.id, btn.dataset.removeLevelReward);
         showStatusToast('success', 'Reward role removed', 'The level reward was removed.');
-        renderServerPage(server.id, 'leveling');
+        refreshLevelingRewards(server.id);
       } catch (err) {
         showStatusToast('error', 'Remove failed', err.message || 'Could not remove reward role.');
       }
@@ -1097,7 +1102,7 @@ async function hydrateServerForSection(server, section) {
       copy.roles = Array.isArray(roles.roles) ? roles.roles : [];
       copy.settings.levelRewards = Array.isArray(rewards.rewards) ? rewards.rewards : [];
     } catch (err) {
-      showStatusToast('error', 'Role data unavailable', err.message || 'Reward role editing may be limited.');
+      return { ...copy, settingsLoadError: err.message || 'Could not load reward roles.' };
     }
   }
   tabDataCache.set(cacheKey, { roles: copy.roles, settings: copy.settings });
