@@ -372,7 +372,7 @@ test('Account dashboard excludes server-only navigation', async ({ page }) => {
 
 test('Server navigation highlights only the current feature', async ({ page }) => {
   await isolate(page);
-  for (const section of ['server-layout','music-voice','starboard','backups','overview']) {
+  for (const section of ['server-layout','music-voice','starboard','backups','avatar-tracker','overview']) {
     await page.goto(base + '#' + section);
     const nav = page.locator('.dash-side-nav').filter({has:page.locator('a[href$="#overview"]')}).first();
     await expect(nav.locator('a.is-active')).toHaveCount(1);
