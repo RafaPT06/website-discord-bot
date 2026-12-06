@@ -354,3 +354,18 @@ test('Channel fields normalize types and preserve missing or empty selections', 
   expect(result.missing).toEqual({value:'999',label:'Unavailable channel (999)'});
   expect(result.empty.value).toBe('');
 });
+
+test('Account dashboard excludes server-only navigation', async ({ page }) => {
+  await isolate(page);
+  const links = '[data-starboard-tab], [data-backups-tab], [data-server-layout-tab], [data-music-voice-tab]';
+  for (const url of ['/demo/dashboard', '/demo/settings#backups']) {
+    await page.goto(url);
+    await expect(page.locator('.dash-side-nav').first()).toBeAttached();
+    await expect(page.locator(links)).toHaveCount(0);
+  }
+  await page.goto(base + '#starboard');
+  await expect(page.locator('.dash-tabs [data-starboard-tab]')).toBeAttached();
+  await expect(page.locator('.dash-tabs [data-backups-tab]')).toBeAttached();
+  await expect(page.locator('.dash-tabs [data-server-layout-tab]')).toBeAttached();
+  await expect(page.locator('.dash-tabs [data-music-voice-tab]')).toBeAttached();
+});

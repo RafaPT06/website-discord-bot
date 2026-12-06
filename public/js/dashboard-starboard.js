@@ -116,6 +116,11 @@ function starboardHref() {
 }
 
 function ensureNavigation() {
+  if (!guildIdFromPath()) {
+    document.querySelectorAll('[data-starboard-tab]').forEach(link => link.remove());
+    return;
+  }
+
   const href = starboardHref();
   document.querySelectorAll('.dash-tabs').forEach((tabs) => {
     if (tabs.querySelector('[data-starboard-tab]')) return;
