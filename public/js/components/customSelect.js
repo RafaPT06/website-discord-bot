@@ -202,6 +202,21 @@ function bindEvents() {
       choose(option.closest('[data-meowz-select]'), option);
       return;
     }
+    const label = event.target.closest?.('label');
+    const select = label?.control;
+    if (select instanceof HTMLSelectElement && select.dataset.meowzSelectReady === 'true' &&
+        !event.target.closest?.('button, a, input, textarea, select, [data-meowz-select]')) {
+      const root = findRoot(select);
+      if (root) {
+        event.preventDefault();
+        if (!select.disabled) {
+          root.querySelector('[data-meowz-select-trigger]')?.focus({ preventScroll: true });
+          if (root.classList.contains('is-open')) close(root);
+          else open(root, false);
+        }
+        return;
+      }
+    }
     if (!event.target.closest?.('[data-meowz-select]')) closeAll();
   });
 

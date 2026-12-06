@@ -299,3 +299,19 @@ test('Open dropdown stays within the viewport', async ({ page }) => {
     return r.top >= -2 && r.bottom <= innerHeight + 2;
   })).toBe(true);
 });
+
+test('Enhanced select label opens the custom menu', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#welcome');
+  const label = page.locator('label.dash-field').filter({ has: page.locator('select[data-meowz-select-ready="true"]') }).filter({ hasText: 'Welcome Style' }).first();
+  await expect(label).toBeVisible();
+  const select = label.locator('select');
+  await select.evaluate(el => { el.disabled = false; });
+  const trigger = label.locator('[data-meowz-select-trigger]');
+  await expect(trigger).toBeEnabled();
+  await label.getByText('Welcome Style', { exact: true }).click();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(label.locator('[data-meowz-select-menu]')).toBeVisible();
+  await trigger.press('Escape');
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+});
