@@ -12,10 +12,9 @@ const DISCORD_CHANNEL_TYPES = Object.freeze({
 });
 const MANAGE_GUILD = 0x20n;
 const ADMINISTRATOR = 0x8n;
-const USER_GUILDS_CACHE_MS = 45 * 1000;
 const DISCORD_API_TIMEOUT_MS = Number(process.env.DISCORD_API_TIMEOUT_MS || 6500);
 const OPTIONAL_DASHBOARD_LOOKUP_TIMEOUT_MS = Number(process.env.DASHBOARD_OPTIONAL_LOOKUP_TIMEOUT_MS || 1500);
-const userGuildCache = new Map();
+const { getUserGuilds } = require('../services/discordGuilds');
 
 async function fetchWithTimeout(url, options = {}, timeoutMs = DISCORD_API_TIMEOUT_MS) {
   const controller = new AbortController();
@@ -100,40 +99,6 @@ function getInviteUrl(guildId) {
     disable_guild_select: 'true',
   });
   return `https://discord.com/oauth2/authorize?${params.toString()}`;
-}
-
-async function getUserGuilds(session) {
-  const accessToken = session.accessToken;
-  if (!accessToken) {
-    const error = new Error('Discord session is missing guild access. Log out and log in again.');
-    error.statusCode = 401;
-    throw error;
-  }
-
-  const userId = session.user?.id || 'unknown';
-  const cacheKey = `${userId}:${accessToken.slice(-12)}`;
-  const cached = userGuildCache.get(cacheKey);
-  if (cached && Date.now() - cached.at < USER_GUILDS_CACHE_MS) {
-    return cached.guilds;
-  }
-
-  const response = await fetchWithTimeout(`${DISCORD_API}/users/@me/guilds`, {
-    headers: { authorization: `Bearer ${accessToken}` },
-  });
-  const data = await response.json().catch(() => null);
-  if (!response.ok) {
-    const error = new Error(
-      response.status === 429
-        ? 'Discord is rate limiting server permission checks. Wait a few seconds and try again.'
-        : data?.message || 'Could not fetch Discord guilds. Log out and log in again.'
-    );
-    error.statusCode = response.status;
-    throw error;
-  }
-
-  const guilds = Array.isArray(data) ? data : [];
-  userGuildCache.set(cacheKey, { at: Date.now(), guilds });
-  return guilds;
 }
 
 async function getDashboardGuildData(session, options = {}) {
