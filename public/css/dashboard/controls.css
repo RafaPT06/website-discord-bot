@@ -113,6 +113,20 @@ body.dashboard-app-body .dash-switch input:disabled + i { opacity: .55; }
 body.dashboard-app-body .dash-tab-content .dash-variable-row > div { display: flex; flex-wrap: wrap; gap: .4rem; }
 body.dashboard-app-body .dash-tab-content .dash-field textarea { resize: vertical; min-height: 7rem !important; }
 
+/* Shared action geometry, independent of enabled/disabled state. */
+body.dashboard-app-body button:is(.dash-primary-btn,.dash-secondary-btn) {
+  appearance: none;
+  border-radius: var(--mz-radius);
+  border: 1px solid var(--mz-border);
+  min-height: var(--mz-control-height);
+  padding: .65rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+body.dashboard-app-body button.dash-primary-btn {
+  border-color: var(--mz-accent);
+}
 body.dashboard-app-body button:is(.dash-primary-btn,.dash-secondary-btn,.dash-save-btn,.dash-primary-small):disabled {
   background: var(--mz-raised) !important;
   color: var(--mz-muted) !important;
