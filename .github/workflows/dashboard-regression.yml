@@ -16,6 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Discord permission cache regression
+        run: node --test tests/discord-guilds.test.cjs
       - name: Browser JavaScript syntax and undefined variables
         run: npx --yes --package eslint@8.57.1 eslint --no-eslintrc --env browser,es2022 --parser-options '{"sourceType":"module","ecmaVersion":"latest"}' --rule 'no-undef:error' public/js
       - name: Install Chromium
