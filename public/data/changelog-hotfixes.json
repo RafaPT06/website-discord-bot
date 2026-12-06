@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Functional audit: channel and role selection",
+    "items": [
+      "Recognize numeric and named Discord text and announcement channel types consistently.",
+      "Preserve unavailable saved channels and avoid silently selecting another channel.",
+      "Preserve bot-provided role editability and distinguish empty channel lists from lookup failures."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Consistent dashboard action buttons",
     "items": [
       "Primary and secondary action buttons share rounded geometry, typography and sizing in enabled and disabled states."
