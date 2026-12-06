@@ -1,3 +1,4 @@
+import { syncServerNavigation } from './components/serverNavigation.js';
 const SECTION = 'music-voice';
 const cache = new Map();
 let loading = false;
@@ -40,7 +41,7 @@ function ensureNav() {
     if (nav.querySelector('small')?.textContent?.trim() !== 'Dashboard' || nav.querySelector('[data-music-voice-tab]')) continue;
     const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
   }
-  document.querySelectorAll('[data-music-voice-tab]').forEach(a => a.classList.toggle('is-active', active()));
+  syncServerNavigation();
 }
 function page(data) {
   const selected = data.voice?.channelId || '';
