@@ -58,6 +58,8 @@
   color: var(--mz-muted);
 }
 
+.starboard-preview-card > .dash-info-list { margin-top: 1rem; }
+
 .starboard-error-note {
   margin-bottom: 1rem;
 }

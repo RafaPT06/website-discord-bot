@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Dashboard component polish",
+    "items": [
+      "Unified sidebar indicators and disabled button styling.",
+      "Centered the update notification spinner and separated Starboard preview status rows.",
+      "Allowed Logs activity labels to wrap instead of truncating."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Unified feature permission requests",
     "items": [
       "Backups, Starboard, Avatar Tracker and Music & Voice now reuse the shared Discord guild permission cache.",

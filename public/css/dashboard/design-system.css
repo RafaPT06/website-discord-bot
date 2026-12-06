@@ -113,3 +113,8 @@ body.dashboard-app-body .mobile-nav-link:is(:hover, :focus-visible, .active) {
   color: var(--mz-text);
 }
 body.dashboard-app-body .mobile-nav-link { font-weight: 600; }
+
+/* One decorative indicator for both static and dynamically inserted links. */
+body.dashboard-app-body .dash-side-nav a > span:empty { display: none; }
+body.dashboard-app-body .dash-side-nav a::before { content: ""; flex: 0 0 .375rem; height: .375rem; border-radius: 50%; background: currentColor; opacity: .45; }
+body.dashboard-app-body .dash-side-nav a.is-active::before { opacity: 1; }
