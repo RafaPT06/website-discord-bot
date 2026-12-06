@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Dropdown label activation",
+    "items": [
+      "Clicking a label associated with an enhanced select now opens the Meowz menu instead of the native browser picker."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Dashboard component polish",
     "items": [
       "Unified sidebar indicators and disabled button styling.",
