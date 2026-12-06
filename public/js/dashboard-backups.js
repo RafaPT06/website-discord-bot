@@ -135,6 +135,11 @@ function backupsHref() {
 }
 
 function ensureNavigation() {
+  if (!guildIdFromPath()) {
+    document.querySelectorAll('[data-backups-tab]').forEach(link => link.remove());
+    return;
+  }
+
   const href = backupsHref();
   document.querySelectorAll('.dash-tabs').forEach((tabs) => {
     if (tabs.querySelector('[data-backups-tab]')) return;
