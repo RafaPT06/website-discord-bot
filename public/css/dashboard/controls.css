@@ -65,14 +65,14 @@ body.dashboard-app-body .meowz-select-option.is-selected .meowz-select-check {
   border-color: var(--mz-focus);
   color: var(--mz-accent);
 }
-body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .btn-primary) {
+body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-btn, .btn-primary) {
   background: var(--mz-accent);
   background-image: none;
   border-color: var(--mz-accent);
   color: #ffffff;
   box-shadow: none;
 }
-body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .btn-primary):hover:not(:disabled) {
+body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-btn, .btn-primary):hover:not(:disabled) {
   background: var(--mz-accent-hover);
   border-color: var(--mz-accent-hover);
   box-shadow: none;
@@ -112,3 +112,15 @@ body.dashboard-app-body .dash-switch input:checked + i { background: var(--mz-ac
 body.dashboard-app-body .dash-switch input:disabled + i { opacity: .55; }
 body.dashboard-app-body .dash-tab-content .dash-variable-row > div { display: flex; flex-wrap: wrap; gap: .4rem; }
 body.dashboard-app-body .dash-tab-content .dash-field textarea { resize: vertical; min-height: 7rem !important; }
+
+body.dashboard-app-body button:is(.dash-primary-btn,.dash-secondary-btn,.dash-save-btn,.dash-primary-small):disabled {
+  background: var(--mz-raised) !important;
+  color: var(--mz-muted) !important;
+  border: 1px solid var(--mz-border) !important;
+  border-radius: var(--mz-radius) !important;
+  min-height: var(--mz-control-height);
+  opacity: .65;
+  box-shadow: none !important;
+  cursor: not-allowed;
+  transform: none;
+}
