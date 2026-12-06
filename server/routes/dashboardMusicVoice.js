@@ -3,10 +3,9 @@ const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
 const { readSession } = require('../authSession');
 
 const router = express.Router();
-const DISCORD_API = 'https://discord.com/api/v10';
+const { getUserGuilds } = require('../services/discordGuilds');
 const MANAGE_GUILD = 0x20n;
 const ADMINISTRATOR = 0x8n;
-const cache = new Map();
 
 function requireAuth(req, res, next) {
   const session = readSession(req);
@@ -21,24 +20,16 @@ async function requireGuildManager(req, res, next) {
   const ownerId = String(process.env.OWNER_ID || process.env.BOT_OWNER_ID || process.env.DASHBOARD_OWNER_ID || '');
   if (ownerId && String(req.musicSession.user.id) === ownerId) return next();
   if (!req.musicSession.accessToken) return res.status(401).json({ ok: false, error: 'Please log in again.' });
-  const key = String(req.musicSession.user.id) + ':' + guildId;
-  const existing = cache.get(key);
-  if (existing && Date.now() - existing < 30000) return next();
   try {
-    const response = await fetch(DISCORD_API + '/users/@me/guilds', {
-      headers: { Authorization: 'Bearer ' + req.musicSession.accessToken },
-    });
-    if (!response.ok) return res.status(502).json({ ok: false, error: 'Could not verify Discord permissions.' });
-    const guilds = await response.json();
+    const guilds = await getUserGuilds(req.musicSession);
     const guild = Array.isArray(guilds) && guilds.find(item => String(item.id) === guildId);
     const permissions = BigInt(guild?.permissions || '0');
     if (!guild || !(permissions & MANAGE_GUILD) && !(permissions & ADMINISTRATOR)) {
       return res.status(403).json({ ok: false, error: 'Manage Server permission is required.' });
     }
-    cache.set(key, Date.now());
     next();
-  } catch {
-    res.status(502).json({ ok: false, error: 'Could not verify Discord permissions.' });
+  } catch (err) {
+    res.status(err.statusCode || 502).json({ ok: false, error: err.message || 'Could not verify Discord permissions.' });
   }
 }
 
