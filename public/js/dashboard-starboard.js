@@ -1,3 +1,4 @@
+import { syncServerNavigation } from './components/serverNavigation.js';
 import { switchField } from './components/forms.js';
 import { getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
@@ -320,10 +321,7 @@ async function renderStarboard() {
   renderInFlight = true;
 
   ensureNavigation();
-  document.querySelectorAll('.dash-tabs a, .dash-side-nav a, [data-starboard-tab]').forEach((link) => {
-    if (!link.href?.includes('/server/')) return;
-    link.classList.toggle('is-active', link.dataset.starboardTab === 'true');
-  });
+  syncServerNavigation();
   document.querySelectorAll('[data-dashboard-active-crumb]').forEach((crumb) => { crumb.textContent = 'Starboard'; crumb.hidden = false; });
   document.querySelectorAll('[data-dashboard-active-separator]').forEach((separator) => { separator.hidden = false; });
   host.dataset.activeSection = STARBOARD_SECTION;

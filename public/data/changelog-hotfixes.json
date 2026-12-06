@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Consistent active server navigation",
+    "items": [
+      "Server navigation uses the current URL hash instead of independent feature highlights."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Server-specific navigation",
     "items": [
       "Starboard, Backups, Server Layout and Music & Voice navigation is restricted to server dashboards, including mobile drawers."

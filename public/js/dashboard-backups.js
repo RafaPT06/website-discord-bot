@@ -1,3 +1,4 @@
+import { syncServerNavigation } from './components/serverNavigation.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
 const draftByGuild = new Map();
@@ -422,10 +423,7 @@ async function renderBackups() {
   renderInFlight = true;
 
   ensureNavigation();
-  document.querySelectorAll('.dash-tabs a, .dash-side-nav a, [data-starboard-tab], [data-backups-tab]').forEach((link) => {
-    if (!link.href?.includes('/server/')) return;
-    link.classList.toggle('is-active', link.dataset.backupsTab === 'true');
-  });
+  syncServerNavigation();
   document.querySelectorAll('[data-dashboard-active-crumb]').forEach((crumb) => { crumb.textContent = 'Backups'; crumb.hidden = false; });
   document.querySelectorAll('[data-dashboard-active-separator]').forEach((separator) => { separator.hidden = false; });
   host.dataset.activeSection = BACKUPS_SECTION;
