@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Leveling reward reliability",
+    "items": [
+      "Reload reward mappings after saving or removing rewards instead of reusing stale tab data.",
+      "Show retryable errors when reward data cannot load and validate positive whole reward levels."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Safe concurrent settings editing",
     "items": [
       "Preserve newer edits while saving a snapshot of pending settings.",
