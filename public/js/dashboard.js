@@ -137,7 +137,7 @@ const serverDraftCache = new Map();
 function serverDraftState(guildId) {
   const key = String(guildId || 'unknown');
   if (!serverDraftCache.has(key)) {
-    serverDraftCache.set(key, { originals: new Map(), drafts: new Map(), dirty: new Set(), errors: new Map() });
+    serverDraftCache.set(key, { originals: new Map(), drafts: new Map(), dirty: new Set(), errors: new Map(), saving: false });
   }
   return serverDraftCache.get(key);
 }
@@ -169,13 +169,15 @@ function clearDraft(guildId, section, savedValues) {
   const state = serverDraftState(guildId);
   const clean = structuredClone(savedValues || state.drafts.get(section) || {});
   state.originals.set(section, clean);
-  state.drafts.delete(section);
-  state.dirty.delete(section);
+  const latest = state.drafts.get(section);
+  if (latest && stableStringify(latest) !== stableStringify(clean)) state.dirty.add(section);
+  else { state.drafts.delete(section); state.dirty.delete(section); }
   state.errors.delete(section);
   renderGlobalSaveBar(guildId);
 }
 function discardDrafts(guildId) {
   const state = serverDraftState(guildId);
+  if (state.saving) return;
   state.drafts.clear();
   state.dirty.clear();
   state.errors.clear();
@@ -184,13 +186,13 @@ function discardDrafts(guildId) {
 function globalSaveBarHtml(guildId) {
   const state = serverDraftState(guildId);
   const count = state.dirty.size;
-  if (!count) return '';
+  if (!count && !state.saving) return '';
   const names = Array.from(state.dirty).map(sectionTitle).join(', ');
-  return `<div class="dash-save-bar" data-global-save-bar data-guild-id="${escapeHtml(guildId)}"><div><strong>You have unsaved changes</strong><span>${count} section${count === 1 ? '' : 's'} changed${names ? `: ${escapeHtml(names)}` : ''}</span></div><div><button type="button" class="dash-secondary-btn" data-discard-drafts>Discard</button><button type="button" class="dash-save-btn" data-save-drafts>Save Changes</button></div></div>`;
+  return `<div class="dash-save-bar" data-global-save-bar data-guild-id="${escapeHtml(guildId)}"><div><strong>You have unsaved changes</strong><span>${count} section${count === 1 ? '' : 's'} changed${names ? `: ${escapeHtml(names)}` : ''}</span></div><div><button type="button" class="dash-secondary-btn" data-discard-drafts ${state.saving ? 'disabled' : ''}>Discard</button><button type="button" class="dash-save-btn" data-save-drafts ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving...' : 'Save Changes'}</button></div></div>`;
 }
 function renderGlobalSaveBar(guildId) {
   const host = document.querySelector('[data-server-save-host]');
-  if (!host) return;
+  if (!host || activeServerShellId !== guildId) return;
   host.innerHTML = globalSaveBarHtml(guildId);
 }
 function syncSectionStatus(form, section) {
@@ -980,14 +982,14 @@ function attachSettingsForm(server, section) {
 async function saveDirtyTabs(guildId) {
   const state = serverDraftState(guildId);
   const dirty = Array.from(state.dirty);
-  if (!dirty.length) return;
+  if (!dirty.length || state.saving) return;
   if (isDemoMode()) { readOnlyDemoToast(); return; }
-  const bar = document.querySelector('[data-global-save-bar]');
-  const save = bar?.querySelector('[data-save-drafts]');
-  if (save) { save.disabled = true; save.textContent = 'Saving...'; }
+  state.saving = true;
+  renderGlobalSaveBar(guildId);
+  const batch = dirty.map(section => [section, structuredClone(state.drafts.get(section) || {})]);
   const failed = [];
-  for (const section of dirty) {
-    const draft = state.drafts.get(section) || {};
+  try {
+  for (const [section, draft] of batch) {
     try {
       await saveServerSettings(guildId, section, payloadForSection(section, draft));
       writeSettings(guildId, section, draft);
@@ -1002,9 +1004,11 @@ async function saveDirtyTabs(guildId) {
     }
   }
   if (failed.length) showStatusToast('error', 'Some settings failed to save', failed.join(', '));
-  else showStatusToast('success', 'Server settings saved', 'All pending changes were saved.');
-  if (save) { save.disabled = false; save.textContent = 'Save Changes'; }
-  renderGlobalSaveBar(guildId);
+  else showStatusToast('success', 'Server settings saved', state.dirty.size ? 'Newer edits remain unsaved.' : 'All pending changes were saved.');
+  } finally {
+    state.saving = false;
+    renderGlobalSaveBar(guildId);
+  }
 }
 function attachGlobalSaveBar(server) {
   const host = document.querySelector('[data-server-save-host]');
@@ -1014,7 +1018,7 @@ function attachGlobalSaveBar(server) {
     const save = event.target.closest('[data-save-drafts]');
     const discard = event.target.closest('[data-discard-drafts]');
     if (save) await saveDirtyTabs(server.id);
-    if (discard) { discardDrafts(server.id); renderServerPage(server.id, hashSection('overview')); }
+    if (discard && !serverDraftState(server.id).saving) { discardDrafts(server.id); renderServerPage(server.id, hashSection('overview')); }
   });
 }
 function settingsPage(data = {}) {

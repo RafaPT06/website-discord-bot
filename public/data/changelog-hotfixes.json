@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Safe concurrent settings editing",
+    "items": [
+      "Preserve newer edits while saving a snapshot of pending settings.",
+      "Prevent duplicate saves and discards during active requests, and keep save controls synchronized with the current server."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Dashboard API response validation",
     "items": [
       "Reject unsuccessful or invalid JSON responses even when the HTTP status indicates success.",
