@@ -1,3 +1,4 @@
+import { syncServerNavigation } from './components/serverNavigation.js';
 const SECTION = 'avatar-tracker';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const guildId = () => location.pathname.match(/\/(?:dashboard|demo)\/server\/([^/]+)/)?.[1];
@@ -20,7 +21,7 @@ function nav() {
       }
     });
   }
-  document.querySelectorAll('[data-avatar-tracker-tab]').forEach(link => link.classList.toggle('is-active', active()));
+  syncServerNavigation();
 }
 async function api(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: {'content-type':'application/json'} });
@@ -38,7 +39,7 @@ async function render() {
   const id = guildId();
   lastGuild = id;
   host.dataset.activeSection = SECTION;
-  document.querySelectorAll('.dash-tabs a, .dash-side-nav a').forEach(link => link.classList.toggle('is-active', !!link.dataset.avatarTrackerTab));
+  syncServerNavigation();
   document.querySelectorAll('[data-dashboard-active-crumb]').forEach(crumb => { crumb.textContent = 'Avatar Tracker'; crumb.hidden = false; });
   host.innerHTML = '<article class="dash-card"><h2>Loading Avatar Tracker…</h2></article>';
   try {
