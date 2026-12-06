@@ -69,6 +69,9 @@
 
 .site-update-card[data-busy="true"] .site-update-icon::after {
   content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
   width: 1.05rem;
   height: 1.05rem;
   border: .16rem solid rgba(255, 255, 255, .25);
