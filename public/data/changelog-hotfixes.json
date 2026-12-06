@@ -1,6 +1,13 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Consistent dashboard action buttons",
+    "items": [
+      "Primary and secondary action buttons share rounded geometry, typography and sizing in enabled and disabled states."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Dropdown label activation",
     "items": [
       "Clicking a label associated with an enhanced select now opens the Meowz menu instead of the native browser picker."
