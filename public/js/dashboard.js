@@ -1,3 +1,4 @@
+import { syncServerNavigation } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
 import { renderSettingsView } from './pages/dashboard/Settings.js';
@@ -1110,12 +1111,7 @@ function serverContent(server, section, { includeHeader = true } = {}) {
 }
 function updatePersistentServerChrome(server, section) {
   const active = normalizeSection(section);
-  document.querySelectorAll('.dash-tabs a, .dash-side-nav a').forEach((link) => {
-    if (!link.href || !link.href.includes('/server/')) return;
-    const url = new URL(link.href, window.location.origin);
-    const linkSection = normalizeSection((url.hash || '#overview').slice(1));
-    link.classList.toggle('is-active', linkSection === active);
-  });
+  syncServerNavigation();
   document.querySelectorAll('[data-dashboard-active-crumb]').forEach((crumb) => {
     crumb.textContent = sectionTitle(active);
     crumb.hidden = active === 'overview';
