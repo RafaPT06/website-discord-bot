@@ -163,7 +163,7 @@ async function getDashboardGuildData(session, options = {}) {
 
 function normalizeDiscordChannel(channel) {
   if (!channel) return null;
-  const rawType = channel.type ?? channel.channelType;
+  const rawType = channel.type ?? channel.channelType ?? channel.typeName;
   const numericType = Number(rawType);
   const textTypes = new Set([
     DISCORD_CHANNEL_TYPES.GUILD_TEXT,
@@ -171,10 +171,10 @@ function normalizeDiscordChannel(channel) {
     DISCORD_CHANNEL_TYPES.GUILD_FORUM,
     DISCORD_CHANNEL_TYPES.GUILD_MEDIA,
   ]);
-  const stringType = String(rawType ?? '').toUpperCase();
+  const stringType = String(rawType ?? '').replace(/[^a-z0-9]/gi, '').toUpperCase();
   const isText = textTypes.has(numericType)
     || !stringType
-    || ['0', 'TEXT', 'GUILD_TEXT', '5', 'ANNOUNCEMENT', 'GUILD_ANNOUNCEMENT', '15', 'FORUM', 'GUILD_FORUM', '16', 'MEDIA', 'GUILD_MEDIA'].includes(stringType);
+    || ['0', 'TEXT', 'GUILDTEXT', '5', 'ANNOUNCEMENT', 'GUILDANNOUNCEMENT', '15', 'FORUM', 'GUILDFORUM', '16', 'MEDIA', 'GUILDMEDIA'].includes(stringType);
   if (!isText) return null;
 
   const id = channel.id || channel.channelId;
@@ -184,7 +184,10 @@ function normalizeDiscordChannel(channel) {
   const typeName = numericType === DISCORD_CHANNEL_TYPES.GUILD_ANNOUNCEMENT ? 'GUILD_ANNOUNCEMENT'
     : numericType === DISCORD_CHANNEL_TYPES.GUILD_FORUM ? 'GUILD_FORUM'
     : numericType === DISCORD_CHANNEL_TYPES.GUILD_MEDIA ? 'GUILD_MEDIA'
-    : stringType || 'GUILD_TEXT';
+    : ['ANNOUNCEMENT', 'GUILDANNOUNCEMENT'].includes(stringType) ? 'GUILD_ANNOUNCEMENT'
+    : ['FORUM', 'GUILDFORUM'].includes(stringType) ? 'GUILD_FORUM'
+    : ['MEDIA', 'GUILDMEDIA'].includes(stringType) ? 'GUILD_MEDIA'
+    : 'GUILD_TEXT';
 
   return {
     id: String(id),
@@ -248,7 +251,7 @@ function normalizeDiscordRole(role) {
     color: role.color || 0,
     position: Number.isFinite(Number(role.position)) ? Number(role.position) : 0,
     managed: Boolean(role.managed),
-    editable: !role.managed,
+    editable: !role.managed && role.editable !== false,
   };
 }
 
@@ -345,7 +348,8 @@ async function getDashboardServerChannels(guildId) {
     const data = await requestBotApi(`/api/guilds/${encodeURIComponent(guildId)}/channels`);
     const raw = Array.isArray(data?.channels) ? data.channels : (Array.isArray(data) ? data : []);
     const channels = sortDashboardChannels(raw);
-    if (channels.length) return { channels, source: 'bot-api', errors };
+    if (Array.isArray(data?.channels) || Array.isArray(data)) return { channels, source: 'bot-api', errors };
+    errors.push('Bot API returned an invalid channel list.');
   } catch (err) {
     errors.push(`BOT_API_URL channel route: ${err.message || 'unavailable'}`);
   }
@@ -476,9 +480,9 @@ router.get('/dashboard/servers/:guildId', requireAuth, requireManageableInstalle
 
 router.get('/dashboard/servers/:guildId/channels', requireAuth, requireManageableInstalledServer, async (req, res) => {
   const channelData = await getDashboardServerChannels(req.params.guildId);
-  const status = channelData.channels.length ? 200 : 502;
+  const status = channelData.source ? 200 : 502;
   res.status(status).json({
-    ok: channelData.channels.length > 0,
+    ok: Boolean(channelData.source),
     channels: channelData.channels,
     source: channelData.source,
     errors: channelData.errors,
