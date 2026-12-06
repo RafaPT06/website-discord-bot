@@ -397,3 +397,26 @@ test('Welcome editor updates both statuses and respects variable insertion limit
   await insert.evaluate(el => el.click());
   await expect(textarea).toHaveValue('x'.repeat(200));
 });
+
+test('API client rejects unsuccessful JSON and does not cache failures', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#welcome');
+  const result = await page.evaluate(async () => {
+    const { getBotCommands } = await import('/js/api.js');
+    const original = window.fetch;
+    let calls = 0;
+    window.fetch = async (url, options) => {
+      if (url !== '/api/bot-commands') return original(url, options);
+      calls++;
+      return new Response(JSON.stringify(calls === 1 ? {ok:false,error:'Fixture failure'} : {ok:true,commands:[]}), {status:200});
+    };
+    try {
+      let error;
+      try { await getBotCommands(); } catch (err) { error = err.message; }
+      const recovered = await getBotCommands();
+      await getBotCommands();
+      return {error, recovered, calls};
+    } finally { window.fetch = original; }
+  });
+  expect(result).toEqual({error:'Fixture failure', recovered:{ok:true,commands:[]},calls:2});
+});
