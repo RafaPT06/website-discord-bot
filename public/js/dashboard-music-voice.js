@@ -21,6 +21,11 @@ async function request(url, options) {
   return data;
 }
 function ensureNav() {
+  if (!guildId()) {
+    document.querySelectorAll('[data-music-voice-tab]').forEach(link => link.remove());
+    return;
+  }
+
   const url = location.pathname + '#' + SECTION;
   for (const nav of document.querySelectorAll('.dash-tabs')) {
     if (!nav.querySelector('[data-music-voice-tab]')) {
