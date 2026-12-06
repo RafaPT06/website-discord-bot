@@ -315,3 +315,17 @@ test('Enhanced select label opens the custom menu', async ({ page }) => {
   await trigger.press('Escape');
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 });
+
+test('Music primary action buttons retain rounded corners when enabled', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#music-voice');
+  const primary = page.locator('[data-player-queue]');
+  await expect(primary).toBeVisible();
+  await primary.evaluate(el => { el.disabled = false; });
+  const secondary = page.locator('[data-player-refresh]');
+  const radius = el => getComputedStyle(el).borderTopLeftRadius;
+  expect(parseFloat(await primary.evaluate(radius))).toBeGreaterThan(0);
+  expect(await primary.evaluate(radius)).toBe(await secondary.evaluate(radius));
+  await primary.evaluate(el => { el.disabled = true; });
+  expect(await primary.evaluate(radius)).toBe(await secondary.evaluate(radius));
+});
