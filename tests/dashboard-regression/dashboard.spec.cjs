@@ -379,3 +379,21 @@ test('Server navigation highlights only the current feature', async ({ page }) =
     await expect(nav.locator('a.is-active')).toHaveAttribute('href', new RegExp('#' + section + '$'));
   }
 });
+
+test('Welcome editor updates both statuses and respects variable insertion limits', async ({ page }) => {
+  await isolate(page);
+  await page.goto(base + '#welcome');
+  const form = page.locator('[data-settings-form="welcome"]');
+  const goodbye = form.locator('[name="goodbyeEnabled"]');
+  await expect(goodbye).toBeAttached();
+  await goodbye.evaluate(el => { el.checked = true; el.dispatchEvent(new Event('change', {bubbles:true})); });
+  await expect(goodbye.locator('xpath=ancestor::article').locator('.status')).toHaveText('Enabled');
+  const textarea = form.locator('[name="welcomeMessage"]');
+  const insert = form.locator('[data-insert-target="welcomeMessage"][data-insert-variable="{user}"]');
+  await textarea.evaluate(el => { el.value = 'Hello'; el.setSelectionRange(0,0); });
+  await insert.evaluate(el => el.click());
+  await expect(textarea).toHaveValue('{user}Hello');
+  await textarea.evaluate(el => { el.value = 'x'.repeat(el.maxLength); el.setSelectionRange(0,0); });
+  await insert.evaluate(el => el.click());
+  await expect(textarea).toHaveValue('x'.repeat(200));
+});
