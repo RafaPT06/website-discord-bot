@@ -118,6 +118,8 @@ function requestRewardRemoval(button) {
       try {
         await deleteLevelReward(guildId, level);
         row?.remove();
+        const { refreshLevelingRewards } = await import('../dashboard.js');
+        await refreshLevelingRewards(guildId);
         showStatusToast('success', 'Reward removed', `The Level ${level} reward mapping was removed.`);
       } catch (error) {
         showStatusToast('error', 'Reward removal failed', error.message || 'Could not remove the reward.');
@@ -151,6 +153,8 @@ function requestRoleDeletion(button) {
         const removed = Array.isArray(data.removedRewardLevels) ? data.removedRewardLevels.map(Number) : levels;
         removed.forEach((level) => form.querySelector(`[data-reward-remove-request="${CSS.escape(String(level))}"]`)?.closest('.dash-role-row')?.remove());
         updateDeletePanel(form);
+        const { refreshLevelingRewards } = await import('../dashboard.js');
+        await refreshLevelingRewards(guildId);
         showStatusToast(data.ok === false ? 'error' : 'success', data.ok === false ? 'Role deleted with warning' : 'Discord role deleted', data.message || `Deleted @${roleName}.`);
       } catch (error) {
         showStatusToast('error', 'Role deletion failed', error.message || 'Could not delete the Discord role.');
