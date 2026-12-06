@@ -1081,9 +1081,10 @@ async function hydrateServerForSection(server, section) {
   if (['welcome', 'leveling', 'logs', 'moderation'].includes(section)) {
     try {
       const data = await getServerSettings(server.id, section);
-      copy.settings[section] = data.settings || {};
+      if (data?.ok === false || !data?.settings || typeof data.settings !== 'object' || Array.isArray(data.settings)) throw new Error('Invalid settings response from the bot.');
+      copy.settings[section] = data.settings;
     } catch (err) {
-      showStatusToast('error', `${sectionTitle(section)} settings unavailable`, err.message || 'Using local preview values.');
+      return { ...copy, settingsLoadError: err.message || 'Could not load saved settings.' };
     }
   }
   if (section === 'leveling') {
@@ -1099,6 +1100,7 @@ async function hydrateServerForSection(server, section) {
   return copy;
 }
 function serverSectionBody(server, section) {
+  if (server.settingsLoadError) return `<article class="dash-card"><h2>Settings unavailable</h2><p>${escapeHtml(server.settingsLoadError)}</p><p>No settings have been changed. Retry to load the saved configuration.</p><button type="button" class="dash-secondary-btn" data-retry-settings>Try again</button></article>`;
   const active = normalizeSection(section);
   if (active === 'welcome') return welcomePage(server);
   if (active === 'leveling') return levelingPage(server);
@@ -1163,6 +1165,11 @@ function attachSimulationControls(server) {
 }
 
 function attachActiveSection(server, active) {
+  if (server.settingsLoadError) {
+    document.querySelector('[data-retry-settings]')?.addEventListener('click', () => renderServerPage(server.id, active));
+    attachGlobalSaveBar(server);
+    return;
+  }
   attachSettingsForm(server, active);
   attachGlobalSaveBar(server);
   attachSimulationControls(server);
@@ -1243,8 +1250,8 @@ async function renderServerPage(id, section = 'overview') {
     attachActiveSection(server, active);
   } catch (err) {
     finishedFullLoad = true;
-    activeServerShellId = null;
     if (renderNonce !== serverRenderNonce) return;
+    activeServerShellId = null;
     showStatusToast('error', 'Server failed to load', err.message || 'Could not open server.');
     els.detailContent.innerHTML = shell({ active: 'Server unavailable', content: errorCard('Could not open this server.', err.message || 'Try again later.') });
     wireShell(els.detailContent);

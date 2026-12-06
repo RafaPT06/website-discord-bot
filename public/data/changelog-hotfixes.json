@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Safe settings loading",
+    "items": [
+      "Welcome, Leveling, Logs and Moderation show a retryable error instead of editable defaults when saved settings cannot be loaded.",
+      "Failed settings loads are not stored in the tab cache."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Welcome and goodbye editor reliability",
     "items": [
       "Update welcome and goodbye status badges independently.",
