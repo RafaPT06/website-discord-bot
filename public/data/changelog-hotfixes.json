@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-06",
+    "title": "Unified feature permission requests",
+    "items": [
+      "Backups, Starboard, Avatar Tracker and Music & Voice now reuse the shared Discord guild permission cache.",
+      "Existing server access checks remain in place; Discord rate-limit responses are preserved."
+    ]
+  },
+  {
+    "date": "2026-12-06",
     "title": "Shared Discord permission lookups",
     "items": [
       "Server Layout and the main dashboard now share a short-lived session-specific guild cache and concurrent permission requests.",
