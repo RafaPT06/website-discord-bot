@@ -19,8 +19,8 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='m5.5 7.5 4.5 4.5 4.5-4.5' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.dash-current-server em { color: rgba(196, 181, 253, .82) !important; }
-.meowz-select-chevron { color: #c4b5fd !important; }
+.dash-current-server em { color: rgba(194,194,194, .82) !important; }
+.meowz-select-chevron { color: #c2c2c2 !important; }
 .meowz-select.is-open .meowz-select-chevron { transform: rotate(180deg); }
 
 /* Current-server context card: keep the full useful name area and a real icon. */
@@ -212,14 +212,14 @@ body.dashboard-app-body .dash-simulation-actions > button {
 }
 
 :root[data-theme="light"] body.dashboard-app-body .dash-simulation-card :is(p, .preview-note) {
-  color: #5f6b80 !important;
+  color: #6a6a6a !important;
   text-shadow: none !important;
 }
 
 :root[data-theme="light"] body.dashboard-app-body .dash-preview :is(.preview-note, .dash-live-preview-state span),
 :root[data-theme="light"] body.dashboard-app-body .dash-discord-message p,
 :root[data-theme="light"] body.dashboard-app-body .dash-discord-message small {
-  color: #5f6b80 !important;
+  color: #6a6a6a !important;
   text-shadow: none !important;
 }
 
@@ -262,16 +262,16 @@ body.dashboard-app-body .dash-simulation-actions > button {
 }
 
 :root[data-theme="dark"] body.dashboard-app-body .dash-side-nav small {
-  color: rgba(255, 255, 255, .68) !important;
+  color: rgba(255,255,255, .68) !important;
 }
 
 /* Dark cards need enough opacity for secondary copy without losing the glass look. */
 :root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status, .dash-role-row, .dash-info-row) {
-  background: rgba(7, 10, 22, .58) !important;
+  background: rgba(10,10,10, .58) !important;
 }
 
 :root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status span, .dash-role-row span) {
-  color: rgba(235, 240, 255, .78) !important;
+  color: rgba(240,240,240, .78) !important;
 }
 
 @container (width < 52rem) {
