@@ -1,15 +1,15 @@
-/* Shared dashboard brand token: every visible purple accent resolves to the exact Meowz purple. */
+/* Shared dashboard brand token: every visible silver accent resolves to the exact Meowz silver. */
 :root {
-  --meowz-purple: #8b5cf6;
-  --meowz-purple-rgb: 139, 92, 246;
+  --meowz-accent: #7c7c7c;
+  --meowz-accent-rgb: 139, 92, 246;
 }
 
-/* Replace legacy #7c3aed dashboard accents without changing the cyan secondary accent. */
+/* Replace legacy #626262 dashboard accents without changing the silver secondary accent. */
 body.dashboard-app-body {
   background:
-    radial-gradient(circle at 76% 18%, rgba(139, 92, 246, .18), transparent 34%),
-    radial-gradient(circle at 12% 92%, rgba(34, 211, 238, .18), transparent 32%),
-    #070911;
+    radial-gradient(circle at 76% 18%, rgba(124,124,124, .18), transparent 34%),
+    radial-gradient(circle at 12% 92%, rgba(161,161,161, .18), transparent 32%),
+    #090909;
 }
 
 .dash-brand-mark,
@@ -24,62 +24,62 @@ body.dashboard-app-body {
 .dash-owner-toggle button.is-active,
 .owner-view-switch button.is-active,
 .app-switch-row input:checked + .app-switch-ui {
-  background: linear-gradient(135deg, var(--meowz-purple), #22d3ee);
+  background: linear-gradient(135deg, var(--meowz-accent), #a1a1a1);
 }
 
 .dash-primary-small,
 .app-action-button {
-  background: linear-gradient(135deg, var(--meowz-purple), #22d3ee);
-  box-shadow: 0 10px 26px rgba(139, 92, 246, .25);
+  background: linear-gradient(135deg, var(--meowz-accent), #a1a1a1);
+  box-shadow: 0 10px 26px rgba(124,124,124, .25);
 }
 
 .dash-tabs a.is-active,
 .app-section-tabs a.is-active {
-  color: #fff;
-  border-color: rgba(139, 92, 246, .55);
-  background: linear-gradient(135deg, rgba(139, 92, 246, .46), rgba(139, 92, 246, .14));
+  color: #ffffff;
+  border-color: rgba(124,124,124, .55);
+  background: linear-gradient(135deg, rgba(124,124,124, .46), rgba(124,124,124, .14));
 }
 
 .dash-side-nav a.is-active,
 .app-sidebar-nav a.is-active {
-  color: #c4b5fd;
-  background: linear-gradient(135deg, rgba(139, 92, 246, .38), rgba(139, 92, 246, .14));
+  color: #c2c2c2;
+  background: linear-gradient(135deg, rgba(124,124,124, .38), rgba(124,124,124, .14));
 }
 
 .dash-help-card,
 .app-help-card {
-  border-color: rgba(139, 92, 246, .22);
-  background: linear-gradient(135deg, rgba(139, 92, 246, .18), rgba(255, 255, 255, .035));
+  border-color: rgba(124,124,124, .22);
+  background: linear-gradient(135deg, rgba(124,124,124, .18), rgba(255,255,255, .035));
 }
 
 .dash-user-pill em,
 .app-user-button em {
-  background: rgba(139, 92, 246, .78);
+  background: rgba(124,124,124, .78);
 }
 
 .bot-avatar,
 .discord-avatar-small {
-  border-color: var(--meowz-purple);
+  border-color: var(--meowz-accent);
 }
 
 .level-preview,
 .dash-level-preview {
-  background: linear-gradient(135deg, rgba(139, 92, 246, .20), rgba(34, 211, 238, .12));
+  background: linear-gradient(135deg, rgba(124,124,124, .20), rgba(161,161,161, .12));
 }
 
 .level-preview i,
 .dash-level-preview i {
-  background: linear-gradient(90deg, var(--meowz-purple), #22d3ee);
+  background: linear-gradient(90deg, var(--meowz-accent), #a1a1a1);
 }
 
-/* Keep legacy fallback/mock cards aligned with the same purple used by bot-rendered PNG previews. */
+/* Keep legacy fallback/mock cards aligned with the same silver used by bot-rendered PNG previews. */
 .welcome-card-image::before,
 .welcome-card-image::after,
 .discord-welcome-bg::before,
 .discord-welcome-bg::after,
 .dash-discord-card .bg::before,
 .dash-discord-card .bg::after {
-  background: var(--meowz-purple);
+  background: var(--meowz-accent);
 }
 
 /* Final live-preview overrides: preserve loading/error states, then let the generated card blend into the Discord mockup once ready. */
