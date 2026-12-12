@@ -25,13 +25,13 @@
   border: 1px solid transparent;
   border-radius: .95rem;
   background:
-    linear-gradient(145deg, rgba(10, 13, 27, .98), rgba(17, 12, 32, .96)) padding-box,
-    linear-gradient(135deg, rgba(34, 211, 238, .4), rgba(139, 92, 246, .68)) border-box;
+    linear-gradient(145deg, rgba(14,14,14, .98), rgba(16,16,16, .96)) padding-box,
+    linear-gradient(135deg, rgba(161,161,161, .4), rgba(124,124,124, .68)) border-box;
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 .65rem 1.6rem rgba(0, 0, 0, .22), inset 0 1px 0 rgba(255, 255, 255, .06);
+  box-shadow: 0 .65rem 1.6rem rgba(0,0,0, .22), inset 0 1px 0 rgba(255,255,255, .06);
   transition: transform .16s ease, box-shadow .16s ease, filter .16s ease, border-radius .16s ease;
 }
 
@@ -43,7 +43,7 @@
 .changelog-select-trigger:focus-visible,
 .changelog-custom-select.is-open .changelog-select-trigger {
   outline: none;
-  box-shadow: 0 0 0 .2rem rgba(34, 211, 238, .12), 0 .85rem 2rem rgba(0, 0, 0, .3);
+  box-shadow: 0 0 0 .2rem rgba(161,161,161, .12), 0 .85rem 2rem rgba(0,0,0, .3);
 }
 
 .changelog-select-icon {
@@ -51,10 +51,10 @@
   height: 1.9rem;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(34, 211, 238, .22);
+  border: 1px solid rgba(161,161,161, .22);
   border-radius: .65rem;
-  background: linear-gradient(145deg, rgba(34, 211, 238, .14), rgba(139, 92, 246, .14));
-  color: #67e8f9;
+  background: linear-gradient(145deg, rgba(161,161,161, .14), rgba(124,124,124, .14));
+  color: #c3c3c3;
 }
 
 .changelog-select-icon svg,
@@ -80,7 +80,7 @@
   height: 1.25rem;
   display: grid;
   place-items: center;
-  color: #c4b5fd;
+  color: #c2c2c2;
   transition: transform .18s ease;
 }
 
@@ -102,12 +102,12 @@
   max-height: min(21rem, 55vh);
   padding: .45rem;
   overflow: auto;
-  border: 1px solid rgba(139, 92, 246, .38);
+  border: 1px solid rgba(124,124,124, .38);
   border-radius: .95rem;
   background:
-    radial-gradient(circle at 100% 0%, rgba(139, 92, 246, .18), transparent 40%),
-    linear-gradient(160deg, rgba(8, 10, 22, .99), rgba(12, 10, 27, .99));
-  box-shadow: 0 1.35rem 3.5rem rgba(0, 0, 0, .5), inset 0 1px 0 rgba(255, 255, 255, .07);
+    radial-gradient(circle at 100% 0%, rgba(124,124,124, .18), transparent 40%),
+    linear-gradient(160deg, rgba(11,11,11, .99), rgba(13,13,13, .99));
+  box-shadow: 0 1.35rem 3.5rem rgba(0,0,0, .5), inset 0 1px 0 rgba(255,255,255, .07);
   backdrop-filter: blur(1.25rem) saturate(1.15);
   transform-origin: top right;
   animation: changelog-select-open .16s ease both;
@@ -121,7 +121,7 @@
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  border-bottom: 1px solid rgba(255, 255, 255, .07);
+  border-bottom: 1px solid rgba(255,255,255, .07);
 }
 
 .changelog-select-menu-head span {
@@ -167,16 +167,16 @@
 .changelog-select-option:hover,
 .changelog-select-option:focus-visible {
   outline: none;
-  border-color: rgba(255, 255, 255, .08);
-  background: rgba(255, 255, 255, .055);
+  border-color: rgba(255,255,255, .08);
+  background: rgba(255,255,255, .055);
   color: var(--text);
   transform: translateX(.1rem);
 }
 
 .changelog-select-option.is-selected {
-  border-color: rgba(139, 92, 246, .3);
-  background: linear-gradient(90deg, rgba(139, 92, 246, .2), rgba(34, 211, 238, .09));
-  color: #fff;
+  border-color: rgba(124,124,124, .3);
+  background: linear-gradient(90deg, rgba(124,124,124, .2), rgba(161,161,161, .09));
+  color: #ffffff;
 }
 
 .changelog-select-check {
@@ -184,16 +184,16 @@
   height: 1.4rem;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, .08);
+  border: 1px solid rgba(255,255,255, .08);
   border-radius: .48rem;
-  background: rgba(255, 255, 255, .035);
+  background: rgba(255,255,255, .035);
   color: transparent;
 }
 
 .changelog-select-option.is-selected .changelog-select-check {
-  border-color: rgba(34, 211, 238, .34);
-  background: linear-gradient(145deg, rgba(34, 211, 238, .2), rgba(139, 92, 246, .22));
-  color: #a5f3fc;
+  border-color: rgba(161,161,161, .34);
+  background: linear-gradient(145deg, rgba(161,161,161, .2), rgba(124,124,124, .22));
+  color: #dddddd;
 }
 
 @keyframes changelog-select-open {
@@ -209,18 +209,18 @@
 
 html[data-theme="light"] .changelog-select-trigger {
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, .98), rgba(245, 243, 255, .98)) padding-box,
-    linear-gradient(135deg, rgba(6, 182, 212, .35), rgba(124, 58, 237, .5)) border-box;
+    linear-gradient(145deg, rgba(255,255,255, .98), rgba(245,245,245, .98)) padding-box,
+    linear-gradient(135deg, rgba(133,133,133, .35), rgba(98,98,98, .5)) border-box;
 }
 
 html[data-theme="light"] .changelog-select-menu {
-  background: rgba(255, 255, 255, .99);
-  box-shadow: 0 1.35rem 3.5rem rgba(55, 48, 107, .2);
+  background: rgba(255,255,255, .99);
+  box-shadow: 0 1.35rem 3.5rem rgba(57,57,57, .2);
 }
 
 html[data-theme="light"] .changelog-select-option:hover,
 html[data-theme="light"] .changelog-select-option:focus-visible {
-  background: rgba(124, 58, 237, .065);
+  background: rgba(98,98,98, .065);
 }
 
 html[data-theme="light"] .changelog-select-option.is-selected {
@@ -242,7 +242,7 @@ html[data-theme="light"] .changelog-select-option.is-selected {
     margin-top: .45rem;
     overflow: visible;
     transform-origin: top center;
-    box-shadow: 0 .85rem 2rem rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .06);
+    box-shadow: 0 .85rem 2rem rgba(0,0,0, .3), inset 0 1px 0 rgba(255,255,255, .06);
   }
 
   .changelog-select-menu-head {
