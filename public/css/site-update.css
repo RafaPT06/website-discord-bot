@@ -20,10 +20,10 @@
   border: 1px solid transparent;
   border-radius: 1rem;
   background:
-    linear-gradient(145deg, rgba(8, 11, 25, .98), rgba(18, 12, 35, .97)) padding-box,
-    linear-gradient(135deg, rgba(34, 211, 238, .58), rgba(139, 92, 246, .78)) border-box;
-  color: #f7f7fb;
-  box-shadow: 0 1.35rem 4rem rgba(0, 0, 0, .52), inset 0 1px 0 rgba(255, 255, 255, .08);
+    linear-gradient(145deg, rgba(12,12,12, .98), rgba(16,16,16, .97)) padding-box,
+    linear-gradient(135deg, rgba(161,161,161, .58), rgba(124,124,124, .78)) border-box;
+  color: #f7f7f7;
+  box-shadow: 0 1.35rem 4rem rgba(0,0,0, .52), inset 0 1px 0 rgba(255,255,255, .08);
   -webkit-backdrop-filter: blur(1.35rem) saturate(1.18);
   backdrop-filter: blur(1.35rem) saturate(1.18);
   pointer-events: auto;
@@ -37,15 +37,15 @@
   width: 11rem;
   height: 11rem;
   border-radius: 999px;
-  background: rgba(34, 211, 238, .16);
+  background: rgba(161,161,161, .16);
   filter: blur(2.2rem);
   pointer-events: none;
 }
 
 .site-update-card[data-state="failed"] {
   background:
-    linear-gradient(145deg, rgba(22, 10, 24, .99), rgba(25, 10, 28, .98)) padding-box,
-    linear-gradient(135deg, rgba(251, 113, 133, .72), rgba(139, 92, 246, .72)) border-box;
+    linear-gradient(145deg, rgba(15,15,15, .99), rgba(17,17,17, .98)) padding-box,
+    linear-gradient(135deg, rgba(251, 113, 133, .72), rgba(124,124,124, .72)) border-box;
 }
 
 .site-update-icon {
@@ -54,13 +54,13 @@
   height: 2.65rem;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(34, 211, 238, .25);
+  border: 1px solid rgba(161,161,161, .25);
   border-radius: .8rem;
-  background: linear-gradient(145deg, rgba(34, 211, 238, .16), rgba(139, 92, 246, .2));
-  color: #67e8f9;
+  background: linear-gradient(145deg, rgba(161,161,161, .16), rgba(124,124,124, .2));
+  color: #c3c3c3;
   font-size: 1.25rem;
   font-weight: 950;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255, .08);
 }
 
 .site-update-card[data-busy="true"] .site-update-icon {
@@ -74,8 +74,8 @@
   margin: auto;
   width: 1.05rem;
   height: 1.05rem;
-  border: .16rem solid rgba(255, 255, 255, .25);
-  border-top-color: #67e8f9;
+  border: .16rem solid rgba(255,255,255, .25);
+  border-top-color: #c3c3c3;
   border-radius: 999px;
   animation: site-update-spin .7s linear infinite;
 }
@@ -88,13 +88,13 @@
 }
 
 .site-update-copy strong {
-  color: #fff;
+  color: #ffffff;
   font-size: .96rem;
   line-height: 1.25;
 }
 
 .site-update-copy span {
-  color: rgba(229, 231, 245, .74);
+  color: rgba(232,232,232, .74);
   font-size: .79rem;
   line-height: 1.45;
 }
@@ -126,7 +126,7 @@
 }
 
 .site-update-button:focus-visible {
-  outline: .18rem solid rgba(103, 232, 249, .28);
+  outline: .18rem solid rgba(195,195,195, .28);
   outline-offset: .14rem;
 }
 
@@ -136,9 +136,9 @@
 }
 
 .site-update-button-primary {
-  background: linear-gradient(135deg, #8b5cf6, #22d3ee);
-  color: #fff;
-  box-shadow: 0 .7rem 1.7rem rgba(34, 211, 238, .15);
+  background: linear-gradient(135deg, #7c7c7c, #a1a1a1);
+  color: #ffffff;
+  box-shadow: 0 .7rem 1.7rem rgba(161,161,161, .15);
 }
 
 @keyframes site-update-enter {
