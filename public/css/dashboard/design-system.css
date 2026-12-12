@@ -15,6 +15,7 @@ body.dashboard-app-body {
   --mz-muted: #909090;
   --mz-accent: #a0a0a0;
   --mz-accent-hover: #c8c8c8;
+  --mz-accent-text: #080808;
   --mz-focus: rgba(160, 160, 160, .45);
   --mz-radius: .75rem;
   --mz-card-gap: 1.25rem;
