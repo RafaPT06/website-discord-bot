@@ -1,7 +1,7 @@
 /* Shared dashboard brand token: every visible silver accent resolves to the exact Meowz silver. */
 :root {
-  --meowz-accent: #7c7c7c;
-  --meowz-accent-rgb: 139, 92, 246;
+  --meowz-accent: #a0a0a0;
+  --meowz-accent-rgb: 160, 160, 160;
 }
 
 /* Replace legacy #626262 dashboard accents without changing the silver secondary accent. */
