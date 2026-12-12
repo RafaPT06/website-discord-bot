@@ -82,9 +82,9 @@
     width: max-content;
     min-height: 0;
     padding: .3rem .65rem !important;
-    border-color: rgba(139, 92, 246, .34) !important;
-    background: rgba(139, 92, 246, .13) !important;
-    color: rgba(240, 235, 255, .92) !important;
+    border-color: rgba(124,124,124, .34) !important;
+    background: rgba(124,124,124, .13) !important;
+    color: rgba(239,239,239, .92) !important;
     font-size: .72rem;
     letter-spacing: .01em;
     white-space: nowrap;
