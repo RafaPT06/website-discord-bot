@@ -17,9 +17,9 @@
   border: 1px solid var(--border);
   border-radius: 1.1rem;
   background:
-    radial-gradient(circle at 100% 0%, rgba(139, 92, 246, .16), transparent 38%),
-    rgba(255, 255, 255, .045);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04);
+    radial-gradient(circle at 100% 0%, rgba(124,124,124, .16), transparent 38%),
+    rgba(255,255,255, .045);
+  box-shadow: inset 0 1px 0 rgba(255,255,255, .04);
   backdrop-filter: blur(1rem);
 }
 
@@ -59,9 +59,9 @@
   width: 100%;
   min-height: 2.8rem;
   padding: 0 2.5rem 0 .9rem;
-  border: 1px solid rgba(255, 255, 255, .12);
+  border: 1px solid rgba(255,255,255, .12);
   border-radius: .85rem;
-  background: rgba(7, 9, 19, .86);
+  background: rgba(10,10,10, .86);
   color: var(--text);
   font: inherit;
   font-size: .88rem;
@@ -70,8 +70,8 @@
 }
 
 .changelog-month-filter select:focus-visible {
-  border-color: rgba(139, 92, 246, .75);
-  box-shadow: 0 0 0 .2rem rgba(139, 92, 246, .16);
+  border-color: rgba(124,124,124, .75);
+  box-shadow: 0 0 0 .2rem rgba(124,124,124, .16);
 }
 
 .changelog-month-group {
@@ -99,9 +99,9 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255,255,255, .1);
   border-radius: 999px;
-  background: rgba(255, 255, 255, .045);
+  background: rgba(255,255,255, .045);
   color: var(--muted);
   font-size: .76rem;
   white-space: nowrap;
@@ -125,7 +125,7 @@
   border: 1px solid rgba(251, 191, 36, .22);
   border-radius: .9rem;
   background: rgba(251, 191, 36, .065);
-  color: #fcd34d;
+  color: #d0d0d0;
   font-size: .82rem;
 }
 
@@ -133,9 +133,9 @@
 .changelog-load-error button {
   min-height: 2.35rem;
   padding: 0 .85rem;
-  border: 1px solid rgba(139, 92, 246, .38);
+  border: 1px solid rgba(124,124,124, .38);
   border-radius: .72rem;
-  background: rgba(139, 92, 246, .17);
+  background: rgba(124,124,124, .17);
   color: var(--text);
   font: inherit;
   font-size: .8rem;
