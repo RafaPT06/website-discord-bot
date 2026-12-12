@@ -29,6 +29,7 @@ body.dashboard-app-body {
 
 .dash-primary-small,
 .app-action-button {
+  color: #080808;
   background: linear-gradient(135deg, var(--meowz-accent), #a1a1a1);
   box-shadow: 0 10px 26px rgba(160,160,160, .25);
 }
