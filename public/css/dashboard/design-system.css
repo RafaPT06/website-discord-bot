@@ -5,17 +5,17 @@
  * feature-specific layout rules remain in their own stylesheets.
  */
 body.dashboard-app-body {
-  --mz-bg: #080913;
-  --mz-rail: #0b0e1b;
-  --mz-surface: #15192a;
-  --mz-raised: #20253a;
-  --mz-field: #101424;
-  --mz-border: #343a50;
-  --mz-text: #f7f7fb;
-  --mz-muted: #a7a8b8;
-  --mz-accent: #8b5cf6;
-  --mz-accent-hover: #a78bfa;
-  --mz-focus: rgba(139, 92, 246, .45);
+  --mz-bg: #080808;
+  --mz-rail: #0d0d0d;
+  --mz-surface: #151515;
+  --mz-raised: #242424;
+  --mz-field: #101010;
+  --mz-border: #383838;
+  --mz-text: #f7f7f7;
+  --mz-muted: #ababab;
+  --mz-accent: #a0a0a0;
+  --mz-accent-hover: #c4c4c4;
+  --mz-focus: rgba(160, 160, 160, .45);
   --mz-radius: .75rem;
   --mz-card-gap: 1.25rem;
   --mz-card-padding: clamp(1rem, 1.8vw, 1.5rem);
@@ -27,9 +27,9 @@ body.dashboard-app-body {
   --muted: var(--mz-muted);
   --border: var(--mz-border);
   --primary: var(--mz-accent);
-  --primary-2: #22d3ee;
+  --primary-2: #c4c4c4;
   --dash-card-grid-gap: var(--mz-card-gap);
-  --dashboard-floating-bg: rgba(21, 25, 42, .98);
+  --dashboard-floating-bg: rgba(21, 21, 21, .98);
   --dashboard-floating-border: var(--mz-border);
   color: var(--mz-text);
   background: var(--mz-bg);
@@ -48,14 +48,14 @@ body.dashboard-app-body .dash-shell::before {
   box-shadow: none;
 }
 body.dashboard-app-body .dash-sidebar {
-  scrollbar-color: #51476b transparent;
+  scrollbar-color: #515151 transparent;
 }
 body.dashboard-app-body .dash-sidebar::-webkit-scrollbar-thumb,
 body.dashboard-app-body .dash-sidebar:hover::-webkit-scrollbar-thumb {
-  background: #51476b;
+  background: #515151;
 }
 body.dashboard-app-body .dash-shell {
-  background: radial-gradient(circle at 88% 14%, rgba(139,92,246,.13), transparent 38%), radial-gradient(circle at 12% 90%, rgba(34,211,238,.07), transparent 35%), var(--mz-bg) !important;
+  background: radial-gradient(circle at 88% 14%, rgba(160,160,160,.13), transparent 38%), radial-gradient(circle at 12% 90%, rgba(160,160,160,.07), transparent 35%), var(--mz-bg) !important;
 }
 body.dashboard-app-body .dash-main,
 body.dashboard-app-body .dash-content { background: transparent !important; }
@@ -84,7 +84,7 @@ body.dashboard-app-body .dash-server-switcher-menu {
   box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
 }
 body.dashboard-app-body .dash-switcher-server.is-current {
-  background: rgba(139, 92, 246, .12);
+  background: rgba(160, 160, 160, .12);
   border-color: var(--mz-focus);
 }
 body.dashboard-app-body .dash-switcher-head small,
