@@ -3352,7 +3352,7 @@ body.sheet-open { overflow: hidden; }
 .owner-view-switch button { border:0; min-height:32px; padding:0 12px; border-radius:999px; background:transparent; color:rgba(255,255,255,.65); font-weight:850; cursor:pointer; }
 .owner-view-switch button.is-active { color:#ffffff; background:linear-gradient(135deg,#626262,#a1a1a1); }
 .app-action-button, .app-user-button { min-height:42px; display:flex; align-items:center; gap:10px; color:#ffffff; text-decoration:none; border-radius:12px; font-weight:850; }
-.app-action-button { padding:0 16px; background:linear-gradient(135deg,#626262,#7c7c7c); box-shadow:0 10px 26px rgba(98,98,98,.25); }
+.app-action-button { padding:0 16px; color:#080808; background:linear-gradient(135deg,#a0a0a0,#c0c0c0); box-shadow:0 10px 26px rgba(98,98,98,.25); }
 .app-user-button { padding:5px 9px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.08); }
 .app-user-avatar { width:32px; height:32px; border-radius:50%; display:grid; place-items:center; overflow:hidden; background:linear-gradient(135deg,#626262,#a1a1a1); font-weight:900; flex:0 0 auto; }
 .app-user-avatar img { width:100%; height:100%; object-fit:cover; }
@@ -3630,7 +3630,7 @@ body.dashboard-app-body {
 .dash-variable-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .dash-variable-row div { display: flex; gap: 8px; flex-wrap: wrap; }
 .dash-variable-row button { border: 1px solid rgba(255,255,255,.1); min-height: 32px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.055); color: #ffffff; font-weight: 850; }
-.dash-save-btn { min-height: 52px; border: 0; border-radius: 14px; color: #ffffff; background: linear-gradient(135deg,#7c7c7c,#a1a1a1); font-weight: 950; cursor: pointer; box-shadow: 0 16px 36px rgba(161,161,161,.16); }
+.dash-save-btn { min-height: 52px; border: 0; border-radius: 14px; color: #080808; background: linear-gradient(135deg,#a0a0a0,#c0c0c0); font-weight: 950; cursor: pointer; box-shadow: 0 16px 36px rgba(161,161,161,.16); }
 .dash-save-btn:disabled { opacity: .66; cursor: not-allowed; }
 .dash-preview { position: sticky; top: 94px; }
 .dash-discord-message { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 12px; margin-top: 18px; }
