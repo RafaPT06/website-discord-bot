@@ -48,9 +48,9 @@ body.dashboard-app-body .dashboard-app-root {
 }
 
 :root {
-  --dashboard-floating-bg: rgba(8, 10, 20, .96);
-  --dashboard-floating-border: rgba(255, 255, 255, .13);
-  --dashboard-floating-shadow: 0 1.35rem 4rem rgba(0, 0, 0, .52), inset 0 1px 0 rgba(255, 255, 255, .08);
+  --dashboard-floating-bg: rgba(11,11,11, .96);
+  --dashboard-floating-border: rgba(255,255,255, .13);
+  --dashboard-floating-shadow: 0 1.35rem 4rem rgba(0,0,0, .52), inset 0 1px 0 rgba(255,255,255, .08);
   --dashboard-visual-bottom-gap: 0px;
   --dashboard-toast-lift: 0px;
 }
@@ -140,16 +140,16 @@ body.dashboard-app-body .dashboard-app-root {
 }
 
 .dash-save-bar .dash-secondary-btn {
-  border: 1px solid rgba(255, 255, 255, .1) !important;
-  background: rgba(255, 255, 255, .055) !important;
+  border: 1px solid rgba(255,255,255, .1) !important;
+  background: rgba(255,255,255, .055) !important;
   color: var(--text) !important;
 }
 
 .dash-save-bar .dash-save-btn {
   min-width: 9.5rem !important;
   border: 0 !important;
-  background: linear-gradient(135deg, var(--meowz-purple, #8b5cf6), #22d3ee) !important;
-  box-shadow: 0 .8rem 2rem rgba(34, 211, 238, .16) !important;
+  background: linear-gradient(135deg, var(--meowz-silver, #7c7c7c), #a1a1a1) !important;
+  box-shadow: 0 .8rem 2rem rgba(161,161,161, .16) !important;
 }
 
 /* Leave enough scroll clearance for the overlay without turning it into page content. */
