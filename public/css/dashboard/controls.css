@@ -69,7 +69,7 @@ body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-b
   background: var(--mz-accent);
   background-image: none;
   border-color: var(--mz-accent);
-  color: #080808;
+  color: var(--mz-accent-text);
   box-shadow: none;
 }
 body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-btn, .btn-primary):hover:not(:disabled) {
