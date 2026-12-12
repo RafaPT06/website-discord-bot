@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-12",
+    "title": "Meowz monochrome identity",
+    "items": [
+      "Replaced purple and cyan branding with a shared black, charcoal and silver palette across the public website and dashboard.",
+      "Updated navigation, forms, buttons, dropdowns, changelog, music, server settings and live card preview fallback styling.",
+      "Preserved semantic success, warning and danger indicators and kept custom Discord card colours configurable."
+    ]
+  },
+  {
     "date": "2026-12-06",
     "title": "Leveling reward reliability",
     "items": [
