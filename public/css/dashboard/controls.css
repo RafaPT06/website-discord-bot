@@ -10,7 +10,7 @@ body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=check
   transition: border-color .15s ease, background-color .15s ease;
 }
 body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field textarea, .dash-field select, .music-voice-card select, .music-spotify-search-row input, .meowz-select-trigger):hover:not(:disabled) {
-  border-color: #62577f;
+  border-color: #5f5f5f;
   filter: none;
   transform: none;
 }
@@ -51,17 +51,17 @@ body.dashboard-app-body .meowz-select-option {
   color: var(--mz-muted);
 }
 body.dashboard-app-body .meowz-select-option:is(:hover, :focus-visible) {
-  background: #2c3047;
+  background: #313131;
   border-color: var(--mz-border);
   color: var(--mz-text);
 }
 body.dashboard-app-body .meowz-select-option.is-selected {
-  background: rgba(139,92,246,.13);
+  background: rgba(124,124,124,.13);
   border-color: var(--mz-focus);
   color: var(--mz-text);
 }
 body.dashboard-app-body .meowz-select-option.is-selected .meowz-select-check {
-  background: rgba(139,92,246,.18);
+  background: rgba(124,124,124,.18);
   border-color: var(--mz-focus);
   color: var(--mz-accent);
 }
@@ -85,8 +85,8 @@ body.dashboard-app-body :is(.dash-secondary-btn, .dash-variable-row button) {
   box-shadow: none;
 }
 body.dashboard-app-body :is(.dash-secondary-btn, .dash-variable-row button):hover:not(:disabled) {
-  background: #2c3047;
-  border-color: #62577f;
+  background: #313131;
+  border-color: #5f5f5f;
 }
 @media (prefers-reduced-motion: reduce) {
   body.dashboard-app-body :is(.meowz-select-trigger, .meowz-select-option, .dash-save-btn) {
