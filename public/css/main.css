@@ -3,14 +3,14 @@
 /* ===== base.css ===== */
 :root {
   color-scheme: dark;
-  --bg: #080913;
+  --bg: #080808;
   --panel: rgba(255, 255, 255, 0.07);
   --panel-strong: rgba(255, 255, 255, 0.11);
-  --text: #f7f7fb;
-  --muted: #a7a8b8;
+  --text: #f2f2f2;
+  --muted: #909090;
   --border: rgba(255, 255, 255, 0.12);
-  --primary: #8b5cf6;
-  --primary-2: #22d3ee;
+  --primary: #a0a0a0;
+  --primary-2: #bdbdbd;
   --success: #39e58c;
   --danger: #ff5c7a;
   --shadow: 0 24px 80px rgba(0, 0, 0, 0.35);
