@@ -13,6 +13,7 @@ on:
       - 'scripts/test-dashboard-cards.mjs'
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
+      - 'scripts/test-public-stats.mjs'
       - 'scripts/test-dashboard-utilities.mjs'
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
@@ -35,6 +36,7 @@ on:
       - 'scripts/test-dashboard-cards.mjs'
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
+      - 'scripts/test-public-stats.mjs'
       - 'scripts/test-dashboard-utilities.mjs'
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
@@ -81,6 +83,8 @@ jobs:
           node --input-type=module --check < public/js/dashboard-music-voice.js
           node --check scripts/test-feature-navigation.mjs
           node --check scripts/test-api-client.mjs
+          node --check scripts/test-public-stats.mjs
+          node --input-type=module --check < public/js/stats.js
           node --check scripts/test-dashboard-utilities.mjs
           node --check scripts/test-channel-options.mjs
           node --check scripts/test-feature-drafts.mjs
@@ -140,6 +144,9 @@ jobs:
 
       - name: Test shared API client
         run: node scripts/test-api-client.mjs
+
+      - name: Test public bot stats
+        run: node scripts/test-public-stats.mjs
 
       - name: Test shared feature navigation
         run: node scripts/test-feature-navigation.mjs

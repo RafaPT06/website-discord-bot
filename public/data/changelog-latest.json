@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Public homepage refresh",
+    "items": [
+      "Rebuilt the homepage hero around a responsive two-column layout, a clear introduction, real live statistics and direct links to the read-only dashboard demo and documentation.",
+      "Replaced empty feature-card decorations with useful links and consolidated homepage layout styling into the public stylesheet while retaining the shared black, charcoal and silver palette.",
+      "Distinguished online, offline and unavailable bot status, cleared stale counters after failed requests, and kept valid invite links available during transient stats outages; added status and layout regressions."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared server navigation catalog",
     "items": [
       "Centralized the eleven core and extended server feature labels, links, active states, breadcrumb titles and overview shortcuts in one shared navigation catalog.",

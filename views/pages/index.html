@@ -1,4 +1,38 @@
   <main id="top">
-    <section class="hero"><div class="hero-content"><div class="status-pill"><span class="pulse"></span><span data-status-pill>Checking bot status...</span></div><h1><span data-bot-name-heading>Meowz</span>, upgraded.</h1><p class="hero-text">A modern Discord bot website with live stats, slash command documentation, AI image editing, leveling and useful server tools.</p><div class="actions"><a class="btn btn-primary" href="#" data-invite-link aria-label="Invite bot">Invite Bot</a><a class="btn btn-secondary" href="/docs">View Documentation</a></div></div><aside class="bot-card" aria-label="Bot live stats card"><div class="bot-top"><div class="bot-avatar skeleton-target" data-bot-avatar>M</div><div><h2 data-bot-name>Loading bot...</h2><p data-bot-tag>Connecting to API</p></div></div><div class="stats-grid" data-stats-grid><div class="stat-card skeleton-card"><span>Status</span><strong data-stat="status">Loading</strong></div><div class="stat-card skeleton-card"><span>Ping</span><strong data-stat="ping">—</strong></div><div class="stat-card skeleton-card"><span>Servers</span><strong data-stat="servers">—</strong></div><div class="stat-card skeleton-card"><span>Users</span><strong data-stat="users">—</strong></div><div class="stat-card skeleton-card"><span>Commands</span><strong data-stat="commands">—</strong></div><div class="stat-card skeleton-card"><span>Uptime</span><strong data-stat="uptime">—</strong></div></div><p class="updated" data-updated>Loading live stats...</p></aside></section>
-    <section id="features" class="section"><div class="section-heading"><span>Features</span><h2>Made for active Discord servers</h2></div><div class="feature-grid"><article class="feature-card"><h3>AI Image Editing</h3><p>Edit uploaded images with controlled access for trusted users.</p></article><article class="feature-card"><h3>Leveling</h3><p>XP, ranks, level-up messages and leaderboard support.</p></article><article class="feature-card"><h3>Slash Commands</h3><p>Clean command categories, permissions and documentation.</p></article><article class="feature-card"><h3>Server Utilities</h3><p>Setup tools, maintenance mode, deploy logs and admin features.</p></article></div></section>
+    <section class="hero" aria-labelledby="home-title">
+      <div class="hero-content">
+        <div class="status-pill" data-status-state="loading" role="status" aria-live="polite"><span class="pulse" aria-hidden="true"></span><span data-status-pill>Checking bot status...</span></div>
+        <h1 id="home-title"><span class="hero-name" data-bot-name-heading>Meowz</span>Your server, simplified.</h1>
+        <p class="hero-text">Make more of your Discord community with leveling, moderation, AI image editing and tools you can manage from one dashboard.</p>
+        <div class="actions">
+          <a class="btn btn-primary" role="link" aria-disabled="true" data-invite-link>Invite Bot</a>
+          <a class="btn btn-secondary" href="/demo/dashboard">Explore Demo</a>
+        </div>
+        <a class="hero-docs-link" href="/docs">View documentation <span aria-hidden="true">›</span></a>
+      </div>
+      <aside class="bot-card" aria-label="Bot live statistics">
+        <div class="bot-top">
+          <div class="bot-avatar" data-bot-avatar aria-hidden="true">M</div>
+          <div><h2 data-bot-name>Meowz</h2><p data-bot-tag>Connecting to API</p></div>
+        </div>
+        <div class="stats-grid" data-stats-grid>
+          <div class="stat-card skeleton-card"><span>Status</span><strong data-stat="status" data-status-state="loading">Loading</strong></div>
+          <div class="stat-card skeleton-card"><span>Ping</span><strong data-stat="ping">—</strong></div>
+          <div class="stat-card skeleton-card"><span>Servers</span><strong data-stat="servers">—</strong></div>
+          <div class="stat-card skeleton-card"><span>Users</span><strong data-stat="users">—</strong></div>
+          <div class="stat-card skeleton-card"><span>Commands</span><strong data-stat="commands">—</strong></div>
+          <div class="stat-card skeleton-card"><span>Uptime</span><strong data-stat="uptime">—</strong></div>
+        </div>
+        <p class="updated" data-updated>Loading live stats...</p>
+      </aside>
+    </section>
+    <section id="features" class="section home-features" aria-labelledby="features-title">
+      <div class="section-heading left"><h2 id="features-title">Made for active Discord servers</h2></div>
+      <div class="feature-grid">
+        <article class="feature-card"><h3>AI Image Editing</h3><p>Edit uploaded images and choose who can use the tools.</p><a class="feature-link" href="/demo/server/demo-souless#ai-image-access">Preview access settings <span aria-hidden="true">›</span></a></article>
+        <article class="feature-card"><h3>Leveling</h3><p>Reward active members with XP, ranks, and level-up messages.</p><a class="feature-link" href="/demo/server/demo-souless#leveling">Preview leveling <span aria-hidden="true">›</span></a></article>
+        <article class="feature-card"><h3>Slash Commands</h3><p>Find commands, options and permissions in one reference.</p><a class="feature-link" href="/docs">Browse commands <span aria-hidden="true">›</span></a></article>
+        <article class="feature-card"><h3>Server Utilities</h3><p>Manage welcome messages, logs, moderation and other server tools.</p><a class="feature-link" href="/demo/dashboard">Preview dashboard <span aria-hidden="true">›</span></a></article>
+      </div>
+    </section>
   </main>

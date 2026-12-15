@@ -251,6 +251,70 @@ test('Legacy light theme preference cannot change the dashboard theme', async ({
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('meowzDashboardPreferences')).theme)).toBeUndefined();
 });
 
+test('Homepage presents real status states and responsive feature links', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const validInvite = 'https://discord.com/oauth2/authorize?client_id=123&scope=bot';
+  const fixture = { ok: true, botName: 'Meowz', botTag: 'Meowz#1234', online: true, servers: 12, users: 1234, commands: 84, ping: 18, uptime: '3d 7h', updatedAt: '2026-12-15T12:00:00.000Z', inviteUrl: validInvite };
+  let response = { status: 503, json: { ok: false, error: 'Fixture: API unavailable' } };
+  await page.route('**/api/bot-stats', route => route.fulfill(response));
+  await page.goto('/');
+  const pill = page.locator('.status-pill');
+  const status = page.locator('[data-stat="status"]');
+  const invite = page.locator('[data-invite-link]');
+  const checkState = async (state, label, value, color) => {
+    await expect(pill).toHaveAttribute('data-status-state', state);
+    await expect(pill).toHaveText(label);
+    await expect(status).toHaveText(value);
+    await expect(pill.locator('.pulse')).toHaveCSS('background-color', color);
+  };
+  await checkState('unavailable', 'Bot status unavailable', 'Unavailable', 'rgb(251, 191, 36)');
+  await expect(invite).toHaveAttribute('aria-disabled', 'true');
+  await expect(invite).not.toHaveAttribute('href', /./);
+  await expect(page.locator('[data-bot-tag]')).toHaveText('Live stats unavailable');
+  const refresh = async (statusCode, body) => {
+    response = { status: statusCode, json: body };
+    // Expire the short API cache without waiting for the real polling interval.
+    await page.evaluate(async () => {
+      const previousNow = Date.now;
+      Date.now = () => previousNow() + 31000;
+      const { loadBotStats } = await import('/js/stats.js');
+      await loadBotStats();
+    });
+  };
+  await refresh(200, fixture);
+  await checkState('online', 'Bot online', 'Live', 'rgb(57, 229, 140)');
+  await expect(invite).toHaveAttribute('href', validInvite);
+  await expect(invite).not.toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-stat="users"]')).toHaveText('1,234');
+  await expect(page.locator('.stats-grid .stat-card')).toHaveCount(6);
+  await expect(page.locator('.feature-grid .feature-link')).toHaveCount(4);
+  await expect(page.getByRole('link', { name: 'Explore Demo' })).toHaveAttribute('href', '/demo/dashboard');
+  await expect(page.getByRole('link', { name: 'Browse commands' })).toHaveAttribute('href', '/docs');
+  const hero = page.locator('.hero');
+  const [copy, card] = await Promise.all([hero.locator('.hero-content').boundingBox(), hero.locator('.bot-card').boundingBox()]);
+  if (page.viewportSize().width > 768) expect(copy.x + copy.width).toBeLessThanOrEqual(card.x + 1);
+  else expect(copy.y + copy.height).toBeLessThanOrEqual(card.y + 1);
+  expect(await page.locator('main').evaluate(el => {
+    const width = document.documentElement.clientWidth;
+    return [...el.querySelectorAll('.hero-content, .bot-card, .stat-card, .feature-card, .actions .btn')].every(node => {
+      const r = node.getBoundingClientRect();
+      return r.left >= -1 && r.right <= width + 1 && node.scrollWidth <= node.clientWidth + 2;
+    });
+  })).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('homepage-live-fixture.png'), fullPage: true, animations: 'disabled' });
+  await refresh(200, { ...fixture, online: false });
+  await checkState('offline', 'Bot offline', 'Offline', 'rgb(255, 92, 122)');
+  await refresh(503, { ok: false, error: 'Fixture diagnostic' });
+  await checkState('unavailable', 'Bot status unavailable', 'Unavailable', 'rgb(251, 191, 36)');
+  await expect(page.locator('[data-stat="users"]')).toHaveText('—');
+  await expect(invite).toHaveAttribute('href', validInvite);
+  await expect(page.locator('[data-updated]')).toHaveText('Stats unavailable. Retrying automatically.');
+  await refresh(200, fixture);
+  await checkState('online', 'Bot online', 'Live', 'rgb(57, 229, 140)');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('Public pages and command details fit the viewport', async ({ page }) => {
   const { errors, writes } = await isolate(page);
   await page.route('**/api/bot-commands', route => route.fulfill({
