@@ -3,7 +3,7 @@
   border-color: rgba(251, 113, 133, .34) !important;
   background:
     radial-gradient(circle at 100% 0%, rgba(251, 113, 133, .13), transparent 34%),
-    linear-gradient(145deg, rgba(35, 13, 28, .88), rgba(12, 13, 27, .9)) !important;
+    linear-gradient(145deg, rgba(35, 13, 28, .88), rgba(18, 18, 18, .9)) !important;
   box-shadow: 0 1.25rem 3.5rem rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .06) !important;
 }
 
@@ -11,7 +11,7 @@
   border-color: rgba(57, 229, 140, .3) !important;
   background:
     radial-gradient(circle at 100% 0%, rgba(57, 229, 140, .12), transparent 34%),
-    linear-gradient(145deg, rgba(10, 31, 26, .88), rgba(12, 13, 27, .9)) !important;
+    linear-gradient(145deg, rgba(10, 31, 26, .88), rgba(18, 18, 18, .9)) !important;
 }
 
 .dash-owner-danger-head {
@@ -86,7 +86,7 @@
 }
 
 .dash-owner-remove-dialog::backdrop {
-  background: rgba(3, 5, 13, .7);
+  background: rgba(0, 0, 0, .7);
   -webkit-backdrop-filter: blur(.55rem) saturate(1.05);
   backdrop-filter: blur(.55rem) saturate(1.05);
 }
@@ -99,7 +99,7 @@
   border-radius: 1.35rem;
   background:
     radial-gradient(circle at 92% 0%, rgba(251, 113, 133, .16), transparent 32%),
-    linear-gradient(160deg, rgba(13, 14, 29, .985), rgba(20, 10, 24, .98));
+    linear-gradient(160deg, rgba(18, 18, 18, .985), rgba(20, 10, 24, .98));
   box-shadow: 0 2rem 5rem rgba(0, 0, 0, .58), inset 0 1px 0 rgba(255, 255, 255, .08);
   -webkit-backdrop-filter: blur(1.25rem) saturate(1.15);
   backdrop-filter: blur(1.25rem) saturate(1.15);
