@@ -7,18 +7,24 @@ const sameTarget = (a, b) => Boolean(a && b && a.guildId === b.guildId && a.host
 // old tab or replaced dashboard shell must never overwrite the selected page.
 export function createFeatureRenderController({
   getTarget, load, isRendered, isError, renderLoading, renderPage, renderError,
+  cacheData = false, invalidate,
 }) {
   let active = null;
   let rendered = null;
   let failed = null;
   const pending = new Map();
+  const cache = new Map();
 
   function loadOnce(guildId) {
+    if (cacheData && cache.has(guildId)) return Promise.resolve(cache.get(guildId));
     if (pending.has(guildId)) return pending.get(guildId);
     const promise = Promise.resolve().then(() => load(guildId));
     pending.set(guildId, promise);
     const clear = () => { if (pending.get(guildId) === promise) pending.delete(guildId); };
-    promise.then(clear, clear);
+    promise.then(data => {
+      if (cacheData && pending.get(guildId) === promise) cache.set(guildId, data);
+      clear();
+    }, clear);
     return promise;
   }
 
@@ -63,12 +69,27 @@ export function createFeatureRenderController({
     if (!target || target.guildId !== guildId || data == null) return false;
     active = null;
     failed = null;
+    pending.delete(guildId);
+    if (cacheData) cache.set(guildId, data);
     renderPage(target, data);
     rendered = target;
     return true;
   }
 
-  return { sync, refresh };
+  // A mutation can finish after the user leaves this feature. Invalidate the
+  // original guild regardless, but only redraw if that guild is still active.
+  function reload(guildId) {
+    if (!guildId) return;
+    invalidate?.(guildId);
+    cache.delete(guildId);
+    pending.delete(guildId);
+    if (active?.target.guildId === guildId) active = null;
+    if (rendered?.guildId === guildId) rendered = null;
+    if (failed?.target.guildId === guildId) failed = null;
+    if (getTarget()?.guildId === guildId) return sync();
+  }
+
+  return { sync, refresh, reload };
 }
 
 // All feature controllers share a single observer, navigation listener and
@@ -102,22 +123,24 @@ function attachListeners() {
   document.addEventListener('click', event => {
     for (const [section, feature] of features) {
       const link = event.target.closest('[data-' + section + '-tab]');
-      const retry = event.target.closest('[data-' + section + '-retry]');
+      const retry = event.target.closest(feature.retrySelector);
       if (!link && !retry) continue;
       event.preventDefault();
       event.stopImmediatePropagation();
       if (link && !feature.isActive()) history.pushState(null, '', '#' + section);
-      if (retry && feature.isActive()) feature.invalidate?.(getServerGuildId());
-      navigate();
+      if (retry && feature.isActive()) void feature.controller.reload(getServerGuildId());
+      else navigate();
       return;
     }
   }, true);
   new MutationObserver(schedule).observe(document.documentElement, { childList: true, subtree: true });
 }
 
-export function mountFeaturePage({ section, label, loadingTitle, loadingMessage, errorTitle, load, invalidate, render }) {
-  const pageSelector = '[data-' + section + '-page]';
-  const retrySelector = '[data-' + section + '-retry]';
+export function mountFeaturePage({
+  section, label, loadingTitle, loadingMessage, errorTitle, load, invalidate, render,
+  cacheData = false, pageSelector = '[data-' + section + '-page]',
+  retrySelector = '[data-' + section + '-retry]', loadingMarkup, errorMarkup,
+}) {
   const isActive = () => window.location.hash.toLowerCase() === '#' + section;
   const getTarget = () => {
     if (!isActive()) return null;
@@ -134,12 +157,12 @@ export function mountFeaturePage({ section, label, loadingTitle, loadingMessage,
   }
   const controller = createFeatureRenderController({
     getTarget,
-    load,
+    load, cacheData, invalidate,
     isRendered: ({ host }) => host.dataset.activeSection === section && Boolean(host.querySelector(pageSelector)),
     isError: ({ host }) => host.dataset.activeSection === section && Boolean(host.querySelector(retrySelector)),
     renderLoading({ host }) {
       updateChrome(host);
-      host.innerHTML = '<article class="dash-card"><span>' + escapeHtml(label) + '</span><h2>' + escapeHtml(loadingTitle) + '</h2><p>' + escapeHtml(loadingMessage) + '</p></article>';
+      host.innerHTML = loadingMarkup?.() ?? '<article class="dash-card"><span>' + escapeHtml(label) + '</span><h2>' + escapeHtml(loadingTitle) + '</h2><p>' + escapeHtml(loadingMessage) + '</p></article>';
     },
     renderPage({ guildId, host }, data) {
       updateChrome(host);
@@ -148,10 +171,10 @@ export function mountFeaturePage({ section, label, loadingTitle, loadingMessage,
     },
     renderError({ host }, error) {
       updateChrome(host);
-      host.innerHTML = '<article class="dash-card"><span>' + escapeHtml(label) + '</span><h2>' + escapeHtml(errorTitle) + '</h2><p>' + escapeHtml(error?.message || 'Try again later.') + '</p><button type="button" class="dash-save-btn" data-' + section + '-retry>Try Again</button></article>';
+      host.innerHTML = errorMarkup?.(error) ?? '<article class="dash-card"><span>' + escapeHtml(label) + '</span><h2>' + escapeHtml(errorTitle) + '</h2><p>' + escapeHtml(error?.message || 'Try again later.') + '</p><button type="button" class="dash-save-btn" data-' + section + '-retry>Try Again</button></article>';
     },
   });
-  features.set(section, { controller, isActive, invalidate });
+  features.set(section, { controller, isActive, retrySelector });
   attachListeners();
   schedule();
   return controller;
