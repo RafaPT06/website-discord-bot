@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Unified dashboard card surfaces",
+    "items": [
+      "Consolidated legacy dashboard card padding, corners, background and header typography into the shared surface stylesheet and design tokens, removing 22 competing card and heading rules from main.css.",
+      "Introduced a consistent 1rem card radius, responsive spacing and heading sizes across core features, extended tabs and account settings; retained each card's content layout and semantic statuses.",
+      "Aligned simulation card backgrounds with the shared charcoal surface while preserving its preview and action behavior; added responsive computed-style regression coverage."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared Avatar Tracker APIs and restore preview lifecycle",
     "items": [
       "Reused one API client and endpoint implementation across the standalone and dashboard Avatar Tracker interfaces, including fresh reads and demo write guards.",

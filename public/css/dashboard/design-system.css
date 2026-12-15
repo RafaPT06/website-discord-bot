@@ -18,8 +18,14 @@ body.dashboard-app-body {
   --mz-accent-text: #080808;
   --mz-focus: rgba(160, 160, 160, .45);
   --mz-radius: .75rem;
+  --mz-card-radius: 1rem;
   --mz-card-gap: 1.25rem;
   --mz-card-padding: clamp(1rem, 1.8vw, 1.5rem);
+  --mz-card-title-size: clamp(1.125rem, 1.4vw, 1.375rem);
+  --mz-card-heading-gap: .75rem;
+  --mz-card-header-gap: clamp(.65rem, 1.5vw, 1rem);
+  --mz-card-eyebrow-size: .72rem;
+  --mz-heading-space: 1.5rem;
   --mz-control-height: 2.75rem;
   --bg: var(--mz-bg);
   --panel: var(--mz-surface);
@@ -60,12 +66,6 @@ body.dashboard-app-body .dash-shell {
 }
 body.dashboard-app-body .dash-main,
 body.dashboard-app-body .dash-content { background: transparent !important; }
-body.dashboard-app-body :is(.dash-card, .dash-current-server, .dash-help-card, .dashboard-login-card) {
-  background: var(--mz-surface);
-  background-image: none;
-  border-color: var(--mz-border);
-  box-shadow: none;
-}
 body.dashboard-app-body :is(.dash-side-nav a, .dash-current-server, .dash-switcher-server) {
   border-radius: var(--mz-radius);
 }
@@ -97,11 +97,17 @@ body.dashboard-app-body :is(button, a):focus-visible {
   outline: 2px solid var(--mz-accent);
   outline-offset: 2px;
 }
-body.dashboard-app-body .dash-tab-content {
-  --dash-card-grid-gap: var(--mz-card-gap);
-}
 @media (max-width: 980px) {
   body.dashboard-app-body .dash-shell::before { display: none; }
+  body.dashboard-app-body { --mz-heading-space: 1.25rem; }
+}
+@media (max-width: 720px) {
+  body.dashboard-app-body {
+    --mz-card-gap: .875rem;
+    --mz-heading-space: 1rem;
+    --mz-card-padding: 1rem;
+    --mz-card-eyebrow-size: .66rem;
+  }
 }
 
 body.dashboard-app-body .mobile-nav-surface {

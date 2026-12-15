@@ -1,16 +1,43 @@
-/* Shared cards, page headings and mobile layout rhythm. */
-body.dashboard-app-body {
-  --mz-heading-space: 1.5rem;
+/* Shared cards, page headings and mobile layout rhythm.
+ * Card visuals and geometry live here; feature sheets own their inner layout. */
+body.dashboard-app-body :is(
+  .dash-card, .dash-form-card, .dash-feature-card, .dash-simulation-card,
+  .dash-preview, .dash-server-card, .dash-settings-card,
+  .dash-current-server, .dash-help-card, .dashboard-login-card
+) {
+  border-color: var(--mz-border);
+  background: var(--mz-surface);
+  background-image: none;
+  box-shadow: none;
 }
 body.dashboard-app-body :is(
   .dash-card, .dash-form-card, .dash-feature-card, .dash-simulation-card,
   .dash-preview, .dash-server-card, .dash-settings-card
 ) {
   border: 1px solid var(--mz-border);
-  border-radius: var(--mz-radius);
-  background: var(--mz-surface);
-  background-image: none;
-  box-shadow: none;
+  border-radius: var(--mz-card-radius);
+}
+body.dashboard-app-body :is(.dash-card, .dash-form-card, .dash-preview) {
+  padding: var(--mz-card-padding);
+  box-sizing: border-box;
+}
+body.dashboard-app-body .dash-card-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--mz-card-header-gap);
+  margin-bottom: var(--mz-card-heading-gap);
+}
+body.dashboard-app-body .dash-card-head > div {
+  min-width: 0;
+}
+body.dashboard-app-body :is(.dash-card > span, .dash-card-head > div > span) {
+  display: block;
+  color: var(--mz-accent);
+  font-size: var(--mz-card-eyebrow-size);
+  font-weight: 750;
+  letter-spacing: .12em;
+  text-transform: uppercase;
 }
 body.dashboard-app-body :is(.dash-card, .dash-form-card, .dash-simulation-card) {
   min-width: 0;
@@ -32,6 +59,11 @@ body.dashboard-app-body :is(
   color: var(--mz-text);
   letter-spacing: -.02em;
   line-height: 1.3;
+}
+body.dashboard-app-body :is(.dash-card > h2, .dash-card-head h2) {
+  font-size: var(--mz-card-title-size);
+  margin-block: .2rem .35rem;
+  overflow-wrap: anywhere;
 }
 body.dashboard-app-body :is(
   .dash-page-title p, .dash-server-title p, .dash-card-head p,
@@ -71,16 +103,8 @@ body.dashboard-app-body .dash-tabs a.is-active {
     min-width: 0;
     padding-inline: clamp(.75rem, 3vw, 1.25rem);
   }
-  body.dashboard-app-body :is(.dash-page-title, .dash-server-title) {
-    margin-bottom: 1.25rem;
-  }
 }
 @media (max-width: 720px) {
-  body.dashboard-app-body {
-    --mz-card-gap: .875rem;
-    --mz-heading-space: 1rem;
-    --mz-card-padding: 1rem;
-  }
   body.dashboard-app-body .dash-content {
     padding-inline: .75rem;
   }
@@ -129,13 +153,6 @@ body.dashboard-app-body .dash-tab-content :is(.dash-designer, .dash-moderation-l
   body.dashboard-app-body .dash-tab-content .dash-moderation-settings { grid-row: auto; }
   body.dashboard-app-body .dash-tab-content .dash-grid.two { grid-template-columns: minmax(0, 1fr) !important; }
 }
-body.dashboard-app-body .dash-tab-content :is(.dash-card, .dash-form-card, .dash-preview) {
-  padding: var(--mz-card-padding) !important;
-  border-radius: var(--mz-radius) !important;
-  box-sizing: border-box;
-}
-body.dashboard-app-body .dash-tab-content .dash-card-head { margin-bottom: .25rem; }
-body.dashboard-app-body .dash-tab-content .dash-card-head h2 { font-size: clamp(1.05rem, 1.5vw, 1.3rem); margin-block: .2rem .35rem; }
 body.dashboard-app-body .dash-tab-content :is(.dash-info-row strong, .dash-role-row strong, .dash-card-head p) { min-width: 0; overflow-wrap: anywhere; }
 body.dashboard-app-body .dash-tab-content .dash-feature-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)) !important; }
 body.dashboard-app-body .dash-tab-content .dash-feature-card { min-width: 0; min-height: 0 !important; padding: 1rem !important; }

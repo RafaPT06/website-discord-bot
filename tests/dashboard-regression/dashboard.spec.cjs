@@ -577,3 +577,61 @@ test('Server Layout owns its restore preview and resets it with each comparison'
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+
+test('Dashboard cards share neutral surfaces, geometry and heading tokens', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  for (const [url, marker] of [
+    [base + '#overview', '.dash-grid.two'],
+    [base + '#leveling', '[data-settings-form="leveling"]'],
+    [base + '#starboard', '[data-starboard-page]'],
+    [base + '#backups', '[data-backups-page]'],
+    ['/demo/settings', '.dash-settings-page']
+  ]) {
+    await page.goto(url);
+    await expect(page.locator(marker).first()).toBeVisible();
+    const result = await page.evaluate(() => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;padding:var(--mz-card-padding);border-radius:var(--mz-card-radius);font-size:var(--mz-card-title-size)';
+      document.body.append(probe);
+      const tokens = getComputedStyle(probe);
+      const expected = {
+        padding: tokens.paddingTop,
+        radius: tokens.borderTopLeftRadius,
+        fontSize: tokens.fontSize,
+      };
+      probe.remove();
+      const cards = [...document.querySelectorAll('.dash-card:not(.dash-error):not(.dash-loading):not(.skeleton-panel)')]
+        .filter(card => card.getClientRects().length);
+      const mismatches = cards.flatMap(card => {
+        const style = getComputedStyle(card);
+        const actual = {
+          padding: style.paddingTop,
+          radius: style.borderTopLeftRadius,
+          background: style.backgroundColor,
+          image: style.backgroundImage,
+          border: style.borderTopColor,
+        };
+        return actual.padding !== expected.padding || actual.radius !== expected.radius ||
+          actual.background !== 'rgb(18, 18, 18)' || actual.image !== 'none' || actual.border !== 'rgb(48, 48, 48)'
+          ? [{ card: card.className, ...actual }] : [];
+      });
+      const headings = [...document.querySelectorAll('.dash-card-head h2')]
+        .filter(heading => heading.getClientRects().length);
+      return {
+        count: cards.length,
+        expected,
+        mismatches,
+        mismatchedHeadings: headings.filter(heading => getComputedStyle(heading).fontSize !== expected.fontSize).map(heading => heading.textContent),
+        headersAreGrid: [...document.querySelectorAll('.dash-card-head')].every(head => getComputedStyle(head).display === 'grid'),
+      };
+    });
+    expect(result.count, url).toBeGreaterThan(0);
+    expect(result.expected.radius, url).toBe('16px');
+    expect(result.mismatches, url).toEqual([]);
+    expect(result.mismatchedHeadings, url).toEqual([]);
+    expect(result.headersAreGrid, url).toBe(true);
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

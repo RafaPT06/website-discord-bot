@@ -3572,7 +3572,7 @@ body.dashboard-app-body {
 .dash-mobile-bar { display: none; }
 .dash-content { width: min(100% - 48px, 1480px); margin: 0 auto; padding: 28px 0 56px; }
 .dash-page-title, .dash-server-title { margin-bottom: 26px; }
-.dash-page-title > span, .dash-server-title > div > span, .dash-card > span, .dash-card-head span { display: block; color: #a1a1a1; text-transform: uppercase; letter-spacing: .18em; font-weight: 950; font-size: .75rem; }
+.dash-page-title > span, .dash-server-title > div > span { display: block; color: #a1a1a1; text-transform: uppercase; letter-spacing: .18em; font-weight: 950; font-size: .75rem; }
 .dash-page-title h1, .dash-server-title h1 { margin: 8px 0; font-size: clamp(2.35rem, 5vw, 3.4rem); line-height: .95; letter-spacing: -.06em; }
 .dash-page-title p, .dash-server-title p, .dash-card p { color: rgba(255,255,255,.66); line-height: 1.65; margin: 0; max-width: 760px; }
 .dash-owner-inline { margin-top: 16px; display: inline-flex; }
@@ -3589,9 +3589,6 @@ body.dashboard-app-body {
 .dash-grid { display: grid; gap: 18px; }
 .dash-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .dash-designer { display: grid; grid-template-columns: minmax(0, .96fr) minmax(430px, 1.04fr); gap: 18px; align-items: start; }
-.dash-card { padding: 22px; border-radius: 20px; border: 1px solid rgba(255,255,255,.09); background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.035)); box-shadow: 0 22px 70px rgba(0,0,0,.24); }
-.dash-card h2 { margin: 8px 0 10px; font-size: clamp(1.35rem, 3vw, 1.75rem); letter-spacing: -.03em; }
-.dash-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; }
 .dash-list, .dash-info-list, .dash-feature-grid, .dash-access-list { display: grid; gap: 10px; }
 .dash-feature-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .dash-feature-grid.compact { grid-template-columns: 1fr; }
@@ -3688,7 +3685,6 @@ body.dashboard-app-body {
   .dash-server-title { align-items: center; }
   .dash-grid.two, .dash-designer { grid-template-columns: 1fr; }
   .dash-preview { position: static; }
-  .dash-card { border-radius: 24px; padding: 20px; }
   .dash-feature-grid { grid-template-columns: 1fr; }
   .dash-tabs { margin: 0 0 18px; padding-bottom: 8px; }
 }
@@ -3696,7 +3692,6 @@ body.dashboard-app-body {
   .dash-content { width: min(100% - 20px, 760px); padding-top: 28px; }
   .dash-server-title { align-items: flex-start; gap: 12px; }
   .dash-title-icon { width: 64px; height: 64px; border-radius: 18px; }
-  .dash-card-head { align-items: flex-start; }
   .dash-inline-form { grid-template-columns: 1fr; }
   .dash-switch { grid-template-columns: 42px 1fr; }
   .dash-discord-message { grid-template-columns: 38px minmax(0,1fr); gap: 10px; }
@@ -3714,7 +3709,6 @@ body.dashboard-app-body {
   .dash-shell { background: radial-gradient(circle at 88% 14%, rgba(124,124,124,.2), transparent 34%), radial-gradient(circle at 12% 90%, rgba(161,161,161,.13), transparent 30%); }
   .dash-content { padding-top: 34px; }
   .dash-designer { grid-template-columns: minmax(420px, .95fr) minmax(460px, 1.05fr); }
-  .dash-card { background: linear-gradient(180deg, rgba(255,255,255,.075), rgba(255,255,255,.032)); }
 }
 
 body.dash-drawer-open { overflow: hidden; }
@@ -3809,8 +3803,6 @@ body.dash-drawer-open { overflow: hidden; }
   .dash-tabs a { min-height: 42px; padding: 0 14px; }
   .dash-grid.two,
   .dash-designer { grid-template-columns: 1fr !important; gap: 14px; }
-  .dash-card { border-radius: 24px; padding: 20px; }
-  .dash-card-head { flex-direction: column; align-items: flex-start; }
   .dash-owner-inline { width: 100%; display: flex; }
   .dash-owner-inline .dash-owner-toggle { width: 100%; }
   .dash-owner-inline .dash-owner-toggle button { flex: 1; }
@@ -3942,9 +3934,6 @@ body.menu-open { overflow: hidden !important; }
     gap: 1.35rem !important;
   }
 
-  .dash-card {
-    padding: 22px !important;
-  }
 
   .dash-preview .dash-discord-card {
     max-height: 320px;
@@ -4008,9 +3997,6 @@ body.menu-open { overflow: hidden !important; }
     max-height: calc(100dvh - 124px) !important;
   }
 
-  .dash-card {
-    padding: 20px !important;
-  }
 
   .dash-save-btn {
     min-height: 58px;
@@ -4177,7 +4163,6 @@ body.menu-open { overflow: hidden !important; }
   .dash-log-status-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 520px) {
-  .dash-card { padding: 18px !important; }
   .dash-mobile-bar { min-height: 72px !important; max-height: 72px !important; }
   .dash-mobile-bar .dash-brand-mark { width: 42px !important; height: 42px !important; }
   .dash-menu-btn { width: 42px !important; height: 42px !important; }
@@ -4557,9 +4542,7 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     margin-bottom: 12px !important;
   }
   .dash-page-title > span,
-  .dash-server-title > div > span,
-  .dash-card > span,
-  .dash-card-head span {
+  .dash-server-title > div > span {
     font-size: .66rem !important;
     letter-spacing: .14em !important;
   }
@@ -4629,21 +4612,9 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-card + .dash-grid {
     margin-top: 12px !important;
   }
-  .dash-card {
-    padding: 14px !important;
-    border-radius: 18px !important;
-  }
-  .dash-card h2 {
-    margin: 5px 0 7px !important;
-    font-size: 1.18rem !important;
-  }
   .dash-card p {
     font-size: .88rem !important;
     line-height: 1.45 !important;
-  }
-  .dash-card-head {
-    gap: 9px !important;
-    margin-bottom: 10px !important;
   }
   .dash-field {
     gap: 5px !important;
@@ -4712,7 +4683,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
 @media (max-width: 420px) {
   .nav[data-global-navbar] .nav-links { width: min(270px, 86vw) !important; }
   .dash-tabs a { font-size: .75rem !important; padding: 0 9px !important; }
-  .dash-card { padding: 13px !important; }
 }
 
 /* ===== Dashboard user access search + mobile polish 2026-07-07 ===== */
@@ -5634,8 +5604,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-pills span, .dash-card-head > b, .status { min-height: clamp(1.45rem, 4dvh, 1.7rem) !important; padding-inline: clamp(.45rem, 1.8vw, .6rem) !important; font-size: clamp(.66rem, 2.6vw, .75rem) !important; }
   .dash-tabs { margin: 0 calc(-1 * clamp(.35rem, 1.5vw, .6rem)) clamp(.7rem, 1.6dvh, .95rem) !important; padding: 0 clamp(.35rem, 1.5vw, .6rem) clamp(.35rem, 1dvh, .55rem) !important; gap: clamp(.35rem, 1.2vw, .5rem) !important; }
   .dash-tabs a { min-height: clamp(1.95rem, 4.8dvh, 2.25rem) !important; padding-inline: clamp(.6rem, 2.4vw, .8rem) !important; border-radius: clamp(.65rem, 2.4vw, .8rem) !important; font-size: clamp(.74rem, 2.85vw, .82rem) !important; }
-  .dash-card { padding: clamp(.85rem, 3.2vw, 1.05rem) !important; border-radius: clamp(1rem, 4vw, 1.2rem) !important; }
-  .dash-card h2 { font-size: clamp(1.08rem, 4.8vw, 1.28rem) !important; margin: clamp(.25rem, .8dvh, .4rem) 0 clamp(.35rem, .9dvh, .5rem) !important; }
   .dash-field input, .dash-field select, .dash-field textarea { min-height: clamp(2.4rem, 5.6dvh, 2.75rem) !important; border-radius: clamp(.7rem, 2.8vw, .9rem) !important; }
   .dash-field textarea { min-height: clamp(5.5rem, 17dvh, 7.2rem) !important; }
   .dash-save-btn, .welcome-save-button { min-height: clamp(2.65rem, 6.2dvh, 3rem) !important; border-radius: clamp(.78rem, 3vw, .95rem) !important; }
@@ -6138,7 +6106,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-tabs { display:flex !important; overflow-x:auto !important; gap:.45rem !important; padding-bottom:.35rem !important; scrollbar-width:none; }
   .dash-tabs::-webkit-scrollbar { display:none; }
   .dash-tabs a { min-height: 2.35rem !important; padding: 0 .8rem !important; border-radius: .85rem !important; white-space: nowrap !important; font-size: .86rem !important; }
-  .dash-card { padding: clamp(1rem, 4vw, 1.35rem) !important; border-radius: clamp(1rem, 4vw, 1.35rem) !important; }
   .dash-feature-grid.compact { gap: .75rem !important; }
   .dash-feature-card { min-height: auto !important; padding: .9rem 1rem !important; }
   .dash-save-btn { min-height: 3rem !important; border-radius: .9rem !important; }
@@ -6537,7 +6504,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dashboard-app-root { padding-top: clamp(.85rem, 3dvh, 1.25rem) !important; }
   .dash-shell { width: 100% !important; max-width: none !important; padding-inline: clamp(.75rem, 3.5vw, 1rem) !important; }
   .dash-main, .dash-content { width: 100% !important; max-width: none !important; min-width: 0 !important; }
-  .dash-card { padding: clamp(1rem, 4.2vw, 1.25rem) !important; border-radius: clamp(1rem, 4.5vw, 1.35rem) !important; }
   .dash-card + .dash-card, .dash-grid.two + .dash-card, .dash-card + .dash-grid { margin-top: clamp(.8rem, 2.6dvh, 1rem) !important; }
   .dash-grid, .dash-grid.two, .dash-designer, .dash-feature-grid { gap: clamp(.7rem, 2.6dvh, 1rem) !important; }
   .dash-feature-grid.compact { display: grid !important; gap: clamp(.65rem, 2dvh, .85rem) !important; }
@@ -6762,7 +6728,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-main,
   .dash-content { width: 100% !important; max-width: none !important; min-width: 0 !important; }
   .dash-shell { padding-inline: clamp(.7rem, 3vw, 1rem) !important; }
-  .dash-card { padding: clamp(.9rem, 3.6vw, 1.15rem) !important; }
   .dash-feature-grid.compact,
   .dash-feature-grid,
   .dash-designer,
@@ -7281,12 +7246,6 @@ body.dashboard-app-body > .nav[data-global-navbar],
   line-height: 1 !important;
   border-radius: 999px !important;
   white-space: nowrap !important;
-}
-.dash-card-head {
-  min-width: 0;
-}
-.dash-card-head > div {
-  min-width: 0;
 }
 .dash-moderation-layout {
   display: grid !important;
@@ -7883,12 +7842,6 @@ body.has-dashboard-status {
 }
 
 /* Compact, predictable dashboard status pills. */
-.dash-card-head {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto !important;
-  align-items: start !important;
-  gap: clamp(.75rem, 2vw, 1rem) !important;
-}
 .dash-card-head > .status,
 .dash-card-head > b.status,
 .status {
@@ -8075,9 +8028,6 @@ body.dashboard-app-body [data-server-detail-content] {
 }
 .dash-simulation-card {
   overflow: hidden;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(161,161,161,.12), transparent 34%),
-    linear-gradient(180deg, rgba(255,255,255,.085), rgba(255,255,255,.035)) !important;
 }
 .dash-simulation-actions {
   display: flex;
