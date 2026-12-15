@@ -729,3 +729,127 @@ test('Dashboard controls share geometry and monochrome interaction states', asyn
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Dashboard page and feature headings share responsive tokens and gutters', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const checkHeading = async (selector, feature = false) => {
+    const heading = page.locator(selector);
+    await expect(heading).toBeVisible();
+    const result = await heading.evaluate((root, feature) => {
+      const probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;font-size:var(' +
+        (feature ? '--mz-feature-title-size' : '--mz-page-title-size') + ');padding:var(--mz-card-gap)';
+      document.body.append(probe);
+      const expected = getComputedStyle(probe).fontSize;
+      probe.remove();
+      const title = root.querySelector(feature ? ':scope > h2' : ':scope > h1');
+      const eyebrow = root.querySelector(':scope > span');
+      const description = root.querySelector(':scope > p');
+      const rect = root.getBoundingClientRect();
+      return {
+        titleSize: getComputedStyle(title).fontSize, expected,
+        eyebrow: getComputedStyle(eyebrow).color,
+        description: getComputedStyle(description).color,
+        fits: rect.left >= -1 && rect.right <= innerWidth + 1 &&
+          title.scrollWidth <= title.clientWidth + 2 && description.scrollWidth <= description.clientWidth + 2,
+      };
+    }, feature);
+    expect(result.titleSize).toBe(result.expected);
+    expect(result.eyebrow).toBe('rgb(160, 160, 160)');
+    expect(result.description).toBe('rgb(144, 144, 144)');
+    expect(result.fits).toBeTruthy();
+  };
+  const checkGutter = async selector => {
+    const layout = page.locator(selector).first();
+    await expect(layout).toBeVisible();
+    expect(await layout.evaluate(el => {
+      const probe = document.createElement('div');
+      probe.style.cssText = 'position:absolute;visibility:hidden;padding:var(--mz-card-gap)';
+      document.body.append(probe);
+      const expected = getComputedStyle(probe).paddingTop;
+      probe.remove();
+      return getComputedStyle(el).gap === expected;
+    })).toBe(true);
+  };
+  await page.goto('/demo/dashboard');
+  await checkHeading('.dash-page-title.dash-heading-copy');
+  await checkGutter('#servers.dash-grid');
+  await page.goto('/demo/settings');
+  await checkHeading('.dash-page-title.dash-heading-copy');
+  await checkGutter('.dash-settings-page');
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  await checkHeading('.dash-server-title > .dash-heading-copy');
+  await checkGutter('[data-settings-form="logs"]');
+  await page.evaluate(() => { location.hash = 'music-voice'; });
+  await checkHeading('.music-voice-header.dash-heading-copy', true);
+  await checkGutter('.music-voice-grid');
+  await page.evaluate(() => { location.hash = 'server-layout'; });
+  await checkHeading('.layout-hero > .dash-heading-copy', true);
+  await checkGutter('.server-layout-page');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Dashboard badges have consistent geometry and initial or updated semantic states', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const inspectBadge = el => {
+    const style = getComputedStyle(el);
+    const probe = document.createElement('span');
+    probe.style.cssText = 'position:absolute;visibility:hidden;min-height:var(--mz-badge-height);font-size:var(--mz-badge-size);border-radius:var(--mz-badge-radius)';
+    document.body.append(probe);
+    const expected = getComputedStyle(probe);
+    const result = {
+      geometry: style.minHeight === expected.minHeight &&
+        style.fontSize === expected.fontSize &&
+        style.borderTopLeftRadius === expected.borderTopLeftRadius,
+      color: style.color,
+      background: style.backgroundColor,
+    };
+    probe.remove();
+    return result;
+  };
+  const check = async (badge, enabled) => {
+    await expect(badge).toBeVisible();
+    const style = await badge.evaluate(inspectBadge);
+    expect(style.geometry).toBeTruthy();
+    if (typeof enabled === 'boolean') {
+      expect(style.color).toBe(enabled ? 'rgb(134, 239, 172)' : 'rgb(253, 164, 175)');
+      await expect(badge).toHaveText(enabled ? 'Enabled' : 'Disabled');
+    }
+    return style;
+  };
+  const toggle = async (input, badge) => {
+    const original = await input.isChecked();
+    const state = await check(badge, original);
+    await input.evaluate(el => {
+      el.checked = !el.checked;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await check(badge, !original);
+    await input.evaluate(el => {
+      el.checked = !el.checked;
+      el.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(await check(badge, original)).toEqual(state);
+  };
+
+  await page.goto(base + '#welcome');
+  const input = page.locator('[data-settings-form="welcome"] input[name="goodbyeEnabled"]');
+  await expect(input).toBeAttached();
+  const badge = input.locator('xpath=ancestor::article').locator('.status');
+  await toggle(input, badge);
+  await check(page.locator('.dash-pills > span:visible').first());
+  await page.evaluate(() => { location.hash = 'starboard'; });
+  const form = page.locator('[data-starboard-form]');
+  await expect(form).toBeVisible();
+  await toggle(form.locator('input[name="enabled"]'), form.locator('.status'));
+  await page.evaluate(() => { location.hash = 'logs'; });
+  const log = page.locator('.dash-log-status').first();
+  await expect(log).toBeVisible();
+  await check(log.locator('strong'), await log.evaluate(el => el.classList.contains('on')));
+  await page.evaluate(() => { location.hash = 'music-voice'; });
+  await check(page.locator('.music-voice-status').first());
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

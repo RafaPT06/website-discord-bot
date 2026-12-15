@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared dashboard headings and status indicators",
+    "items": [
+      "Reused escaped heading markup for dashboard home, account settings, server identity, Music & Voice and Server Layout, with responsive page and feature title tokens.",
+      "Standardized status, count and metadata badge sizing and semantic colors, including matching initial and updated enabled/disabled states in core and extended settings.",
+      "Aligned main dashboard and account grid spacing with the shared card gutter, removed competing responsive typography and badge rules, and retained server navigation and feature actions."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Unified dashboard inputs and actions",
     "items": [
       "Centralized field, dropdown trigger, textarea and primary/secondary action geometry in shared responsive control tokens; ordinary fields and actions use a 48px desktop and 44px mobile minimum height.",

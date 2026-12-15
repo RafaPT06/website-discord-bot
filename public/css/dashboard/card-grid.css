@@ -34,6 +34,13 @@ body.dashboard-app-body .dash-tab-content > * {
   margin-block: 0 !important;
 }
 
+/* Shared gutter for home, settings and server tab grids. */
+body.dashboard-app-body :is(.dash-grid, .dash-designer, .dash-designer-wide, .dashboard-section-stack, .dash-settings-page) {
+  gap: var(--mz-card-gap);
+}
+body.dashboard-app-body :is(.dash-grid, .dash-settings-page) > .dash-card {
+  margin-block: 0 !important;
+}
 /* Keep one shared gutter without forcing unrelated columns to equal heights. */
 body.dashboard-app-body .dash-tab-content :is(
   .dash-grid,

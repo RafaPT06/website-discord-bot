@@ -175,16 +175,6 @@ body.dashboard-app-body:has([data-global-save-bar]) .dash-content {
   pointer-events: auto !important;
 }
 
-/* Prevent enabled/disabled status labels from being pushed outside compact card headers. */
-.dash-card-head > .status,
-.dash-card-head > b.status {
-  position: static !important;
-  align-self: flex-start !important;
-  flex: 0 0 auto !important;
-  max-width: 100% !important;
-  white-space: nowrap !important;
-}
-
 @media (max-width: 560px) {
   [data-server-save-host] .dash-save-bar[data-global-save-bar],
   .dash-save-bar[data-global-save-bar] {
