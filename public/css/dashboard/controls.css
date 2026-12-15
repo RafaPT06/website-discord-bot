@@ -33,7 +33,7 @@ body.dashboard-app-body .meowz-select .meowz-select-trigger {
   padding-block: .25rem;
   font-weight: 600;
 }
-body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger):hover:not(:disabled) {
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger):hover:not(:disabled, :focus) {
   border-color: var(--mz-control-hover-border);
   filter: none;
   transform: none;
