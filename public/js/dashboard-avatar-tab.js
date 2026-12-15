@@ -1,16 +1,9 @@
 import { textChannels, renderChannelOptions } from './components/forms.js';
 import { escapeHtml as esc, getServerGuildId as guildId } from './utils.js';
 import { isDemoRoute } from './demoData.js';
-import { fetchJson } from './api.js';
+import { getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from './api.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
 const SECTION = 'avatar-tracker';
-const api = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
-
-async function load(id) {
-  const [trackers, server] = isDemoRoute() ? [{trackers:[{userId:'123456789',username:'DemoRobloxUser',channelId:'demo-channel',enabled:true}]},{server:{channels:[{id:'demo-channel',name:'avatar-updates',type:0}]}}] : await Promise.all([api('/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers'),api('/api/dashboard/servers/' + encodeURIComponent(id))]);
-  return { trackers, server };
-}
-
 function renderPage(host, id, { trackers, server }) {
   const channels = textChannels(server?.server, { sort: false });
   const options = value => renderChannelOptions(channels, value, { placeholder: 'Choose channel', prefix: '# ' });
@@ -40,7 +33,7 @@ const feature = mountFeaturePage({
   retrySelector: '[data-avatar-retry]',
   loadingMarkup: () => '<article class="dash-card"><h2>Loading Avatar Tracker…</h2></article>',
   errorMarkup: error => '<article class="dash-card"><h2>Could not load Avatar Tracker</h2><p>' + esc(error?.message || 'Try again later.') + '</p><button data-avatar-retry>Try again</button></article>',
-  load,
+  load: getAvatarTrackerData,
   render: renderPage,
 });
 
@@ -49,14 +42,13 @@ document.addEventListener('click', async event => {
   const action = event.target.closest('[data-avatar-save],[data-avatar-remove]');
   if (!row || !action) return;
   const id = guildId();if (!id || isDemoRoute()) return;
-  const url = '/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers/' + encodeURIComponent(row.dataset.avatarUser);
   const msg = document.querySelector('[data-avatar-message]');
   try {
     if (action.hasAttribute('data-avatar-remove')) {
       if (!confirm('Remove this tracked user?')) return;
-      await api(url, {method:'DELETE'});
+      await removeAvatarTracker(id, row.dataset.avatarUser);
     } else {
-      await api(url, {method:'PATCH',body:JSON.stringify({channelId:row.querySelector('[data-avatar-channel]').value,enabled:row.querySelector('[data-avatar-enabled]').checked})});
+      await updateAvatarTracker(id, row.dataset.avatarUser, row.querySelector('[data-avatar-channel]').value, row.querySelector('[data-avatar-enabled]').checked);
     }
     await feature.reload(id);
   } catch(err) { if(msg) msg.textContent = err.message; }
@@ -69,7 +61,7 @@ document.addEventListener('submit',async event => {
   const form = event.target;
   const msg = document.querySelector('[data-avatar-message]');
   try {
-    await api('/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers',{method:'POST',body:JSON.stringify({user:form.elements.user.value,channelId:form.elements.channelId.value})});
+    await addAvatarTracker(id, form.elements.user.value, form.elements.channelId.value);
     await feature.reload(id);
   } catch(err) { if(msg) msg.textContent = err.message; }
 },true);

@@ -17,6 +17,7 @@ on:
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
       - 'scripts/test-feature-lifecycle.mjs'
+      - 'scripts/test-restore-preview.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -38,6 +39,7 @@ on:
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
       - 'scripts/test-feature-lifecycle.mjs'
+      - 'scripts/test-restore-preview.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -83,6 +85,8 @@ jobs:
           node --check scripts/test-channel-options.mjs
           node --check scripts/test-feature-drafts.mjs
           node --check scripts/test-feature-lifecycle.mjs
+          node --check scripts/test-restore-preview.mjs
+          node --input-type=module --check < public/js/dashboard-server-layout-restore-preview.js
           node --input-type=module --check < public/js/components/featureLifecycle.js
           node --input-type=module --check < public/js/components/featureDrafts.js
           node --input-type=module --check < public/js/dashboard-avatar-tracker.js
@@ -118,6 +122,9 @@ jobs:
           node --input-type=module --check < public/js/components/dashboardDialog.js
           node --input-type=module --check < public/js/components/levelingRoleActions.js
           node --input-type=module --check < public/js/components/roleApi.js
+
+      - name: Test restore preview selection
+        run: node scripts/test-restore-preview.mjs
 
       - name: Test shared feature render lifecycle
         run: node scripts/test-feature-lifecycle.mjs

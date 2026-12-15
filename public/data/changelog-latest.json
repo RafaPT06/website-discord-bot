@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared Avatar Tracker APIs and restore preview lifecycle",
+    "items": [
+      "Reused one API client and endpoint implementation across the standalone and dashboard Avatar Tracker interfaces, including fresh reads and demo write guards.",
+      "Mounted snapshot restore previews directly from Server Layout comparisons instead of a separate document observer, scoped preview caches to a comparison, and ignored late results from older snapshots or restore modes.",
+      "Kept restore execution disabled, preserved existing visuals, and added API, selection-race and browser regression coverage."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared lifecycle across dashboard features",
     "items": [
       "Migrated Avatar Tracker, Server Layout and Music & Voice to the reusable feature lifecycle alongside Starboard and Backups, retaining their individual layouts and controls.",

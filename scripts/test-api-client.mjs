@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fetchJson } from '../public/js/api.js';
+import { fetchJson, getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from '../public/js/api.js';
 
 const originalFetch = globalThis.fetch;
 let calls = 0;
@@ -33,6 +33,43 @@ try {
   const pending = fetchJson('/test-cancel', { signal: external.signal, timeoutMs: 1000 });
   external.abort();
   await assert.rejects(pending, /cancelled/);
+  // The standalone and in-dashboard avatar trackers use the same API.
+  const originalWindow = globalThis.window;
+  try {
+    globalThis.window = { location: { pathname: '/dashboard/server/test' } };
+    const seen = [];
+    globalThis.fetch = async (url, options) => {
+      seen.push({ url, method: options.method || 'GET', body: options.body ? JSON.parse(options.body) : undefined });
+      return { ok: true, status: 200, json: async () => ({ ok: true }) };
+    };
+    await getAvatarTrackerData('guild/id');
+    await getAvatarTrackerData('guild/id');
+    await addAvatarTracker('guild/id', 'Roblox user', 'channel');
+    await updateAvatarTracker('guild/id', 'user/id', 'channel', false);
+    await removeAvatarTracker('guild/id', 'user/id');
+    assert.deepEqual(seen.map(call => [call.method, call.url]), [
+      ['GET', '/api/dashboard/servers/guild%2Fid/avatar-trackers'],
+      ['GET', '/api/dashboard/servers/guild%2Fid'],
+      ['GET', '/api/dashboard/servers/guild%2Fid/avatar-trackers'],
+      ['GET', '/api/dashboard/servers/guild%2Fid'],
+      ['POST', '/api/dashboard/servers/guild%2Fid/avatar-trackers'],
+      ['PATCH', '/api/dashboard/servers/guild%2Fid/avatar-trackers/user%2Fid'],
+      ['DELETE', '/api/dashboard/servers/guild%2Fid/avatar-trackers/user%2Fid'],
+    ]);
+    assert.deepEqual(seen[4].body, { user: 'Roblox user', channelId: 'channel' });
+    assert.deepEqual(seen[5].body, { channelId: 'channel', enabled: false });
+    globalThis.window.location.pathname = '/demo/server/demo-souless';
+    const fixture = await getAvatarTrackerData('demo-souless');
+    assert.equal(fixture.trackers.trackers[0].username, 'DemoRobloxUser');
+    assert.equal(fixture.server.server.channels[0].id, fixture.trackers.trackers[0].channelId);
+    await assert.rejects(addAvatarTracker('demo-souless', 'user', 'channel'), /read-only/);
+    await assert.rejects(updateAvatarTracker('demo-souless', 'user', 'channel', true), /read-only/);
+    await assert.rejects(removeAvatarTracker('demo-souless', 'user'), /read-only/);
+    assert.equal(seen.length, 7);
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
   console.log('Shared API client tests passed');
 } finally {
   globalThis.fetch = originalFetch;

@@ -545,3 +545,35 @@ test('All extended dashboard tabs use shared navigation and scoped refreshes', a
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+
+test('Server Layout owns its restore preview and resets it with each comparison', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#server-layout');
+  const layout = page.locator('[data-server-layout-page]');
+  const compare = layout.locator('[data-layout-snapshot]').first();
+  const preview = layout.locator('[data-restore-preview-shell]');
+  await compare.click();
+  await expect(preview).toHaveCount(1);
+  await expect(preview.locator('.restore-preview-result')).toHaveClass(/is-merge/);
+  await preview.locator('[data-restore-mode="replace"]').click();
+  await expect(preview.locator('.restore-preview-result')).toHaveClass(/is-replace/);
+  await expect(preview.getByRole('button', { name: 'Replace disabled' })).toBeDisabled();
+  await preview.evaluate(root => {
+    root.querySelector('[data-restore-mode="merge"]').click();
+    root.querySelector('[data-restore-mode="replace"]').click();
+    root.querySelector('[data-restore-mode="merge"]').click();
+  });
+  await expect(preview.locator('.restore-preview-result')).toHaveClass(/is-merge/);
+  await expect(preview.getByRole('button', { name: 'Restore disabled' })).toBeDisabled();
+  await layout.locator('[data-close-layout-diff]').click();
+  await expect(preview).toHaveCount(0);
+  await compare.click();
+  await expect(preview).toHaveCount(1);
+  await expect(preview.locator('.restore-preview-result')).toHaveClass(/is-merge/);
+  await page.evaluate(() => { location.hash = 'avatar-tracker'; });
+  await expect(page.locator('[data-avatar-page]')).toBeVisible();
+  await expect(preview).toHaveCount(0);
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
