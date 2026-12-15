@@ -1,3 +1,4 @@
+import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
 import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
@@ -5,7 +6,7 @@ import { mountFeatureNavigation, syncServerNavigation } from './components/serve
 import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { fetchJson, getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
-const draftByGuild = new Map();
+const drafts = createFeatureDraftStore({ normalize: normalizeSettings, onChange: guildId => featureDrafts.changed(guildId) });
 const loadedByGuild = new Map();
 let renderToken = 0;
 let renderInFlight = false;
@@ -22,31 +23,6 @@ function normalizeSettings(input = {}) {
     threshold: Math.min(50, Math.max(1, Math.round(Number(input.threshold) || 3))),
     emoji: String(input.emoji || '⭐').trim().slice(0, 64) || '⭐',
   };
-}
-
-function sameSettings(a, b) {
-  const left = normalizeSettings(a);
-  const right = normalizeSettings(b);
-  return left.enabled === right.enabled
-    && left.channelId === right.channelId
-    && left.threshold === right.threshold
-    && left.emoji === right.emoji;
-}
-
-function ensureDraft(guildId, original) {
-  if (!draftByGuild.has(guildId)) {
-    const normalized = normalizeSettings(original);
-    draftByGuild.set(guildId, { original: normalized, current: { ...normalized }, dirty: false });
-  }
-  return draftByGuild.get(guildId);
-}
-
-function setDraft(guildId, values) {
-  const state = ensureDraft(guildId, values);
-  state.current = normalizeSettings(values);
-  state.dirty = !sameSettings(state.original, state.current);
-  syncSaveBar(guildId);
-  return state;
 }
 
 function demoPayload() {
@@ -136,7 +112,7 @@ function bindPage(guildId, data) {
   const form = document.querySelector('[data-starboard-form]');
   if (!form) return;
   const refresh = () => {
-    const state = setDraft(guildId, readForm(form));
+    const state = drafts.update(guildId, readForm(form));
     const status = form.querySelector('.status');
     if (status) {
       status.textContent = state.current.enabled ? 'Enabled' : 'Disabled';
@@ -150,81 +126,32 @@ function bindPage(guildId, data) {
   form.addEventListener('change', refresh);
 }
 
-function existingSaveParts(host) {
-  const text = host?.querySelector('[data-global-save-bar] strong + span')?.textContent || '';
-  const match = text.match(/(\d+) section/);
-  return { count: match ? Number(match[1]) : 0, text };
-}
-
-function syncSaveBar(guildId) {
-  const state = draftByGuild.get(guildId);
-  const host = document.querySelector('[data-server-save-host]');
-  if (!host) return;
-  const existing = host.querySelector('[data-global-save-bar]');
-
-  if (!state?.dirty) {
-    if (existing?.dataset.starboardOwned === 'true') host.innerHTML = '';
-    return;
-  }
-
-  if (!existing) {
-    host.innerHTML = `<div class="dash-save-bar" data-global-save-bar data-starboard-owned="true" data-guild-id="${esc(guildId)}"><div><strong>You have unsaved changes</strong><span>1 section changed: Starboard</span></div><div><button type="button" class="dash-secondary-btn" data-discard-drafts>Discard</button><button type="button" class="dash-save-btn" data-save-drafts>Save Changes</button></div></div>`;
-    return;
-  }
-
-  if (existing.dataset.starboardOwned !== 'true') {
-    const span = existing.querySelector('strong + span');
-    if (span && !span.textContent.includes('Starboard')) {
-      const { count, text } = existingSaveParts(host);
-      const names = text.replace(/^\d+ sections? changed:?\s*/, '').trim();
-      span.textContent = `${Math.max(1, count) + 1} sections changed${names ? `: ${names}, Starboard` : ': Starboard'}`;
-    }
-  }
-}
-
-async function saveStarboard(guildId) {
-  const state = draftByGuild.get(guildId);
-  if (!state?.dirty) return true;
+async function saveStarboard(guildId, submitted = drafts.snapshot(guildId)) {
+  if (!submitted) return true;
   if (isDemo()) return false;
-
-  const payload = normalizeSettings(state.current);
+  const payload = normalizeSettings(submitted);
   if (payload.enabled && !payload.channelId) throw new Error('Choose a Starboard channel before enabling it.');
   const data = await getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/starboard`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   });
   const saved = normalizeSettings(data?.settings || payload);
-  state.original = saved;
-  state.current = { ...saved };
-  state.dirty = false;
   loadedByGuild.set(guildId, { ...(loadedByGuild.get(guildId) || {}), settings: saved });
-  syncSaveBar(guildId);
+  drafts.commit(guildId, saved, submitted);
+  if (isStarboardHash() && guildId === guildIdFromPath()) void renderStarboard();
   return true;
 }
 
 function discardStarboard(guildId) {
-  const state = draftByGuild.get(guildId);
-  if (!state?.dirty) return;
-  state.current = { ...state.original };
-  state.dirty = false;
-  syncSaveBar(guildId);
-  if (isStarboardHash()) renderStarboard();
+  if (drafts.discard(guildId) && isStarboardHash() && guildId === guildIdFromPath()) void renderStarboard();
 }
 
-function renderInlineError(message) {
-  const host = isStarboardHash()
-    ? document.querySelector('[data-starboard-page]')
-    : document.querySelector('[data-server-save-host]');
-  if (!host) return;
-  let note = host.querySelector('[data-starboard-error]');
-  if (!note) {
-    note = document.createElement('div');
-    note.className = 'dash-note starboard-error-note';
-    note.dataset.starboardError = 'true';
-    host.prepend(note);
-  }
-  note.innerHTML = `<strong>Starboard could not be saved</strong><span>${esc(message)}</span>`;
-}
+featureDrafts.register(STARBOARD_SECTION, {
+  label: 'Starboard',
+  store: drafts,
+  save: saveStarboard,
+  discard: discardStarboard,
+});
 
 async function renderStarboard() {
   if (!isStarboardHash() || renderInFlight) return;
@@ -244,12 +171,11 @@ async function renderStarboard() {
   try {
     const data = await loadStarboard(guildId);
     if (token !== renderToken || !isStarboardHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
-    const state = ensureDraft(guildId, data.settings);
+    const state = drafts.ensure(guildId, data.settings);
     host.innerHTML = pageMarkup(guildId, data, state);
     document.title = 'Starboard — Meowz';
     autoRetryBlocked = false;
     bindPage(guildId, data);
-    syncSaveBar(guildId);
   } catch (error) {
     if (token !== renderToken || !isStarboardHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
     autoRetryBlocked = true;
@@ -268,8 +194,6 @@ function scheduleRender(event) {
     const alreadyRendered = host?.dataset.activeSection === STARBOARD_SECTION && host.querySelector('[data-starboard-page]');
     if (host && !alreadyRendered && !renderInFlight && !autoRetryBlocked) setTimeout(renderStarboard, 0);
   }
-  const guildId = guildIdFromPath();
-  if (guildId) setTimeout(() => syncSaveBar(guildId), 0);
 }
 
 document.addEventListener('click', async (event) => {
@@ -289,25 +213,6 @@ document.addEventListener('click', async (event) => {
     autoRetryBlocked = false;
     await renderStarboard();
     return;
-  }
-
-  const guildId = guildIdFromPath();
-  if (!guildId) return;
-  const discard = event.target.closest('[data-discard-drafts]');
-  const save = event.target.closest('[data-save-drafts]');
-  if (discard) discardStarboard(guildId);
-  if (save && draftByGuild.get(guildId)?.dirty) {
-    if (isDemo()) {
-      renderInlineError('Demo mode is read-only. Log in to save real Starboard settings.');
-      return;
-    }
-    try {
-      const ok = await saveStarboard(guildId);
-      if (ok && isStarboardHash()) renderStarboard();
-    } catch (error) {
-      console.error('Starboard save failed:', error);
-      renderInlineError(error.message || 'Try again later.');
-    }
   }
 }, true);
 
