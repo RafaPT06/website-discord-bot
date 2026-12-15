@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared website access controls",
+    "items": [
+      "Centralized dashboard login, owner and Manage Server checks and reused the shared Discord guild service across feature routes.",
+      "Consolidated installed-server checks into one short-lived cache with concurrent-request deduplication.",
+      "Made malformed or unverifiable session cookies fail closed without throwing, and added access-control regression coverage."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared website master layout",
     "items": [
       "Moved the public, dashboard, demo and standalone page shells into one shared master layout with reusable navigation, footer and metadata partials.",

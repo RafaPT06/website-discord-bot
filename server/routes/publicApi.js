@@ -1,6 +1,7 @@
 const express = require('express');
 const { requestBotApi, requestBotApiBuffer, getBotApiDiagnostics } = require('../api/botApi');
 const { readSession } = require('../authSession');
+const { getOwnerId: resolveOwnerId, isBotOwner: checkOwner, hasManageGuild, requireAuth, requirePreviewAccess } = require('../middleware/access');
 
 const router = express.Router();
 const DISCORD_API = 'https://discord.com/api/v10';
@@ -10,8 +11,6 @@ const DISCORD_CHANNEL_TYPES = Object.freeze({
   GUILD_FORUM: 15,
   GUILD_MEDIA: 16,
 });
-const MANAGE_GUILD = 0x20n;
-const ADMINISTRATOR = 0x8n;
 const DISCORD_API_TIMEOUT_MS = Number(process.env.DISCORD_API_TIMEOUT_MS || 6500);
 const OPTIONAL_DASHBOARD_LOOKUP_TIMEOUT_MS = Number(process.env.DASHBOARD_OPTIONAL_LOOKUP_TIMEOUT_MS || 1500);
 const { getUserGuilds } = require('../services/discordGuilds');
@@ -45,36 +44,10 @@ function optionalLookupTimeout(label, timeoutMs = OPTIONAL_DASHBOARD_LOOKUP_TIME
   });
 }
 
-function getOwnerId() {
-  return process.env.OWNER_ID || process.env.BOT_OWNER_ID || process.env.DASHBOARD_OWNER_ID || '861228909851705366';
-}
-
-function isBotOwner(session) {
-  const ownerId = getOwnerId();
-  return Boolean(ownerId && session?.user?.id === ownerId);
-}
-
-
-function requireAuth(req, res, next) {
-  const session = readSession(req);
-  if (!session?.user) return res.status(401).json({ ok: false, error: 'Login required.' });
-  req.sessionData = session;
-  return next();
-}
-
-function requirePreviewAccess(req, res, next) {
-  if (req.body?.demo === true) return next();
-  return requireAuth(req, res, next);
-}
-
-function hasManageGuild(permissions) {
-  try {
-    const value = BigInt(permissions || '0');
-    return (value & ADMINISTRATOR) === ADMINISTRATOR || (value & MANAGE_GUILD) === MANAGE_GUILD;
-  } catch {
-    return false;
-  }
-}
+// Preserve the historical owner fallback on these existing routes.
+const ownerOptions = { legacyFallback: true, trim: false };
+const getOwnerId = () => resolveOwnerId(ownerOptions);
+const isBotOwner = session => checkOwner(session, ownerOptions);
 
 function discordGuildIcon(guild) {
   if (!guild?.icon) return null;

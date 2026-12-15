@@ -29,8 +29,12 @@ function parseCookies(req) {
       .map((part) => {
         const index = part.indexOf('=');
         if (index === -1) return [part, ''];
-        return [decodeURIComponent(part.slice(0, index)), decodeURIComponent(part.slice(index + 1))];
-      })
+        try {
+          return [decodeURIComponent(part.slice(0, index)), decodeURIComponent(part.slice(index + 1))];
+        } catch {
+          return null;
+        }
+      }).filter(Boolean)
   );
 }
 
@@ -60,9 +64,10 @@ function createSignedValue(payload) {
 }
 
 function readSignedValue(value) {
-  if (!value || !value.includes('.')) return null;
-
-  const [encoded, signature] = value.split('.');
+  if (typeof value !== 'string' || !process.env.SESSION_SECRET) return null;
+  const parts = value.split('.');
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  const [encoded, signature] = parts;
   const expected = sign(encoded);
   const a = Buffer.from(signature);
   const b = Buffer.from(expected);
@@ -71,6 +76,7 @@ function readSignedValue(value) {
 
   try {
     const parsed = JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8'));
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
     if (parsed.exp && Date.now() > parsed.exp) return null;
     return parsed;
   } catch {

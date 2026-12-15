@@ -1,20 +1,11 @@
 const express = require('express');
 const { requestBotApi } = require('../api/botApi');
-const { readSession } = require('../authSession');
+const { getOwnerId: resolveOwnerId, requireAuth } = require('../middleware/access');
 
 const router = express.Router();
 const activeRemovals = new Set();
 
-function getOwnerId() {
-  return process.env.OWNER_ID || process.env.BOT_OWNER_ID || process.env.DASHBOARD_OWNER_ID || '861228909851705366';
-}
-
-function requireAuth(req, res, next) {
-  const session = readSession(req);
-  if (!session?.user) return res.status(401).json({ ok: false, error: 'Login required.' });
-  req.sessionData = session;
-  return next();
-}
+const getOwnerId = () => resolveOwnerId({ legacyFallback: true, trim: false });
 
 function requireOwner(req, res, next) {
   const ownerId = getOwnerId();

@@ -1,17 +1,14 @@
 const express = require('express');
-const { readSession } = require('../authSession');
+const { createRequireAuth } = require('../middleware/access');
 
 const router = express.Router();
 let tokenCache = null;
 const queries = new Map();
 
-function authenticated(req, res, next) {
-  if (!readSession(req)?.user) return res.status(401).json({ ok: false, error: 'Discord login required.' });
-  next();
-}
+const authenticated = createRequireAuth({ message: 'Discord login required.' });
 
 function throttle(req, res, next) {
-  const session = readSession(req);
+  const session = req.sessionData;
   const id = String(session?.user?.id || '');
   const now = Date.now();
   const item = queries.get(id);
