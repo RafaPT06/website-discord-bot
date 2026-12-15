@@ -77,6 +77,7 @@ jobs:
           node --input-type=module --check < public/js/pages/dashboard/Logs.js
           node --input-type=module --check < public/js/pages/dashboard/Moderation.js
           node --input-type=module --check < public/js/pages/dashboard/Overview.js
+          node --input-type=module --check < public/js/pages/dashboard/Home.js
           node --check scripts/test-dashboard-cards.mjs
           node --input-type=module --check < public/js/components/serverNavigation.js
           node --input-type=module --check < public/js/dashboard-avatar-tab.js

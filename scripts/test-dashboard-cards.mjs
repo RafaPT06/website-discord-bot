@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { cardHeader, headingCopy, statusBadge, updateStatusBadge, countBadge, infoRow } from '../public/js/components/dashboardCards.js';
+import { cardHeader, headingCopy, statusBadge, updateStatusBadge, countBadge, infoRow, serverIcon } from '../public/js/components/dashboardCards.js';
+import { renderDashboardHomePage, renderServerListRow } from '../public/js/pages/dashboard/Home.js';
 import { renderDashboardShell } from '../public/js/layouts/dashboardShell.js';
 import { renderDashboardBreadcrumb } from '../public/js/components/dashboardHeader.js';
 
@@ -37,4 +38,24 @@ assert.match(serverShell, /<div class="dash-mobile-context">\s*<nav[\s\S]*?<\/na
 assert.ok(serverShell.includes('data-compact-server-switcher aria-haspopup="dialog" aria-expanded="false"'));
 assert.equal((serverShell.match(/data-compact-server-switcher/g) || []).length, 1);
 assert.ok(!renderDashboardShell(slots).includes('data-compact-server-switcher'));
+assert.equal(headingCopy('', 'Title', ''), '<h1>Title</h1>');
+assert.ok(serverIcon({ name: '<img>' }, 'dash-list-icon').includes('&lt;'));
+const installedRow = renderServerListRow({ id: 'a b', name: malicious, memberCount: 42, accessLabel: 'Manage Server' }, { type: 'installed', dashboardHref: '/demo/dashboard', demo: true });
+assert.match(installedRow, /href="\/demo\/server\/a%20b"/);
+assert.ok(installedRow.includes('42 members'));
+assert.ok(!installedRow.includes('<img src=x'));
+assert.ok(installedRow.includes('data-server-search-text='));
+const demoInvite = renderServerListRow({ id: 'demo', name: 'Preview', inviteUrl: 'https://discord.com/oauth2/authorize?client_id=123' }, { type: 'available', dashboardHref: '/demo/dashboard', demo: true });
+assert.ok(demoInvite.includes('aria-disabled="true"'));
+assert.ok(demoInvite.includes('Preview only'));
+assert.ok(!demoInvite.includes('href='));
+const realInvite = renderServerListRow({ name: 'Actual', inviteUrl: 'https://discord.com/oauth2/authorize?client_id=123' }, { type: 'available', dashboardHref: '/dashboard' });
+assert.ok(realInvite.includes('href="https://discord.com/oauth2/authorize?client_id=123"'));
+assert.ok(realInvite.includes('rel="noopener noreferrer"'));
+assert.ok(!renderServerListRow({ name: 'Invalid', inviteUrl: 'javascript:alert(1)' }, { type: 'available', dashboardHref: '/dashboard' }).includes('href='));
+const emptyHome = renderDashboardHomePage({ installed: [], available: [] }, { name: malicious, viewMode: 'user', dashboardHref: '/dashboard', query: '"<script>' });
+assert.ok(emptyHome.includes('No installed servers'));
+assert.ok(emptyHome.includes('No available servers'));
+assert.ok(!emptyHome.includes('<script>'));
+assert.ok(!emptyHome.includes('<img src=x'));
 console.log('Shared dashboard card component tests passed');

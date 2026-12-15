@@ -169,7 +169,7 @@ body.dashboard-app-body .dash-simulation-card p {
 body.dashboard-app-body .dash-simulation-actions {
   min-width: 0;
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  grid-template-columns: var(--dash-simulation-columns, repeat(auto-fit, minmax(min(100%, 10rem), 1fr)));
   gap: .7rem !important;
   margin-top: .25rem;
 }
@@ -267,7 +267,7 @@ body.dashboard-app-body .dash-simulation-actions > button {
 
 /* Dark cards need enough opacity for secondary copy without losing the glass look. */
 :root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status, .dash-role-row, .dash-info-row) {
-  background: rgba(10,10,10, .58) !important;
+  background: var(--dash-info-row-bg, rgba(10,10,10, .58)) !important;
 }
 
 :root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status span, .dash-role-row span) {
@@ -293,7 +293,7 @@ body.dashboard-app-body .dash-simulation-actions > button {
   }
 
   body.dashboard-app-body .dash-simulation-actions {
-    grid-template-columns: 1fr;
+    grid-template-columns: var(--dash-simulation-columns, 1fr);
   }
 }
 

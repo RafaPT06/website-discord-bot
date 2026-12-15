@@ -6,6 +6,7 @@ const keys = ['overview','welcome','leveling','ai-image-access','logs','moderati
 assert.deepEqual(SERVER_SECTIONS.map(item => item.key), keys);
 assert.deepEqual(CORE_SERVER_SECTIONS.map(item => item.key), keys.slice(0, 6));
 assert.equal(CORE_SERVER_SECTIONS.filter(item => item.description).length, 5);
+assert.equal(SERVER_SECTIONS.filter(item => item.description).length, 10);
 assert.equal(coreServerSectionTitle('welcome'), 'Welcome Messages');
 assert.equal(normalizeCoreServerSection('#ai'), 'ai-image-access');
 assert.equal(normalizeCoreServerSection('starboard'), 'overview');
@@ -20,6 +21,11 @@ const tabsMarkup = catalog.map(item => renderNavigationLink({ ...item, active: '
 assert.equal((tabsMarkup.match(/<a /g) || []).length, 11);
 assert.equal((tabsMarkup.match(/aria-current="page"/g) || []).length, 1);
 assert.match(tabsMarkup, /class="is-active"[^>]+data-starboard-tab="true" aria-current="page"/);
+const shortcuts = catalog.filter(item => item.description).map(item => renderNavigationLink(item, { shortcut: true })).join('');
+assert.equal((shortcuts.match(/data-overview-shortcut=/g) || []).length, 10);
+assert.equal((shortcuts.match(/data-[a-z-]+-tab="true"/g) || []).length, 5);
+assert.ok(shortcuts.includes('data-overview-shortcut="backups"'));
+assert.ok(!renderNavigationLink({ key: 'logs', href: '" onclick="bad', label: '<img>', description: '<script>' }, { shortcut: true }).includes('<script>'));
 const sidebarMarkup = renderDashboardSidebarNav({ serverSections: catalog, active: 'starboard', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings' });
 assert.equal((sidebarMarkup.match(/data-[a-z-]+-tab="true"/g) || []).length, 5);
 assert.ok(sidebarMarkup.includes('data-server-feature-nav'));

@@ -3,7 +3,7 @@ import { escapeHtml } from '../utils.js';
 // Only the heading level may vary; all visible text is escaped.
 export function headingCopy(eyebrow, title, description, { feature = false } = {}) {
   const tag = feature ? 'h2' : 'h1';
-  return `<span>${escapeHtml(eyebrow)}</span><${tag}>${escapeHtml(title)}</${tag}><p>${escapeHtml(description)}</p>`;
+  return `${eyebrow ? `<span>${escapeHtml(eyebrow)}</span>` : ''}<${tag}>${escapeHtml(title)}</${tag}>${description ? `<p>${escapeHtml(description)}</p>` : ''}`;
 }
 
 // The optional aside is trusted markup from a component or a fixed action button.
@@ -29,4 +29,12 @@ export function countBadge(value) {
 
 export function infoRow(label, value) {
   return `<div class="dash-info-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`;
+}
+
+/** Shared server icon for dashboard rows, titles and navigation. */
+export function serverIcon(server, className = 'dash-server-icon') {
+  const name = escapeHtml(className);
+  if (server?.iconUrl) return `<span class="${name}"><img src="${escapeHtml(server.iconUrl)}" alt="" loading="lazy" /></span>`;
+  const letter = String(server?.name || 'M').trim().charAt(0).toUpperCase() || 'M';
+  return `<span class="${name} ${name}-fallback" aria-hidden="true">${escapeHtml(letter)}</span>`;
 }

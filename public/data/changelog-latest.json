@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Dashboard server directory and overview refresh",
+    "items": [
+      "Rebuilt the dashboard landing with a searchable server directory, clearer server rows and independently sized installed and available server panels, using the existing dashboard design tokens and card helpers.",
+      "Made demo invites explicitly read-only, retained the server search when switching authorized view modes, and fixed demo server feature links to use the canonical hash-tab route without reloading.",
+      "Simplified server information and access summaries and exposed all ten server features as responsive shortcuts from the shared navigation catalog; added directory, permission-mode and core/extended navigation regressions."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Documentation and update archive refresh",
     "items": [
       "Aligned documentation and the changelog with the new public homepage, using shared neutral card surfaces, typography and responsive page spacing.",
