@@ -1,3 +1,5 @@
+import { isDemoRoute } from '../demoData.js';
+
 // Navigation follows the URL, independently of feature content loaders.
 export function syncServerNavigation() {
   const canonical = path => path.replace(/^\/demo\/dashboard\/server\//, '/demo/server/').replace(/\/$/, '');
@@ -37,7 +39,7 @@ export function mountFeatureNavigation(section, guildId) {
   }
   const path = location.pathname;
   const href = feature.canonicalHref
-    ? (path.startsWith('/demo') ? '/demo' : '/dashboard') + '/server/' + guildId + '#' + section
+    ? (isDemoRoute(path) ? '/demo' : '/dashboard') + '/server/' + encodeURIComponent(guildId) + '#' + section
     : path + '#' + section;
   const groups = [
     { selector: '.dash-tabs', grouped: false },

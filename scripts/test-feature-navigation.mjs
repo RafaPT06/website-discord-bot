@@ -47,4 +47,8 @@ location.pathname = '/demo/server/demo-id';
 location.hash = '#avatar-tracker';
 mountFeatureNavigation('avatar-tracker', 'demo-id');
 assert.equal(tabs.querySelector('[data-avatar-tracker-tab]').href, '/demo/server/demo-id#avatar-tracker');
+mountFeatureNavigation('avatar-tracker', null);
+location.pathname = '/demo/server/demo%20server';
+mountFeatureNavigation('avatar-tracker', 'demo server');
+assert.equal(tabs.querySelector('[data-avatar-tracker-tab]').href, '/demo/server/demo%20server#avatar-tracker');
 console.log('Shared feature navigation tests passed');

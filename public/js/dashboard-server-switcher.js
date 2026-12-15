@@ -1,5 +1,6 @@
+import { escapeHtml as esc, getServerGuildId as currentGuildId } from './utils.js';
 import { getDashboardGuilds } from './api.js';
-import { DEMO_DASHBOARD } from './demoData.js';
+import { DEMO_DASHBOARD, isDemoRoute as isDemo } from './demoData.js';
 
 const SNAPSHOT_KEY = 'meowzDashboardServerSnapshots';
 const VIEW_MODE_KEY = 'meowzDashboardViewMode';
@@ -9,30 +10,12 @@ let lastFreshLoadAt = 0;
 let enhanceQueued = false;
 let activeMenu = null;
 
-function isDemo() {
-  return window.location.pathname.startsWith('/demo');
-}
-
-function currentGuildId() {
-  const match = window.location.pathname.match(/\/(?:dashboard\/server|demo\/server)\/([^/]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
 function dashboardBase() {
   return isDemo() ? '/demo/dashboard' : '/dashboard';
 }
 
 function serverPath(id) {
   return `${isDemo() ? '/demo/server' : '/dashboard/server'}/${encodeURIComponent(id)}#overview`;
-}
-
-function esc(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
 }
 
 function readCachedServers() {

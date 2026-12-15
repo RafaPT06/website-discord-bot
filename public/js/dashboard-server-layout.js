@@ -1,8 +1,10 @@
+import { escapeHtml as esc, getServerGuildId as guildId } from './utils.js';
+import { isDemoRoute as isDemo } from './demoData.js';
 import { fetchJson } from './api.js';
 import { cardHeader, countBadge } from './components/dashboardCards.js';
 import { mountFeatureNavigation } from './components/serverNavigation.js';
 const SECTION='server-layout';const cache=new Map();let renderToken=0;let rendering=false;
-const isDemo=()=>location.pathname.startsWith('/demo');const guildId=()=>{const m=location.pathname.match(/\/(?:dashboard\/server|demo\/server)\/([^/]+)/);return m?decodeURIComponent(m[1]):null};const active=()=>location.hash.toLowerCase()==='#server-layout';const esc=v=>String(v??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#039;');const fmtDate=v=>{if(!v)return'Unknown';const d=new Date(v);return Number.isNaN(d.getTime())?'Unknown':new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(d)};
+const active=()=>location.hash.toLowerCase()==='#server-layout';const fmtDate=v=>{if(!v)return'Unknown';const d=new Date(v);return Number.isNaN(d.getTime())?'Unknown':new Intl.DateTimeFormat(undefined,{dateStyle:'medium',timeStyle:'short'}).format(d)};
 function demoData(){return{layout:{guild:{name:'Meowz Community'},roles:[{id:'r1',name:'Admin',position:4,color:9131510,permissions:'8'},{id:'r2',name:'Moderator',position:3,color:2282478,permissions:'1099511627776'},{id:'r3',name:'Members',position:1,color:0,permissions:'1024'}],channels:[{id:'c1',name:'INFORMATION',type:'category',position:0},{id:'c2',name:'welcome',type:'text',parentId:'c1',position:0,permissionOverwrites:[{id:'r3',type:0,allow:'1024',deny:'2048'}]},{id:'c3',name:'rules',type:'text',parentId:'c1',position:1},{id:'c4',name:'COMMUNITY',type:'category',position:1},{id:'c5',name:'general',type:'text',parentId:'c4',position:0},{id:'c6',name:'General',type:'voice',parentId:'c4',position:1,permissionOverwrites:[{id:'r2',type:0,allow:'1048576',deny:'0'}]},{id:'c7',name:'suggestions',type:'forum',parentId:'c4',position:2}]},snapshots:[{id:'demo-snapshot-1',name:'Before channel cleanup',reason:'Safe demo snapshot',createdAt:new Date(Date.now()-86400000).toISOString(),source:'dashboard'}]}}
 const json = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
 

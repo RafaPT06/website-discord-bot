@@ -1,8 +1,8 @@
+import { escapeHtml as esc, getServerGuildId as guildId } from './utils.js';
+import { isDemoRoute } from './demoData.js';
 import { fetchJson } from './api.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const SECTION = 'avatar-tracker';
-const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const guildId = () => location.pathname.match(/\/(?:dashboard|demo)\/server\/([^/]+)/)?.[1];
 const active = () => location.hash.toLowerCase() === '#avatar-tracker';
 let busy = false;
 let lastGuild = null;
@@ -26,7 +26,7 @@ async function render() {
   document.querySelectorAll('[data-dashboard-active-crumb]').forEach(crumb => { crumb.textContent = 'Avatar Tracker'; crumb.hidden = false; });
   host.innerHTML = '<article class="dash-card"><h2>Loading Avatar Tracker…</h2></article>';
   try {
-    const [trackers, server] = location.pathname.startsWith('/demo') ? [{trackers:[{userId:'123456789',username:'DemoRobloxUser',channelId:'demo-channel',enabled:true}]},{server:{channels:[{id:'demo-channel',name:'avatar-updates',type:0}]}}] : await Promise.all([api('/api/dashboard/servers/' + id + '/avatar-trackers'),api('/api/dashboard/servers/' + id)]);
+    const [trackers, server] = isDemoRoute() ? [{trackers:[{userId:'123456789',username:'DemoRobloxUser',channelId:'demo-channel',enabled:true}]},{server:{channels:[{id:'demo-channel',name:'avatar-updates',type:0}]}}] : await Promise.all([api('/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers'),api('/api/dashboard/servers/' + encodeURIComponent(id))]);
     if (!active() || id !== guildId() || !host.isConnected) return;
     channels = (server?.server?.channels || []).filter(c => {
       const type = String(c.typeName ?? c.type ?? '').toLowerCase();
@@ -48,7 +48,7 @@ async function render() {
       <article class="dash-card avatar-tracker-list"><h2>Tracked users</h2>${rows || '<p>No users tracked yet.</p>'}</article>
       <p data-avatar-message role="status"></p>
     </section>`;
-    if (location.pathname.startsWith('/demo')) host.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
+    if (isDemoRoute()) host.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
     document.title = 'Avatar Tracker — Meowz';
   } catch(err) {
     if (!active() || id !== guildId() || !host.isConnected) return;
@@ -71,8 +71,8 @@ document.addEventListener('click', async event => {
   const row = event.target.closest('[data-avatar-user]');
   const action = event.target.closest('[data-avatar-save],[data-avatar-remove]');
   if (!row || !action) return;
-  const id = guildId();if (!id || location.pathname.startsWith('/demo')) return;
-  const url = '/api/dashboard/servers/' + id + '/avatar-trackers/' + encodeURIComponent(row.dataset.avatarUser);
+  const id = guildId();if (!id || isDemoRoute()) return;
+  const url = '/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers/' + encodeURIComponent(row.dataset.avatarUser);
   const msg = document.querySelector('[data-avatar-message]');
   try {
     if (action.hasAttribute('data-avatar-remove')) {
@@ -87,11 +87,12 @@ document.addEventListener('click', async event => {
 document.addEventListener('submit',async event => {
   if (!event.target.matches('[data-avatar-add]')) return;
   event.preventDefault();event.stopImmediatePropagation();
-  if (location.pathname.startsWith('/demo')) return;
+  const id = guildId();
+  if (!id || isDemoRoute()) return;
   const form = event.target;
   const msg = document.querySelector('[data-avatar-message]');
   try {
-    await api('/api/dashboard/servers/' + guildId() + '/avatar-trackers',{method:'POST',body:JSON.stringify({user:form.elements.user.value,channelId:form.elements.channelId.value})});
+    await api('/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers',{method:'POST',body:JSON.stringify({user:form.elements.user.value,channelId:form.elements.channelId.value})});
     await refresh();
   } catch(err) { if(msg) msg.textContent = err.message; }
 },true);
