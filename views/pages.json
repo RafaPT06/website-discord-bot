@@ -120,7 +120,8 @@
         "/css/responsive/tablet.css",
         "/css/responsive/mobile.css",
         "/css/meowz-premium.css",
-        "/css/pages/public-site.css"
+        "/css/pages/public-site.css",
+        "/css/pages/documentation.css"
       ],
       "scripts": []
     },
@@ -133,17 +134,16 @@
       "glows": true,
       "htmlStyle": true,
       "styles": [
-        "/css/pages/changelog.css",
         "/css/components/changelog-select.css",
         "/css/components/modal.css",
         "/css/responsive/shared.css",
         "/css/responsive/tablet.css",
         "/css/responsive/mobile.css",
         "/css/meowz-premium.css",
-        "/css/pages/public-site.css"
+        "/css/pages/public-site.css",
+        "/css/pages/changelog.css"
       ],
       "scripts": [
-        "/js/changelog-hotfixes.js",
         "/js/changelog-custom-select.js"
       ]
     },

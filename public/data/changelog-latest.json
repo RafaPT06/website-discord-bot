@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Documentation and update archive refresh",
+    "items": [
+      "Aligned documentation and the changelog with the new public homepage, using shared neutral card surfaces, typography and responsive page spacing.",
+      "Reworked the command browser with compact cards, a desktop detail sidebar and accessible mobile detail sheet; search, category changes and page navigation now clear outdated details and command links.",
+      "Combined hotfixes with all existing update sources in one newest-first, month-filterable archive, with eight entries per page and retry feedback for unavailable sources."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Public homepage refresh",
     "items": [
       "Rebuilt the homepage hero around a responsive two-column layout, a clear introduction, real live statistics and direct links to the read-only dashboard demo and documentation.",

@@ -24,27 +24,30 @@ body.public-site {
 .public-site .section { padding-inline: 0; min-width: 0; }
 .public-site .page-header { margin-bottom: var(--public-gap); }
 .public-site .section-heading h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.2; }
-.public-site :is(.feature-card,.bot-card,.stat-card,.changelog-card,.meowz-command-card) { min-width: 0; box-sizing: border-box; border-radius: var(--public-radius); }
-.public-site :is(.feature-card,.changelog-card,.meowz-command-card) { padding: var(--public-padding); overflow-wrap: anywhere; }
+.public-site :is(.bot-card,.stat-card) { min-width: 0; box-sizing: border-box; border-radius: var(--public-radius); }
 .public-site .actions { flex-wrap: wrap; }
 .public-site .actions .btn { min-width: 0; max-width: 100%; white-space: normal; }
-.public-site .commands-section .commands-header { flex-wrap: wrap; }
-.public-site .commands-section .command-toolbar { min-width: 0; }
-.public-site .meowz-command-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,18rem),1fr)); gap: var(--public-gap); }
-.public-site .meowz-command-card { min-height: 0; }
-.public-site .commands-section .search-box { min-height: 2.75rem; box-sizing: border-box; }
-.public-site .commands-section .search-box input { min-width: 0; }
-.public-site .commands-section .pagination { flex-wrap: wrap; gap: .4rem; }
-.public-site .command-detail-panel :is(code,p,h3,strong) { overflow-wrap: anywhere; white-space: normal; }
-.public-site .command-detail-panel .detail-option > div { flex-wrap: wrap; }
-.public-site .changelog-list { gap: var(--public-gap); min-width: 0; }
-.public-site .changelog-card-top { flex-wrap: wrap; gap: .5rem; }
-.public-site .change-list li { min-width: 0; overflow-wrap: anywhere; }
-.public-site .change-list li > :last-child { min-width: 0; }
+/* Shared public content pages and surfaces. */
+.public-site .public-page-heading { text-align: left; margin-bottom: clamp(1.25rem, 3vw, 2rem); }
+.public-site .public-page-heading h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.75rem); line-height: 1.08; letter-spacing: -.055em; }
+.public-site .public-page-heading p { max-width: 40rem; margin: .65rem 0 0; color: var(--muted); line-height: 1.6; }
+.public-site :is(.public-surface, .feature-card, .changelog-card, .meowz-command-card, .command-detail-panel) {
+  min-width: 0;
+  box-sizing: border-box;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--public-radius);
+}
+.public-site :is(.public-surface, .feature-card, .changelog-card, .meowz-command-card) { padding: var(--public-padding); overflow-wrap: anywhere; }
+/* Dropdown menus and focus rings must not be clipped. */
+.public-site .public-surface { overflow: visible; }
+.public-site .public-pagination { flex-wrap: wrap; gap: .4rem; margin: 1.25rem 0 0; }
+.public-site .public-pagination button { min-height: 2.65rem; height: auto; padding: .5rem .85rem; border-radius: .65rem; font-size: .85rem; }
+.public-site .public-pagination button.active { color: var(--bg); background: var(--primary-2); }
+.public-site .public-pagination button:not(:disabled):hover { border-color: var(--primary-2); }
+.public-site .public-pagination button:disabled { opacity: .46; }
 @media (max-width: 48rem) {
   .public-site > .footer-card { flex-direction: column; align-items: center; text-align: center; }
-  .public-site .commands-section .command-detail-panel.is-open { max-height: 90dvh; overscroll-behavior: contain; }
-  .public-site .changelog-month-heading { flex-wrap: wrap; }
 }
 
 /* Homepage composition: one responsive grid, shared neutral surfaces, real stats. */
@@ -119,7 +122,7 @@ body.public-site {
 .public-site .home-features .section-heading { margin-bottom: var(--public-gap); }
 .public-site .home-features h2 { margin: 0; }
 .public-site .feature-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: var(--public-gap); }
-.public-site .feature-card { display: flex; flex-direction: column; align-items: start; gap: .65rem; border: 1px solid var(--border); background: var(--panel); }
+.public-site .feature-card { display: flex; flex-direction: column; align-items: start; gap: .65rem; }
 .public-site .feature-card h3 { margin: 0; font-size: 1.125rem; line-height: 1.25; letter-spacing: -.025em; }
 .public-site .feature-card p { margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.6; }
 .public-site .feature-link { margin-top: auto; padding-top: .65rem; }

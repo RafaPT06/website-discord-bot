@@ -323,7 +323,7 @@ test('Public pages and command details fit the viewport', async ({ page }) => {
       { name: 'rank', category: 'Leveling', description: 'Show your server rank.', visibility: 'public', options: [{ name: 'member', description: 'Choose a member', required: false }] }
     ] }
   }));
-  for (const [url, marker] of [['/', '.bot-card'], ['/docs', '.meowz-command-card'], ['/changelog', '[data-changelog-hotfixes] .changelog-card']]) {
+  for (const [url, marker] of [['/', '.bot-card'], ['/docs', '.meowz-command-card[data-command-name]'], ['/changelog', '[data-changelog-list] .changelog-card:not(.skeleton-block)']]) {
     await page.goto(url);
     await expect(page.locator(marker).first()).toBeVisible();
     await expect(page.locator('body')).toHaveClass(/public-site/);
@@ -346,6 +346,121 @@ test('Public pages and command details fit the viewport', async ({ page }) => {
     }
     await page.screenshot({ path: test.info().outputPath((url === '/' ? 'home' : url.slice(1)) + '-public.png'), fullPage: true, animations: 'disabled' });
   }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Documentation preserves browsing state across responsive command details', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const commands = Array.from({ length: 12 }, (_, i) => ({
+    name: `command-${i + 1}`, category: i < 10 ? 'Utility' : 'Leveling',
+    description: `Command ${i + 1} description`, visibility: 'public',
+    options: [{ name: 'member', description: 'Choose a member', required: true }],
+  }));
+  let available = true;
+  await page.route('**/api/bot-commands', route => route.fulfill(available
+    ? { json: { ok: true, commands } }
+    : { status: 503, json: { ok: false } }));
+  await page.goto('/docs');
+  const cards = page.locator('[data-command-name]');
+  const detail = page.locator('[data-command-detail]');
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator('[data-command-summary]')).toHaveText('1–10 of 12 commands · Page 1 of 2');
+  await page.screenshot({ path: test.info().outputPath('documentation-catalog.png'), fullPage: true, animations: 'disabled' });
+  await page.locator('[data-page="next"]').click();
+  await expect(cards).toHaveCount(2);
+  await page.locator('[data-command-name="command-12"]').click();
+  await expect(detail.locator('h3')).toHaveText('/command-12');
+  await expect(detail.locator('[data-copy-command]')).toHaveAttribute('data-copy-command', '/command-12 <member>');
+  await expect(page).toHaveURL(/#command-command-12$/);
+  if (page.viewportSize().width > 768) {
+    const [list, panel] = await Promise.all([page.locator('.commands-table-panel').boundingBox(), detail.boundingBox()]);
+    expect(list.x + list.width).toBeLessThanOrEqual(panel.x + 1);
+    await expect(page.locator('[data-command-sheet-backdrop]')).toBeHidden();
+  } else {
+    await expect(detail).toHaveAttribute('aria-modal', 'true');
+    await expect(page.locator('[data-command-sheet-backdrop]')).toBeVisible();
+    await expect(detail.locator('[data-command-detail-close]')).toBeFocused();
+    await page.keyboard.press('Shift+Tab');
+    await expect(detail.locator('[data-copy-command]')).toBeFocused();
+  }
+  await page.screenshot({ path: test.info().outputPath('documentation-selected.png'), fullPage: true, animations: 'disabled' });
+  await page.keyboard.press('Escape');
+  await expect(detail).toBeHidden();
+  await expect(page.locator('[data-command-name="command-12"]')).toBeFocused();
+  await expect(page).not.toHaveURL(/#command-/);
+  await page.locator('[data-command-search]').fill('/command-12');
+  await expect(cards).toHaveCount(1);
+  await cards.click();
+  await expect(detail).toBeVisible();
+  await page.locator('[data-command-detail-close]').click();
+  await page.locator('[data-command-search]').fill('');
+  await page.locator('[data-category="Utility"]').click();
+  await expect(cards).toHaveCount(10);
+  await expect(page.locator('[data-category="Utility"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(detail).toBeHidden();
+  await page.goto('/docs?deep=1#command-command-12');
+  await expect(detail.locator('h3')).toHaveText('/command-12');
+  await expect(cards).toHaveCount(2);
+  await page.goto('/docs?deep=2#%zz');
+  // A malformed hash must not hide a successful command response.
+  await expect(cards).toHaveCount(10);
+  available = false;
+  await page.goto('/docs?retry=fixture');
+  await expect(page.locator('[data-command-retry]')).toBeVisible();
+  available = true;
+  await page.locator('[data-command-retry]').click();
+  await expect(cards).toHaveCount(10);
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Changelog merges all sources, filters months, paginates and retries', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const entries = Array.from({ length: 10 }, (_, i) => ({
+    date: `2026-12-${String(15-i).padStart(2, '0')}`,
+    title: `Release ${i + 1}`, items: [`Update ${i + 1} notes`],
+  }));
+  let hotfixAvailable = true;
+  await page.route('**/data/changelog-latest.json', route => route.fulfill({ json: entries }));
+  await page.route('**/data/changelog.json', route => route.fulfill({ json: [{ date: '2026-11-15', title: 'November release', items: ['Archive notes'] }] }));
+  await page.route('**/data/changelog-foundation.json', route => route.fulfill({ json: [ { ...entries[0], items: ['Update 1 notes', 'Additional archived notes'] }, ] }));
+  await page.route('**/data/changelog-hotfixes.json', route => route.fulfill(hotfixAvailable
+    ? { json: [{ date: '2026-10-12', title: 'October hotfix', items: ['Hotfix notes'] }] }
+    : { status: 503, json: { error: 'Offline' } }));
+  const cards = page.locator('.changelog-card:not(.skeleton-block)');
+  const summary = page.locator('[data-changelog-summary]');
+  await page.goto('/changelog');
+  await expect(summary).toHaveText('1–8 of 12 updates');
+  await expect(cards).toHaveCount(8);
+  await expect(cards.first().locator('h3')).toHaveText('Release 1');
+  await expect(cards.first().locator('.change-list li')).toHaveCount(2);
+  await expect(page.locator('[data-changelog-hotfixes]')).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath('changelog-archive.png'), fullPage: true, animations: 'disabled' });
+  await page.locator('[data-changelog-page="next"]').click();
+  await expect(summary).toHaveText('9–12 of 12 updates');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.last().locator('h3')).toHaveText('October hotfix');
+  await expect(page).toHaveURL(/page=2/);
+  const picker = page.locator('[data-changelog-custom-trigger]');
+  await picker.click();
+  await expect(page.locator('[data-changelog-custom-menu]')).toBeVisible();
+  await page.locator('[data-changelog-custom-option][data-value="2026-10"]').click();
+  await expect(summary).toHaveText('1–1 of 1 updates');
+  await expect(cards).toHaveCount(1);
+  await expect(cards.locator('h3')).toHaveText('October hotfix');
+  await expect(page).toHaveURL(/month=2026-10/);
+  await expect(page).not.toHaveURL(/page=2/);
+  await page.reload();
+  await expect(cards.locator('h3')).toHaveText('October hotfix');
+  hotfixAvailable = false;
+  await page.goto('/changelog');
+  await expect(page.locator('.changelog-source-note')).toBeVisible();
+  await expect(summary).toHaveText('1–8 of 11 updates');
+  hotfixAvailable = true;
+  await page.locator('[data-changelog-retry]').click();
+  await expect(summary).toHaveText('1–8 of 12 updates');
+  await expect(page.locator('.changelog-source-note')).toHaveCount(0);
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
