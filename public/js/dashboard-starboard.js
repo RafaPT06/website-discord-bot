@@ -1,3 +1,5 @@
+import { isDemoRoute as isDemo } from './demoData.js';
+import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
 import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 import { switchField } from './components/forms.js';
@@ -9,26 +11,8 @@ let renderToken = 0;
 let renderInFlight = false;
 let autoRetryBlocked = false;
 
-function isDemo() {
-  return window.location.pathname.startsWith('/demo');
-}
-
-function guildIdFromPath() {
-  const match = window.location.pathname.match(/\/(?:dashboard\/server|demo\/server)\/([^/]+)/);
-  return match ? decodeURIComponent(match[1]) : null;
-}
-
 function isStarboardHash() {
   return String(window.location.hash || '').toLowerCase() === '#starboard';
-}
-
-function esc(value) {
-  return String(value ?? '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#039;');
 }
 
 function normalizeSettings(input = {}) {

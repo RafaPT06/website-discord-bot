@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared dashboard utilities",
+    "items": [
+      "Reused one HTML escaping helper and server route parser across Starboard, Backups, Avatar Tracker, Server Layout, Music & Voice and the server switcher.",
+      "Reused the shared demo-route guard and handled malformed server IDs safely without changing feature layouts or draft behavior.",
+      "Added regression tests for encoded server URLs, invalid paths, demo detection and safe HTML rendering."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Monochrome website foundations",
     "items": [
       "Integrated the existing black, charcoal and silver design foundation across public pages, dashboard surfaces, controls and preview accents.",

@@ -1,3 +1,5 @@
+import { escapeHtml, getServerGuildId as guildId } from './utils.js';
+import { isDemoRoute as demo } from './demoData.js';
 import { fetchJson } from './api.js';
 import { mountFeatureNavigation } from './components/serverNavigation.js';
 const SECTION = 'music-voice';
@@ -5,10 +7,7 @@ const cache = new Map();
 let loading = false;
 let errorVisible = false;
 let generation = 0;
-const demo = () => location.pathname.startsWith('/demo');
-const guildId = () => location.pathname.match(/\/(?:dashboard\/server|demo\/server)\/([^/]+)/)?.[1] || null;
 const active = () => location.hash.toLowerCase() === '#' + SECTION;
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
 const endpoint = id => '/api/dashboard/servers/' + encodeURIComponent(id) + '/music/voice';
 const demoState = () => ({ channels: [
   { id:'demo-general', name:'General', joinable:true, full:false },
