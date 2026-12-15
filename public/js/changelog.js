@@ -6,11 +6,14 @@ const CHANGELOG_SOURCES = [
   '/data/changelog-latest.json',
   '/data/changelog.json',
   '/data/changelog-foundation.json',
+  '/data/changelog-hotfixes.json',
 ];
 
 let changelogEntries = [];
 let selectedMonth = 'all';
 let failedSourceCount = 0;
+let currentPage = 1;
+const PAGE_SIZE = 8;
 
 async function fetchChangelogSource(url) {
   const response = await fetch(url, {
@@ -84,10 +87,12 @@ function displayDate(value) {
   }).format(date);
 }
 
-function updateMonthQuery(month) {
+function updateArchiveQuery() {
   const url = new URL(window.location.href);
-  if (month === 'all') url.searchParams.delete('month');
-  else url.searchParams.set('month', month);
+  if (selectedMonth === 'all') url.searchParams.delete('month');
+  else url.searchParams.set('month', selectedMonth);
+  if (currentPage === 1) url.searchParams.delete('page');
+  else url.searchParams.set('page', String(currentPage));
   window.history.replaceState({}, '', `${url.pathname}${url.search}${url.hash}`);
 }
 
@@ -112,8 +117,7 @@ function renderMonthGroup(key, entries) {
   return `
     <section class="changelog-month-group" data-changelog-month-group="${escapeHtml(key)}">
       <div class="changelog-month-heading">
-        <div><span>Archive</span><h2>${escapeHtml(label)}</h2></div>
-        <b>${entries.length} update${entries.length === 1 ? '' : 's'}</b>
+        <h2>${escapeHtml(label)}</h2>
       </div>
       <div class="changelog-month-list">${entries.map(renderEntry).join('')}</div>
     </section>
@@ -130,10 +134,13 @@ function renderChangelog() {
   const months = availableMonths();
   if (selectedMonth !== 'all' && !months.includes(selectedMonth)) selectedMonth = 'all';
 
-  const visible = selectedMonth === 'all'
+  const filtered = selectedMonth === 'all'
     ? changelogEntries
     : changelogEntries.filter((entry) => monthKey(entry.date) === selectedMonth);
-
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  currentPage = Math.max(1, Math.min(currentPage, totalPages));
+  const start = (currentPage - 1) * PAGE_SIZE;
+  const visible = filtered.slice(start, start + PAGE_SIZE);
   const grouped = new Map();
   visible.forEach((entry) => {
     const key = monthKey(entry.date);
@@ -141,15 +148,19 @@ function renderChangelog() {
     grouped.get(key).push(entry);
   });
 
-  const summary = selectedMonth === 'all'
-    ? `${visible.length} update${visible.length === 1 ? '' : 's'} across ${months.length} month${months.length === 1 ? '' : 's'}`
-    : `${visible.length} update${visible.length === 1 ? '' : 's'} in ${monthLabel(selectedMonth)}`;
+  const summary = `${filtered.length ? start + 1 : 0}–${Math.min(start + PAGE_SIZE, filtered.length)} of ${filtered.length} updates`;
+  const pagination = totalPages > 1 ? `
+    <nav class="pagination public-pagination changelog-pagination" aria-label="Update archive pages">
+      <button type="button" data-changelog-page="prev" ${currentPage === 1 ? 'disabled' : ''}>Previous</button>
+      <span>Page ${currentPage} of ${totalPages}</span>
+      <button type="button" data-changelog-page="next" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+    </nav>` : '';
 
   changelogList.innerHTML = `
-    <div class="changelog-toolbar">
+    <div class="changelog-toolbar public-surface">
       <div class="changelog-toolbar-copy">
-        <span>Update archive</span>
-        <strong>${escapeHtml(summary)}</strong>
+        <strong data-changelog-summary tabindex="-1">${escapeHtml(summary)}</strong>
+        <span>${selectedMonth === 'all' ? 'All months' : escapeHtml(monthLabel(selectedMonth))}</span>
       </div>
       <label class="changelog-month-filter">
         <span>Filter by month</span>
@@ -163,6 +174,7 @@ function renderChangelog() {
     ${visible.length
       ? [...grouped.entries()].map(([key, entries]) => renderMonthGroup(key, entries)).join('')
       : '<div class="empty-card">No updates were found for this month.</div>'}
+    ${pagination}
   `;
 }
 
@@ -186,29 +198,36 @@ export async function loadChangelog() {
 
   failedSourceCount = results.filter((result) => result.status === 'rejected').length;
 
-  const seen = new Set();
-  changelogEntries = loadedEntries
-    .map(normalizeEntry)
-    .filter((entry) => {
-      if (!entry.title || !entry.date || !entry.changes.length) return false;
-      const key = `${entry.date}:${entry.title}`.toLowerCase();
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    })
-    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  const byEntry = new Map();
+  for (const raw of loadedEntries) {
+    const entry = normalizeEntry(raw);
+    if (!entry.title || !entry.date || !entry.changes.length) continue;
+    const key = `${entry.date}:${entry.title}`.toLowerCase();
+    const previous = byEntry.get(key);
+    if (!previous) { byEntry.set(key, entry); continue; }
+    const texts = new Set(previous.changes.map(change => change.text));
+    for (const change of entry.changes) {
+      if (!texts.has(change.text)) {
+        previous.changes.push(change);
+        texts.add(change.text);
+      }
+    }
+  }
+  changelogEntries = [...byEntry.values()].sort((a, b) => b.date.localeCompare(a.date));
 
   changelogList.removeAttribute('aria-busy');
 
   if (!changelogEntries.length) {
-    if (failedSourceCount === CHANGELOG_SOURCES.length) renderLoadError();
+    if (failedSourceCount) renderLoadError();
     else changelogList.innerHTML = '<div class="empty-card">No changelog entries are available yet.</div>';
     return;
   }
 
   const months = availableMonths();
-  const requestedMonth = new URLSearchParams(window.location.search).get('month');
+  const query = new URLSearchParams(window.location.search);
+  const requestedMonth = query.get('month');
   selectedMonth = requestedMonth && months.includes(requestedMonth) ? requestedMonth : 'all';
+  currentPage = Math.max(1, Number.parseInt(query.get('page'), 10) || 1);
   renderChangelog();
 }
 
@@ -216,11 +235,22 @@ changelogList?.addEventListener('change', (event) => {
   const select = event.target.closest('[data-changelog-month-select]');
   if (!select) return;
   selectedMonth = select.value || 'all';
-  updateMonthQuery(selectedMonth);
+  currentPage = 1;
   renderChangelog();
+  updateArchiveQuery();
 });
 
 changelogList?.addEventListener('click', (event) => {
+  const pageButton = event.target.closest('[data-changelog-page]');
+  if (pageButton && !pageButton.disabled) {
+    currentPage += pageButton.dataset.changelogPage === 'next' ? 1 : -1;
+    renderChangelog();
+    updateArchiveQuery();
+    const summary = changelogList.querySelector('[data-changelog-summary]');
+    summary?.focus({ preventScroll: true });
+    summary?.scrollIntoView({ block: 'center', behavior: 'instant' });
+    return;
+  }
   const retry = event.target.closest('[data-changelog-retry]');
   if (!retry) return;
   changelogList.innerHTML = '<article class="changelog-card skeleton-block"></article><article class="changelog-card skeleton-block"></article>';

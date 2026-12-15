@@ -85,6 +85,8 @@ jobs:
           node --check scripts/test-api-client.mjs
           node --check scripts/test-public-stats.mjs
           node --input-type=module --check < public/js/stats.js
+          node --input-type=module --check < public/js/documentation.js
+          node --input-type=module --check < public/js/changelog.js
           node --check scripts/test-dashboard-utilities.mjs
           node --check scripts/test-channel-options.mjs
           node --check scripts/test-feature-drafts.mjs

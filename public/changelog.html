@@ -15,7 +15,6 @@
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" href="/favicon.png" />
   <link rel="stylesheet" href="/css/main.css" />
-  <link rel="stylesheet" href="/css/pages/changelog.css" />
   <link rel="stylesheet" href="/css/components/changelog-select.css" />
   <link rel="stylesheet" href="/css/components/modal.css" />
   <link rel="stylesheet" href="/css/responsive/shared.css" />
@@ -23,6 +22,7 @@
   <link rel="stylesheet" href="/css/responsive/mobile.css" />
   <link rel="stylesheet" href="/css/meowz-premium.css" />
   <link rel="stylesheet" href="/css/pages/public-site.css" />
+  <link rel="stylesheet" href="/css/pages/changelog.css" />
 
 </head>
 <body class="public-site">
@@ -40,10 +40,21 @@
       <div class="auth-area auth-loading" data-auth-area>Checking login...</div>
     </nav>
   </header>
-  <main id="top" class="page-main"><section class="section changelog-section"><div class="section-heading page-header page-heading"><span>Changelog</span><h2>Latest website updates</h2></div><div class="changelog-list" data-changelog-hotfixes></div><div class="changelog-list" data-changelog-list><article class="changelog-card skeleton-block"></article><article class="changelog-card skeleton-block"></article></div></section></main>
+  <main id="top" class="page-main">
+    <section class="section changelog-section">
+      <header class="public-page-heading page-header">
+        <h1>Changelog</h1>
+        <p>Explore new features, improvements and fixes, newest first.</p>
+      </header>
+      <div class="changelog-list" data-changelog-list aria-busy="true">
+        <div class="public-surface changelog-toolbar skeleton-block"></div>
+        <article class="changelog-card skeleton-block"></article>
+        <article class="changelog-card skeleton-block"></article>
+      </div>
+    </section>
+  </main>
   <footer class="footer-card"><p>© <span data-footer-year></span> <span data-footer-bot-name>Meowz</span>. All rights reserved.</p><p>Made by Rafa (@atuaprima_)</p></footer>
   <script type="module" src="/js/main.js"></script>
-  <script type="module" src="/js/changelog-hotfixes.js"></script>
   <script type="module" src="/js/changelog-custom-select.js"></script>
 </body>
 </html>
