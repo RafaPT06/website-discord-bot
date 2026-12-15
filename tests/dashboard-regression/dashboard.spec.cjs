@@ -467,3 +467,34 @@ test('Starboard and Backups share one draft bar across dashboard tabs', async ({
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+
+test('Shared feature navigation retains drafts through clicks and history', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#starboard');
+  const starboard = page.locator('[data-starboard-form] input[name="enabled"]');
+  await expect(starboard).toBeChecked();
+  await starboard.evaluate(node => {
+    node.checked = false;
+    node.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const clickTab = section => page.locator('.dash-tabs [data-' + section + '-tab]').evaluate(node => node.click());
+  await clickTab('backups');
+  await expect(page.locator('[data-backups-page]')).toBeVisible();
+  await expect(page.locator('[data-starboard-page]')).toHaveCount(0);
+  await page.goBack();
+  await expect(starboard).not.toBeChecked();
+  await expect(page.locator('[data-backups-page]')).toHaveCount(0);
+  await page.goForward();
+  await expect(page.locator('[data-backups-page]')).toBeVisible();
+  await page.evaluate(() => {
+    location.hash = 'starboard';
+    location.hash = 'backups';
+    location.hash = 'starboard';
+  });
+  await expect(starboard).not.toBeChecked();
+  await expect(page.locator('[data-backups-page]')).toHaveCount(0);
+  await expect(page.locator('[data-global-save-bar]')).toHaveCount(1);
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

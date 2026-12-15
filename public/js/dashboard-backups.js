@@ -4,17 +4,10 @@ import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
 import { fetchJson } from './api.js';
 import { cardHeader, statusBadge } from './components/dashboardCards.js';
-import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeaturePage } from './components/featureLifecycle.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
 const drafts = createFeatureDraftStore({ normalize: normalizeSettings, editable, onChange: guildId => featureDrafts.changed(guildId) });
-let renderToken = 0;
-let renderInFlight = false;
-let autoRetryBlocked = false;
-
-function isBackupsHash() {
-  return String(window.location.hash || '').toLowerCase() === '#backups';
-}
 
 function normalizeSettings(input = {}) {
   return {
@@ -71,10 +64,6 @@ async function loadBackups(guildId) {
   const data = { settings: normalizeSettings(settingsResult?.settings), channels };
   loadedByGuild.set(guildId, data);
   return data;
-}
-
-function ensureNavigation() {
-  mountFeatureNavigation(BACKUPS_SECTION, guildIdFromPath());
 }
 
 function formatDate(value, fallback = 'Not yet') {
@@ -208,12 +197,7 @@ function showInline(message, type = 'info') {
 }
 
 function rerenderCurrent(guildId) {
-  const host = document.querySelector('[data-server-tab-content]');
-  const data = loadedByGuild.get(guildId);
-  const state = drafts.get(guildId);
-  if (!host || !data || !state || !isBackupsHash() || guildId !== guildIdFromPath()) return;
-  host.innerHTML = pageMarkup(guildId, data, state);
-  bindPage(guildId, data);
+  page.refresh(guildId, loadedByGuild.get(guildId));
 }
 
 async function runBackup(guildId, button) {
@@ -258,79 +242,25 @@ async function runBackup(guildId, button) {
   }
 }
 
-async function renderBackups() {
-  if (!isBackupsHash() || renderInFlight) return;
-  const guildId = guildIdFromPath();
-  const host = document.querySelector('[data-server-tab-content]');
-  if (!guildId || !host) return;
-  const token = ++renderToken;
-  renderInFlight = true;
-
-  ensureNavigation();
-  syncServerNavigation();
-  document.querySelectorAll('[data-dashboard-active-crumb]').forEach((crumb) => { crumb.textContent = 'Backups'; crumb.hidden = false; });
-  document.querySelectorAll('[data-dashboard-active-separator]').forEach((separator) => { separator.hidden = false; });
-  host.dataset.activeSection = BACKUPS_SECTION;
-  host.innerHTML = '<article class="dash-card"><span>Backups</span><h2>Loading backups…</h2><p>Fetching the saved backup schedule and destination.</p></article>';
-
-  try {
-    const data = await loadBackups(guildId);
-    if (token !== renderToken || !isBackupsHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
+const page = mountFeaturePage({
+  section: BACKUPS_SECTION,
+  label: 'Backups',
+  loadingTitle: 'Loading backups…',
+  loadingMessage: 'Fetching the saved backup schedule and destination.',
+  errorTitle: 'Could not load backups',
+  load: loadBackups,
+  invalidate: guildId => loadedByGuild.delete(guildId),
+  render(host, guildId, data) {
     const state = drafts.ensure(guildId, data.settings);
     host.innerHTML = pageMarkup(guildId, data, state);
-    document.title = 'Backups — Meowz';
-    autoRetryBlocked = false;
     bindPage(guildId, data);
-  } catch (err) {
-    if (token !== renderToken || !isBackupsHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
-    autoRetryBlocked = true;
-    host.innerHTML = `<article class="dash-card"><span>Backups</span><h2>Could not load backups</h2><p>${esc(err.message || 'Try again later.')}</p><button type="button" class="dash-save-btn" data-backups-retry>Try Again</button></article>`;
-  } finally {
-    renderInFlight = false;
-    scheduleRender();
-  }
-}
+  },
+});
 
-function scheduleRender(event) {
-  ensureNavigation();
-  if (event?.type === 'hashchange' || event?.type === 'popstate') autoRetryBlocked = false;
-  if (isBackupsHash()) {
-    const host = document.querySelector('[data-server-tab-content]');
-    const rendered = host?.dataset.activeSection === BACKUPS_SECTION && host.querySelector('[data-backups-page]');
-    if (host && !rendered && !renderInFlight && !autoRetryBlocked) setTimeout(renderBackups, 0);
-  }
-}
-
-document.addEventListener('click', async (event) => {
-  const link = event.target.closest('[data-backups-tab]');
-  if (link) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (!isBackupsHash()) history.pushState(null, '', '#backups');
-    autoRetryBlocked = false;
-    await renderBackups();
-    return;
-  }
-
-  if (event.target.closest('[data-backups-retry]')) {
-    const guildId = guildIdFromPath();
-    if (guildId) loadedByGuild.delete(guildId);
-    autoRetryBlocked = false;
-    await renderBackups();
-    return;
-  }
-
+document.addEventListener('click', async event => {
   const runButton = event.target.closest('[data-run-backup]');
   if (runButton) {
     const guildId = guildIdFromPath();
     if (guildId) await runBackup(guildId, runButton);
-    return;
   }
 });
-
-window.addEventListener('hashchange', scheduleRender);
-window.addEventListener('popstate', scheduleRender);
-
-const observer = new MutationObserver(() => scheduleRender());
-observer.observe(document.documentElement, { childList: true, subtree: true });
-scheduleRender();

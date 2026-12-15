@@ -1,20 +1,13 @@
 import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
 import { isDemoRoute as isDemo } from './demoData.js';
-import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
+import { escapeHtml as esc } from './utils.js';
 import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
-import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeaturePage } from './components/featureLifecycle.js';
 import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { fetchJson, getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
 const drafts = createFeatureDraftStore({ normalize: normalizeSettings, onChange: guildId => featureDrafts.changed(guildId) });
 const loadedByGuild = new Map();
-let renderToken = 0;
-let renderInFlight = false;
-let autoRetryBlocked = false;
-
-function isStarboardHash() {
-  return String(window.location.hash || '').toLowerCase() === '#starboard';
-}
 
 function normalizeSettings(input = {}) {
   return {
@@ -55,10 +48,6 @@ async function loadStarboard(guildId) {
   const data = { settings: normalizeSettings(settingsResult?.settings), channels };
   loadedByGuild.set(guildId, data);
   return data;
-}
-
-function ensureNavigation() {
-  mountFeatureNavigation(STARBOARD_SECTION, guildIdFromPath());
 }
 
 function previewMarkup(settings, channels) {
@@ -138,12 +127,12 @@ async function saveStarboard(guildId, submitted = drafts.snapshot(guildId)) {
   const saved = normalizeSettings(data?.settings || payload);
   loadedByGuild.set(guildId, { ...(loadedByGuild.get(guildId) || {}), settings: saved });
   drafts.commit(guildId, saved, submitted);
-  if (isStarboardHash() && guildId === guildIdFromPath()) void renderStarboard();
+  page.refresh(guildId, loadedByGuild.get(guildId));
   return true;
 }
 
 function discardStarboard(guildId) {
-  if (drafts.discard(guildId) && isStarboardHash() && guildId === guildIdFromPath()) void renderStarboard();
+  if (drafts.discard(guildId)) page.refresh(guildId, loadedByGuild.get(guildId));
 }
 
 featureDrafts.register(STARBOARD_SECTION, {
@@ -153,72 +142,17 @@ featureDrafts.register(STARBOARD_SECTION, {
   discard: discardStarboard,
 });
 
-async function renderStarboard() {
-  if (!isStarboardHash() || renderInFlight) return;
-  const guildId = guildIdFromPath();
-  const host = document.querySelector('[data-server-tab-content]');
-  if (!guildId || !host) return;
-  const token = ++renderToken;
-  renderInFlight = true;
-
-  ensureNavigation();
-  syncServerNavigation();
-  document.querySelectorAll('[data-dashboard-active-crumb]').forEach((crumb) => { crumb.textContent = 'Starboard'; crumb.hidden = false; });
-  document.querySelectorAll('[data-dashboard-active-separator]').forEach((separator) => { separator.hidden = false; });
-  host.dataset.activeSection = STARBOARD_SECTION;
-  host.innerHTML = '<article class="dash-card"><span>Starboard</span><h2>Loading Starboard…</h2><p>Fetching the saved reaction settings.</p></article>';
-
-  try {
-    const data = await loadStarboard(guildId);
-    if (token !== renderToken || !isStarboardHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
+const page = mountFeaturePage({
+  section: STARBOARD_SECTION,
+  label: 'Starboard',
+  loadingTitle: 'Loading Starboard…',
+  loadingMessage: 'Fetching the saved reaction settings.',
+  errorTitle: 'Could not load Starboard',
+  load: loadStarboard,
+  invalidate: guildId => loadedByGuild.delete(guildId),
+  render(host, guildId, data) {
     const state = drafts.ensure(guildId, data.settings);
     host.innerHTML = pageMarkup(guildId, data, state);
-    document.title = 'Starboard — Meowz';
-    autoRetryBlocked = false;
     bindPage(guildId, data);
-  } catch (error) {
-    if (token !== renderToken || !isStarboardHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
-    autoRetryBlocked = true;
-    host.innerHTML = `<article class="dash-card"><span>Starboard</span><h2>Could not load Starboard</h2><p>${esc(error.message || 'Try again later.')}</p><button type="button" class="dash-save-btn" data-starboard-retry>Try Again</button></article>`;
-  } finally {
-    renderInFlight = false;
-    scheduleRender();
-  }
-}
-
-function scheduleRender(event) {
-  ensureNavigation();
-  if (event?.type === 'hashchange' || event?.type === 'popstate') autoRetryBlocked = false;
-  if (isStarboardHash()) {
-    const host = document.querySelector('[data-server-tab-content]');
-    const alreadyRendered = host?.dataset.activeSection === STARBOARD_SECTION && host.querySelector('[data-starboard-page]');
-    if (host && !alreadyRendered && !renderInFlight && !autoRetryBlocked) setTimeout(renderStarboard, 0);
-  }
-}
-
-document.addEventListener('click', async (event) => {
-  const starboardLink = event.target.closest('[data-starboard-tab]');
-  if (starboardLink) {
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    if (!isStarboardHash()) history.pushState(null, '', '#starboard');
-    autoRetryBlocked = false;
-    await renderStarboard();
-    return;
-  }
-
-  if (event.target.closest('[data-starboard-retry]')) {
-    const guildId = guildIdFromPath();
-    if (guildId) loadedByGuild.delete(guildId);
-    autoRetryBlocked = false;
-    await renderStarboard();
-    return;
-  }
-}, true);
-
-window.addEventListener('hashchange', scheduleRender);
-window.addEventListener('popstate', scheduleRender);
-
-const observer = new MutationObserver(() => scheduleRender());
-observer.observe(document.documentElement, { childList: true, subtree: true });
-scheduleRender();
+  },
+});
