@@ -1,3 +1,4 @@
+import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
 import { fetchJson } from './api.js';
@@ -101,21 +102,6 @@ function ensureNavigation() {
   mountFeatureNavigation(BACKUPS_SECTION, guildIdFromPath());
 }
 
-function textChannels(channels) {
-  return channels.filter((channel) => {
-    const type = String(channel.typeName ?? channel.type ?? '').toLowerCase();
-    return !type || type === '0' || type.includes('text');
-  });
-}
-
-function channelOptions(channels, selected) {
-  return '<option value="">Choose a channel</option>' + textChannels(channels).map((channel) => {
-    const id = String(channel.id || '');
-    const name = String(channel.name || 'channel').replace(/^#\s*/, '');
-    return `<option value="${esc(id)}" ${id === String(selected || '') ? 'selected' : ''}>#${esc(name)}</option>`;
-  }).join('');
-}
-
 function formatDate(value, fallback = 'Not yet') {
   if (!value) return fallback;
   const date = new Date(value);
@@ -169,9 +155,9 @@ function pageMarkup(guildId, data, state) {
     ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>This is fake backup data. Demo mode never creates or sends database exports.</span></div>' : ''}
     <form class="dash-card dash-form-card" data-backups-form>
       ${cardHeader("Database Backups", "Weekly backup delivery", "Keep a recent export of Meowz database tables in a private Discord channel.", statusBadge(settings.enabled, 'disabled'))}
-      <label class="dash-switch"><input type="checkbox" name="enabled" ${settings.enabled ? 'checked' : ''}><span></span><div><strong>Enable scheduled backups</strong><small>Send a new backup when the previous one is at least seven days old.</small></div></label>
+      ${switchField('enabled', settings.enabled, 'Enable scheduled backups', 'Send a new backup when the previous one is at least seven days old.')}
       <hr>
-      <label class="dash-field"><span>Backup Channel</span><select name="channelId">${channelOptions(data.channels, settings.channelId)}</select><small>Use a private text channel that Meowz can view and send files in.</small></label>
+      <label class="dash-field"><span>Backup Channel</span><select name="channelId">${renderChannelOptions(textChannels({ channels: data.channels }, { includeAnnouncements: false, sort: false }), settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Use a private text channel that Meowz can view and send files in.</small></label>
       <div class="dash-note"><strong>What gets backed up?</strong><span>The bot exports its PostgreSQL tables to JSON. Backups are sent only to the channel selected above.</span></div>
       <div class="dash-note backup-security-note"><strong>Keep this channel private</strong><span>Database exports can contain server configuration and bot data. Restrict channel access to trusted administrators.</span></div>
     </form>

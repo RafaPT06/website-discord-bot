@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Reusable channel selection controls",
+    "items": [
+      "Shared channel filtering and option rendering across dashboard settings, Starboard, Backups and both Avatar Tracker interfaces; retained the existing layouts and text-only backup channel restriction.",
+      "Preserved unavailable saved channel IDs so changing other settings cannot unintentionally clear a notification channel.",
+      "Reused the standard dashboard switch for scheduled backups and added unit and browser regression coverage."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared dashboard utilities",
     "items": [
       "Reused one HTML escaping helper and server route parser across Starboard, Backups, Avatar Tracker, Server Layout, Music & Voice and the server switcher.",

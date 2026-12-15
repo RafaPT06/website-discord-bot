@@ -1,9 +1,10 @@
+import { textChannels, renderChannelOptions } from './components/forms.js';
+import { escapeHtml as esc } from './utils.js';
 const guildId = location.pathname.match(/\/dashboard\/avatar-tracker\/(\d{15,25})\/?$/)?.[1];
 const root = document.getElementById('list');
 const message = document.getElementById('message');
 const channels = document.getElementById('channel');
 const base = '/api/dashboard/servers/' + encodeURIComponent(guildId || '') + '/avatar-trackers';
-const esc = v => String(v ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let channelList = [];
 async function api(url,options={}) {
   const response = await fetch(url,{...options,headers:{'content-type':'application/json'},credentials:'same-origin'});
@@ -12,15 +13,12 @@ async function api(url,options={}) {
   return body;
 }
 function channelOptions(value) {
-  return '<option value="">Choose channel</option>' + channelList.map(c=>'<option value="'+esc(c.id)+'" '+(String(c.id)===String(value)?'selected':'')+'># '+esc(c.name)+'</option>').join('');
+  return renderChannelOptions(channelList, value, { placeholder: 'Choose channel', prefix: '# ' });
 }
 async function load() {
   try {
     const [data,server] = await Promise.all([api(base),api('/api/dashboard/servers/'+guildId)]);
-    channelList = (Array.isArray(server?.server?.channels) ? server.server.channels : []).filter(c => {
-      const type = String(c.typeName ?? c.type ?? '').toLowerCase();
-      return !type || type.includes('text') || type === '0' || type.includes('announcement');
-    });
+    channelList = textChannels(server?.server, { sort: false });
     channels.innerHTML = channelOptions('');
     if (!channelList.length) {
       message.textContent = 'No text channels were returned for this server. Check that Meowz can access the channels.';

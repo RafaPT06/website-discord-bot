@@ -14,6 +14,7 @@ on:
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-dashboard-utilities.mjs'
+      - 'scripts/test-channel-options.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -32,6 +33,7 @@ on:
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-dashboard-utilities.mjs'
+      - 'scripts/test-channel-options.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -74,6 +76,8 @@ jobs:
           node --check scripts/test-feature-navigation.mjs
           node --check scripts/test-api-client.mjs
           node --check scripts/test-dashboard-utilities.mjs
+          node --check scripts/test-channel-options.mjs
+          node --input-type=module --check < public/js/dashboard-avatar-tracker.js
           node --input-type=module --check < public/js/utils.js
           node --check server/middleware/access.js
           node --check server/routes/dashboardAvatarTracker.js
@@ -106,6 +110,9 @@ jobs:
           node --input-type=module --check < public/js/components/dashboardDialog.js
           node --input-type=module --check < public/js/components/levelingRoleActions.js
           node --input-type=module --check < public/js/components/roleApi.js
+
+      - name: Test shared channel options
+        run: node scripts/test-channel-options.mjs
 
       - name: Test shared dashboard utilities
         run: node scripts/test-dashboard-utilities.mjs

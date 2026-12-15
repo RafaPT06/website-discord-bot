@@ -2,7 +2,7 @@ import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
 import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
-import { switchField } from './components/forms.js';
+import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { fetchJson, getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
 const draftByGuild = new Map();
@@ -85,18 +85,6 @@ function ensureNavigation() {
   mountFeatureNavigation(STARBOARD_SECTION, guildIdFromPath());
 }
 
-function channelOptions(channels, selected) {
-  const usable = channels.filter((channel) => {
-    const type = String(channel.typeName ?? channel.type ?? '').toLowerCase();
-    return !type || type.includes('text') || ['0', '5'].includes(type) || type.includes('announcement');
-  });
-  return '<option value="">Choose a channel</option>' + usable.map((channel) => {
-    const id = String(channel.id || '');
-    const name = String(channel.name || 'channel').replace(/^#\s*/, '');
-    return `<option value="${esc(id)}" ${id === String(selected || '') ? 'selected' : ''}>#${esc(name)}</option>`;
-  }).join('');
-}
-
 function previewMarkup(settings, channels) {
   const channel = channels.find((item) => String(item.id) === String(settings.channelId));
   const channelName = channel?.name ? `#${String(channel.name).replace(/^#\s*/, '')}` : 'No channel selected';
@@ -126,7 +114,7 @@ function pageMarkup(guildId, data, state) {
       ${cardHeader("Starboard", "Highlight the best messages", "Repost messages that reach a reaction threshold into a dedicated channel.", statusBadge(settings.enabled, 'disabled'))}
       ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
       <hr>
-      <label class="dash-field"><span>Starboard Channel</span><select name="channelId">${channelOptions(data.channels, settings.channelId)}</select><small>Only Discord text channels can be used.</small></label>
+      <label class="dash-field"><span>Starboard Channel</span><select name="channelId">${renderChannelOptions(textChannels({ channels: data.channels }, { sort: false }), settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Only Discord text channels can be used.</small></label>
       <label class="dash-field"><span>Reaction Emoji</span><input name="emoji" value="${esc(settings.emoji)}" maxlength="64" autocomplete="off" inputmode="text"><small>Unicode or a Discord custom emoji can be used.</small></label>
       <label class="dash-field"><span>Reaction Threshold</span><input name="threshold" type="number" min="1" max="50" step="1" value="${esc(settings.threshold)}"><small>How many matching reactions a message needs before Meowz posts it.</small></label>
       <div class="dash-note"><strong>No duplicate posts</strong><span>Each source message can only be added to Starboard once.</span></div>
