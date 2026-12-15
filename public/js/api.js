@@ -51,6 +51,40 @@ export async function fetchJson(url, options = {}) {
   return data;
 }
 
+// Both Avatar Tracker interfaces use the same endpoints and fresh reads.
+const avatarTrackerPath = guildId => '/api/dashboard/servers/' + encodeURIComponent(guildId) + '/avatar-trackers';
+const avatarRequest = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
+
+export async function getAvatarTrackerData(guildId) {
+  if (isDemoRoute()) return {
+    trackers: { trackers: [{ userId: '123456789', username: 'DemoRobloxUser', channelId: 'demo-channel', enabled: true }] },
+    server: { server: { channels: [{ id: 'demo-channel', name: 'avatar-updates', type: 0 }] } },
+  };
+  const [trackers, server] = await Promise.all([
+    avatarRequest(avatarTrackerPath(guildId)),
+    avatarRequest('/api/dashboard/servers/' + encodeURIComponent(guildId)),
+  ]);
+  return { trackers, server };
+}
+
+function mutateAvatarTracker(guildId, userId, method, body) {
+  if (isDemoRoute()) throw new Error('Demo mode is read-only. Real changes are disabled in preview mode.');
+  const url = avatarTrackerPath(guildId) + (userId == null ? '' : '/' + encodeURIComponent(userId));
+  return avatarRequest(url, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) });
+}
+
+export async function addAvatarTracker(guildId, user, channelId) {
+  return mutateAvatarTracker(guildId, null, 'POST', { user, channelId });
+}
+
+export async function updateAvatarTracker(guildId, userId, channelId, enabled) {
+  return mutateAvatarTracker(guildId, userId, 'PATCH', { channelId, enabled });
+}
+
+export async function removeAvatarTracker(guildId, userId) {
+  return mutateAvatarTracker(guildId, userId, 'DELETE');
+}
+
 export function getBotStats() {
   if (isDemoRoute()) return Promise.resolve({ ...DEMO_BOT_STATS, updatedAt: new Date().toISOString() });
   return fetchJson('/api/bot-stats', { cacheKey: 'bot-stats', cacheMs: 15000 });

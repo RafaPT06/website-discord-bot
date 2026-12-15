@@ -1,23 +1,17 @@
 import { textChannels, renderChannelOptions } from './components/forms.js';
 import { escapeHtml as esc } from './utils.js';
+import { getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from './api.js';
 const guildId = location.pathname.match(/\/dashboard\/avatar-tracker\/(\d{15,25})\/?$/)?.[1];
 const root = document.getElementById('list');
 const message = document.getElementById('message');
 const channels = document.getElementById('channel');
-const base = '/api/dashboard/servers/' + encodeURIComponent(guildId || '') + '/avatar-trackers';
 let channelList = [];
-async function api(url,options={}) {
-  const response = await fetch(url,{...options,headers:{'content-type':'application/json'},credentials:'same-origin'});
-  const body = await response.json().catch(()=>({}));
-  if(!response.ok) throw Error(body.error || 'Request failed (' + response.status + ')');
-  return body;
-}
 function channelOptions(value) {
   return renderChannelOptions(channelList, value, { placeholder: 'Choose channel', prefix: '# ' });
 }
 async function load() {
   try {
-    const [data,server] = await Promise.all([api(base),api('/api/dashboard/servers/'+guildId)]);
+    const { trackers: data, server } = await getAvatarTrackerData(guildId);
     channelList = textChannels(server?.server, { sort: false });
     channels.innerHTML = channelOptions('');
     if (!channelList.length) {
@@ -29,17 +23,18 @@ async function load() {
 }
 document.getElementById('add').addEventListener('submit',async event=>{
   event.preventDefault();message.textContent='Saving…';
-  try { await api(base,{method:'POST',body:JSON.stringify({user:document.getElementById('user').value,channelId:channels.value})});document.getElementById('user').value='';message.textContent='Tracker added.';await load(); }
+  try { await addAvatarTracker(guildId, document.getElementById('user').value, channels.value);document.getElementById('user').value='';message.textContent='Tracker added.';await load(); }
   catch(err){message.textContent=err.message;}
 });
 root.addEventListener('click',async event=>{
-  const action=event.target.dataset.action;if(!action)return;
+  const action=event.target.dataset.action;if(!['save','delete'].includes(action))return;
   const entry=event.target.closest('[data-id]');const userId=entry?.dataset.id;
   if(!userId)return;
   if(action==='delete' && !confirm('Remove this Roblox user from tracking?'))return;
   message.textContent='Saving…';
   try {
-    await api(base+'/'+encodeURIComponent(userId),action==='delete'?{method:'DELETE'}:{method:'PATCH',body:JSON.stringify({channelId:entry.querySelector('select').value,enabled:entry.querySelector('input[type=checkbox]').checked})});
+    if (action === 'delete') await removeAvatarTracker(guildId, userId);
+    else await updateAvatarTracker(guildId, userId, entry.querySelector('select').value, entry.querySelector('input[type=checkbox]').checked);
     message.textContent=action==='delete'?'Tracker removed.':'Tracker saved.';await load();
   } catch(err){message.textContent=err.message;}
 });

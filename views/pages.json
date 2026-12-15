@@ -79,7 +79,6 @@
         "/js/dashboard-avatar-tab.js",
         "/js/dashboard-backups.js",
         "/js/dashboard-server-layout.js",
-        "/js/dashboard-server-layout-restore-preview.js",
         "/js/dashboard-music-voice.js"
       ],
       "stylesGroup": "dashboard",
@@ -102,7 +101,6 @@
         "/js/dashboard-starboard.js",
         "/js/dashboard-backups.js",
         "/js/dashboard-server-layout.js",
-        "/js/dashboard-server-layout-restore-preview.js",
         "/js/dashboard-music-voice.js"
       ],
       "demo": true,
