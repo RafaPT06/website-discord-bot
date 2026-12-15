@@ -3562,7 +3562,7 @@ body.dashboard-app-body {
 .dash-owner-toggle { display: flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04); }
 .dash-owner-toggle button { border: 0; min-height: 32px; padding: 0 12px; border-radius: 999px; background: transparent; color: rgba(255,255,255,.64); font-weight: 900; cursor: pointer; }
 .dash-owner-toggle button.is-active { color: #ffffff; background: linear-gradient(135deg, #626262, #a1a1a1); }
-.dash-primary-small { min-height: 42px; padding: 0 16px; display: none; align-items: center; border-radius: 12px; color: #ffffff; background: linear-gradient(135deg, #626262, #7c7c7c); text-decoration: none; font-weight: 900; }
+.dash-primary-small { display: none; align-items: center; text-decoration: none; }
 .dash-user-pill { min-height: 42px; display: inline-flex; align-items: center; gap: 10px; padding: 5px 9px; border-radius: 999px; color: #ffffff; text-decoration: none; border: 1px solid rgba(255,255,255,.09); background: rgba(255,255,255,.045); }
 .dash-user-avatar { width: 32px; height: 32px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg,#626262,#a1a1a1); font-weight: 950; }
 .dash-user-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -3620,15 +3620,9 @@ body.dashboard-app-body {
 .dash-option-list { display: grid; gap: 12px; }
 .dash-field { display: grid; gap: 8px; }
 .dash-field > span, .dash-variable-row > span { color: #ffffff; font-weight: 900; }
-.dash-field input, .dash-field textarea, .dash-field select { width: 100%; min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(7,7,7,.45); color: #ffffff; font: inherit; outline: none; }
-.dash-field textarea { min-height: 132px; padding: 14px; line-height: 1.45; resize: vertical; }
-.dash-field input:focus, .dash-field textarea:focus, .dash-field select:focus { border-color: rgba(124,124,124,.8); box-shadow: 0 0 0 3px rgba(124,124,124,.16); }
 .dash-field small { text-align: right; color: rgba(255,255,255,.56); }
 .dash-variable-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .dash-variable-row div { display: flex; gap: 8px; flex-wrap: wrap; }
-.dash-variable-row button { border: 1px solid rgba(255,255,255,.1); min-height: 32px; padding: 0 10px; border-radius: 999px; background: rgba(255,255,255,.055); color: #ffffff; font-weight: 850; }
-.dash-save-btn { min-height: 52px; border: 0; border-radius: 14px; color: #080808; background: linear-gradient(135deg,#a0a0a0,#c0c0c0); font-weight: 950; cursor: pointer; box-shadow: 0 16px 36px rgba(161,161,161,.16); }
-.dash-save-btn:disabled { opacity: .66; cursor: not-allowed; }
 .dash-preview { position: sticky; top: 94px; }
 .dash-discord-message { display: grid; grid-template-columns: 48px minmax(0,1fr); gap: 12px; margin-top: 18px; }
 .bot-avatar { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #ffffff; background: #232323; border: 2px solid #626262; font-weight: 950; }
@@ -3998,9 +3992,6 @@ body.menu-open { overflow: hidden !important; }
   }
 
 
-  .dash-save-btn {
-    min-height: 58px;
-  }
 
   .dash-discord-message {
     grid-template-columns: 40px minmax(0, 1fr) !important;
@@ -4623,18 +4614,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-variable-row > span {
     font-size: .86rem !important;
   }
-  .dash-field input,
-  .dash-field select,
-  .dash-field textarea {
-    min-height: 40px !important;
-    border-radius: 11px !important;
-    font-size: .9rem !important;
-  }
-  .dash-field textarea {
-    min-height: 86px !important;
-    padding: 10px 12px !important;
-    line-height: 1.38 !important;
-  }
   .dash-field small {
     font-size: .72rem !important;
   }
@@ -4644,12 +4623,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   }
   .dash-variable-row > div {
     gap: 6px !important;
-  }
-  .dash-variable-row button {
-    min-height: 30px !important;
-    padding: 0 8px !important;
-    border-radius: 10px !important;
-    font-size: .78rem !important;
   }
   .dash-switch {
     min-height: 48px !important;
@@ -4661,7 +4634,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-option-list {
     gap: 8px !important;
   }
-  .dash-save-btn,
   .welcome-save-button {
     min-height: 44px !important;
     border-radius: 13px !important;
@@ -5604,9 +5576,7 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-pills span, .dash-card-head > b, .status { min-height: clamp(1.45rem, 4dvh, 1.7rem) !important; padding-inline: clamp(.45rem, 1.8vw, .6rem) !important; font-size: clamp(.66rem, 2.6vw, .75rem) !important; }
   .dash-tabs { margin: 0 calc(-1 * clamp(.35rem, 1.5vw, .6rem)) clamp(.7rem, 1.6dvh, .95rem) !important; padding: 0 clamp(.35rem, 1.5vw, .6rem) clamp(.35rem, 1dvh, .55rem) !important; gap: clamp(.35rem, 1.2vw, .5rem) !important; }
   .dash-tabs a { min-height: clamp(1.95rem, 4.8dvh, 2.25rem) !important; padding-inline: clamp(.6rem, 2.4vw, .8rem) !important; border-radius: clamp(.65rem, 2.4vw, .8rem) !important; font-size: clamp(.74rem, 2.85vw, .82rem) !important; }
-  .dash-field input, .dash-field select, .dash-field textarea { min-height: clamp(2.4rem, 5.6dvh, 2.75rem) !important; border-radius: clamp(.7rem, 2.8vw, .9rem) !important; }
-  .dash-field textarea { min-height: clamp(5.5rem, 17dvh, 7.2rem) !important; }
-  .dash-save-btn, .welcome-save-button { min-height: clamp(2.65rem, 6.2dvh, 3rem) !important; border-radius: clamp(.78rem, 3vw, .95rem) !important; }
+  .welcome-save-button { min-height: clamp(2.65rem, 6.2dvh, 3rem) !important; border-radius: clamp(.78rem, 3vw, .95rem) !important; }
   .footer-card { width: min(100% - clamp(1rem, 4vw, 1.35rem), 52rem) !important; margin-block: clamp(1rem, 2.8dvh, 1.45rem) clamp(.85rem, 2.2dvh, 1.15rem) !important; padding: clamp(.85rem, 3vw, 1rem) !important; border-radius: clamp(1rem, 4vw, 1.25rem) !important; }
 }
 
@@ -6108,11 +6078,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-tabs a { min-height: 2.35rem !important; padding: 0 .8rem !important; border-radius: .85rem !important; white-space: nowrap !important; font-size: .86rem !important; }
   .dash-feature-grid.compact { gap: .75rem !important; }
   .dash-feature-card { min-height: auto !important; padding: .9rem 1rem !important; }
-  .dash-save-btn { min-height: 3rem !important; border-radius: .9rem !important; }
-  .dash-field input,
-  .dash-field select,
-  .dash-field textarea { min-height: 3.1rem !important; border-radius: .9rem !important; }
-  .dash-field textarea { min-height: 7rem !important; }
 }
 
 /* ===== Component refactor + compact mobile drawer 2026-07-08 ===== */
@@ -6512,9 +6477,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-tabs { gap: clamp(.35rem, 1.4vw, .5rem) !important; margin-bottom: clamp(.8rem, 2dvh, 1rem) !important; overflow-x: auto !important; padding-bottom: .2rem !important; scrollbar-width: none; }
   .dash-tabs::-webkit-scrollbar { display: none; }
   .dash-tabs a { min-height: clamp(2.15rem, 7dvh, 2.55rem) !important; padding: 0 clamp(.65rem, 3vw, .9rem) !important; border-radius: clamp(.75rem, 3vw, 1rem) !important; font-size: clamp(.8rem, 3.4vw, .9rem) !important; white-space: nowrap !important; }
-  .dash-field input, .dash-field select { min-height: clamp(2.8rem, 9dvh, 3.15rem) !important; padding: 0 clamp(.75rem, 3vw, 1rem) !important; }
-  .dash-field textarea { min-height: clamp(7rem, 22dvh, 9rem) !important; padding: clamp(.8rem, 3vw, 1rem) !important; }
-  .dash-save-btn { min-height: clamp(2.9rem, 9dvh, 3.25rem) !important; border-radius: clamp(.8rem, 3vw, 1rem) !important; }
   .footer-card { padding: clamp(.85rem, 3vw, 1rem) !important; margin-block: clamp(1rem, 4dvh, 1.5rem) !important; }
 }
 
@@ -6755,14 +6717,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
 .dash-save-bar span { display: block; }
 .dash-save-bar span { color: var(--muted); font-size: .92rem; margin-top: .15rem; }
 .dash-save-bar > div:last-child { display: flex; gap: .55rem; flex-wrap: wrap; justify-content: flex-end; }
-.dash-secondary-btn {
-  border: 1px solid rgba(255,255,255,.1);
-  background: rgba(255,255,255,.055);
-  color: var(--text);
-  border-radius: .9rem;
-  padding: .7rem .95rem;
-  font-weight: 850;
-}
 .dash-log-status-grid { display: grid; gap: .7rem; }
 .dash-feature-grid.compact { gap: clamp(.7rem, 2dvh, .9rem); }
 
@@ -7317,10 +7271,6 @@ body.dashboard-app-body > .nav[data-global-navbar],
   background: linear-gradient(135deg, rgba(16,16,16, .95), rgba(29,29,29, .92)) !important;
   box-shadow: 0 1rem 2.8rem rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08) !important;
 }
-.dash-save-bar .dash-save-btn,
-.dash-save-bar .dash-secondary-btn {
-  min-height: 2.85rem !important;
-}
 
 /* Footer/credits should feel like a compact dashboard card and align with the page width. */
 body.dashboard-app-body .footer-card {
@@ -7835,11 +7785,6 @@ body.has-dashboard-status {
   gap: .65rem !important;
   flex-wrap: wrap !important;
 }
-.dash-save-bar .dash-save-btn,
-.dash-save-bar .dash-secondary-btn {
-  min-height: 2.8rem !important;
-  min-width: 9.5rem !important;
-}
 
 /* Compact, predictable dashboard status pills. */
 .dash-card-head > .status,
@@ -8037,7 +7982,6 @@ body.dashboard-app-body [data-server-detail-content] {
 }
 .dash-simulation-actions .dash-simulation-btn {
   flex: 1 1 10rem;
-  min-height: 2.75rem;
   margin: 0 !important;
 }
 .dash-simulation-result {

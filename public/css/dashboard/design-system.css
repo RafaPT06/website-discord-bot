@@ -26,7 +26,14 @@ body.dashboard-app-body {
   --mz-card-header-gap: clamp(.65rem, 1.5vw, 1rem);
   --mz-card-eyebrow-size: .72rem;
   --mz-heading-space: 1.5rem;
-  --mz-control-height: 2.75rem;
+  --mz-control-height: 3rem;
+  --mz-control-padding-inline: .875rem;
+  --mz-control-font-size: 1rem;
+  --mz-control-button-size: .9375rem;
+  --mz-textarea-height: 8rem;
+  --mz-compact-control-height: 2rem;
+  --mz-control-hover-border: #5f5f5f;
+  --mz-control-hover-bg: #313131;
   --bg: var(--mz-bg);
   --panel: var(--mz-surface);
   --panel-strong: var(--mz-raised);
@@ -107,6 +114,9 @@ body.dashboard-app-body :is(button, a):focus-visible {
     --mz-heading-space: 1rem;
     --mz-card-padding: 1rem;
     --mz-card-eyebrow-size: .66rem;
+    --mz-control-height: 2.75rem;
+    --mz-control-padding-inline: .75rem;
+    --mz-textarea-height: 7rem;
   }
 }
 

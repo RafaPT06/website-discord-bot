@@ -127,30 +127,14 @@ body.dashboard-app-body .dashboard-app-root {
   flex-wrap: nowrap !important;
 }
 
+/* Button appearance and sizing come from controls.css; only save-bar layout lives here. */
 .dash-save-bar .dash-secondary-btn,
 .dash-save-bar .dash-save-btn {
-  min-height: 3rem !important;
   min-width: 0 !important;
   margin: 0 !important;
-  padding-inline: 1.05rem !important;
-  border-radius: .85rem !important;
-  font-size: .88rem !important;
-  font-weight: 900 !important;
   white-space: nowrap !important;
 }
-
-.dash-save-bar .dash-secondary-btn {
-  border: 1px solid rgba(255,255,255, .1) !important;
-  background: rgba(255,255,255, .055) !important;
-  color: var(--text) !important;
-}
-
-.dash-save-bar .dash-save-btn {
-  min-width: 9.5rem !important;
-  border: 0 !important;
-  background: linear-gradient(135deg, var(--meowz-silver, #7c7c7c), #a1a1a1) !important;
-  box-shadow: 0 .8rem 2rem rgba(161,161,161, .16) !important;
-}
+.dash-save-bar .dash-save-btn { min-width: 9.5rem !important; }
 
 /* Leave enough scroll clearance for the overlay without turning it into page content. */
 body.dashboard-app-body:has([data-global-save-bar]) .dash-content {
@@ -237,8 +221,6 @@ body.dashboard-app-body:has([data-global-save-bar]) .dash-content {
   .dash-save-bar .dash-save-btn {
     width: 100% !important;
     min-width: 0 !important;
-    min-height: 2.8rem !important;
-    padding-inline: .7rem !important;
   }
 
   body.dashboard-app-body:has([data-global-save-bar]) .dash-content {

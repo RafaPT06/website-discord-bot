@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Unified dashboard inputs and actions",
+    "items": [
+      "Centralized field, dropdown trigger, textarea and primary/secondary action geometry in shared responsive control tokens; ordinary fields and actions use a 48px desktop and 44px mobile minimum height.",
+      "Removed competing legacy mobile rules and redundant Music & Voice and save-bar styling; the global save bar now uses the same flat silver primary and charcoal secondary actions as other settings.",
+      "Kept compact variable buttons, native select hiding, dropdown positioning, semantic danger actions and disabled states intact; added responsive browser coverage for shared controls and interaction states."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Unified dashboard card surfaces",
     "items": [
       "Consolidated legacy dashboard card padding, corners, background and header typography into the shared surface stylesheet and design tokens, removing 22 competing card and heading rules from main.css.",

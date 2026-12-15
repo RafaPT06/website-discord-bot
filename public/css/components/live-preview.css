@@ -27,7 +27,6 @@ body.dashboard-app-body {
   background: linear-gradient(135deg, var(--meowz-accent), #a1a1a1);
 }
 
-.dash-primary-small,
 .app-action-button {
   color: #080808;
   background: linear-gradient(135deg, var(--meowz-accent), #a1a1a1);
