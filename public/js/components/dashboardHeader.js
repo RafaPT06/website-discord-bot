@@ -3,7 +3,7 @@ import { escapeHtml } from '../utils.js';
 /** Shared breadcrumb markup for desktop and mobile dashboard headers. */
 function breadcrumbItems({ dashboardHref, serverHref, serverName, active, rootLabel }) {
   const isOverview = active === 'Overview';
-  return `<a href="${escapeHtml(dashboardHref)}">${escapeHtml(rootLabel)}</a>${serverHref ? `<span>›</span><a href="${escapeHtml(serverHref)}">${escapeHtml(serverName)}</a><span data-dashboard-active-separator ${isOverview ? 'hidden' : ''}>›</span><strong data-dashboard-active-crumb ${isOverview ? 'hidden' : ''}>${escapeHtml(active)}</strong>` : ''}`;
+  return `<a href="${escapeHtml(dashboardHref)}">${escapeHtml(rootLabel)}</a>${serverHref ? `<span data-dashboard-server-separator aria-hidden="true">›</span><a data-dashboard-server-crumb href="${escapeHtml(serverHref)}">${escapeHtml(serverName)}</a><span data-dashboard-active-separator aria-hidden="true" ${isOverview ? 'hidden' : ''}>›</span><strong data-dashboard-active-crumb ${isOverview ? 'hidden' : ''}>${escapeHtml(active)}</strong>` : ''}`;
 }
 
 export function renderDashboardBreadcrumb({ dashboardHref, serverHref, serverName, active }) {

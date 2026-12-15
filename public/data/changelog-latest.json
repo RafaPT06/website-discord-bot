@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared server navigation catalog",
+    "items": [
+      "Centralized the eleven core and extended server feature labels, links, active states, breadcrumb titles and overview shortcuts in one shared navigation catalog.",
+      "Rendered feature links directly in the dashboard shell without waiting for tab controllers to mount them, keeping the existing lazy loading, persistent tab history and unsaved draft behavior.",
+      "Kept dashboard and selected feature breadcrumbs readable on narrow screens by omitting the redundant server name when a feature is selected; preserved the server breadcrumb on Overview."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Compact mobile dashboard navigation",
     "items": [
       "Placed the dashboard breadcrumb and server switcher in a single responsive context row in the shared dashboard layout, keeping the desktop sidebar unchanged.",

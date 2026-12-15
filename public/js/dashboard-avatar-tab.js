@@ -28,7 +28,6 @@ function renderPage(host, id, { trackers, server }) {
 
 const feature = mountFeaturePage({
   section: SECTION,
-  label: 'Avatar Tracker',
   pageSelector: '[data-avatar-page]',
   retrySelector: '[data-avatar-retry]',
   loadingMarkup: () => '<article class="dash-card"><h2>Loading Avatar Tracker…</h2></article>',

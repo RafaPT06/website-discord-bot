@@ -1,4 +1,5 @@
 import { escapeHtml } from '../utils.js';
+import { renderNavigationLink } from './serverNavigation.js';
 
 /** Reusable sidebar identity card for the dashboard's server list. */
 export function renderDashboardCard({ dashboardHref }) {
@@ -10,11 +11,8 @@ export function renderCurrentServerCard({ serverHref, serverIconMarkup, serverNa
   return `<a class="dash-current-server" href="${escapeHtml(serverHref)}">${serverIconMarkup}<span><strong>${escapeHtml(serverName)}</strong><small>Server Settings</small></span><em>⌄</em></a>`;
 }
 
-function navLink({ href, key, active, label }) {
-  return `<a class="${key === active ? 'is-active' : ''}" href="${escapeHtml(href)}"><span></span>${escapeHtml(label)}</a>`;
-}
-function navGroup(label, links, muted = false) {
-  return `<nav class="dash-side-nav${muted ? ' muted' : ''}"><small>${escapeHtml(label)}</small>${links.map(navLink).join('')}</nav>`;
+function navGroup(label, links, muted = false, serverFeatures = false) {
+  return `<nav class="dash-side-nav${muted ? ' muted' : ''}" data-dashboard-nav-group="${escapeHtml(label)}"${serverFeatures ? ' data-server-feature-nav' : ''} aria-label="${escapeHtml(label)}"><small>${escapeHtml(label)}</small>${links.map(link => renderNavigationLink(link, { sidebar: true })).join('')}</nav>`;
 }
 
 /**
@@ -34,7 +32,7 @@ export function renderDashboardSidebarNav({
   ];
   if (serverSections) {
     const sections = serverSections.map((item) => ({ ...item, active }));
-    return navGroup('Dashboard', sections)
+    return navGroup('Dashboard', sections, false, true)
       + navGroup('Resources', resources, true)
       + navGroup('Account', [{ href: settingsHref, key: 'settings', active, label: 'Settings' }], true);
   }

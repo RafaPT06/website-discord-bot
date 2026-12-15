@@ -1,11 +1,72 @@
 import { isDemoRoute } from '../demoData.js';
+import { escapeHtml } from '../utils.js';
+
+// The catalog owns menu ordering, labels, breadcrumb titles and overview copy.
+export const SERVER_SECTIONS = Object.freeze([
+  { key: 'overview', label: 'Overview' },
+  { key: 'welcome', label: 'Welcome / Goodbye', title: 'Welcome Messages', description: 'Member join and leave messages.' },
+  { key: 'leveling', label: 'Leveling System', description: 'XP, cooldowns and level rewards.' },
+  { key: 'ai-image-access', label: 'AI Image Access', description: 'Control who can use image editing.' },
+  { key: 'logs', label: 'Logs', description: 'Server activity and audit events.' },
+  { key: 'moderation', label: 'Moderation', description: 'Warnings and automod settings.' },
+  { key: 'avatar-tracker', label: 'Avatar Tracker', extended: true, legacyLink: 'meowz-avatar-tracker-link', canonicalHref: true },
+  { key: 'starboard', label: 'Starboard', extended: true },
+  { key: 'backups', label: 'Backups', extended: true },
+  { key: 'server-layout', label: 'Server Layout', extended: true },
+  { key: 'music-voice', label: 'Music & Voice', extended: true },
+].map(Object.freeze));
+export const CORE_SERVER_SECTIONS = Object.freeze(SERVER_SECTIONS.filter(section => !section.extended));
+const sectionsByKey = new Map(SERVER_SECTIONS.map(section => [section.key, section]));
+export const getServerSection = key => sectionsByKey.get(key);
+
+export function normalizeCoreServerSection(section = 'overview') {
+  const raw = String(section || 'overview').replace(/^#/, '').trim() || 'overview';
+  if (raw === 'ai') return 'ai-image-access';
+  const item = getServerSection(raw);
+  return item && !item.extended ? item.key : 'overview';
+}
+
+export function coreServerSectionTitle(section) {
+  const item = getServerSection(normalizeCoreServerSection(section));
+  return item.title || item.label;
+}
+
+function featureHref(feature, guildId, path) {
+  return feature.canonicalHref
+    ? (isDemoRoute(path) ? '/demo' : '/dashboard') + '/server/' + encodeURIComponent(guildId) + '#' + feature.key
+    : path + '#' + feature.key;
+}
+
+export function serverNavigationItems({ guildId, coreHref, path = location.pathname }) {
+  return SERVER_SECTIONS.map(item => ({
+    ...item,
+    href: item.extended ? featureHref(item, guildId, path) : coreHref(item.key),
+  }));
+}
+
+function navigationHashKey(hash) {
+  const key = String(hash || '').replace(/^#/, '').toLowerCase();
+  return key === 'ai' ? 'ai-image-access' : key;
+}
+
+export function activeServerNavigationKey(fallback, hash = location.hash) {
+  return getServerSection(navigationHashKey(hash))?.key || fallback;
+}
+
+// Shared anchor markup for server tabs and the sidebar (including account links).
+export function renderNavigationLink({ href, key, active, label }, { sidebar = false } = {}) {
+  const selected = key === active;
+  const feature = getServerSection(key);
+  const marker = feature?.extended ? ` data-${feature.key}-tab="true"` : '';
+  return `<a class="${selected ? 'is-active' : ''}" href="${escapeHtml(href)}"${marker}${selected ? ' aria-current="page"' : ''}>${sidebar ? '<span></span>' : ''}${escapeHtml(label)}</a>`;
+}
 
 // Navigation follows the URL, independently of feature content loaders.
 export function syncServerNavigation() {
   const canonical = path => path.replace(/^\/demo\/dashboard\/server\//, '/demo/server/').replace(/\/$/, '');
   const currentPath = canonical(location.pathname);
   if (!/^\/(dashboard|demo)\/server\/[^/]+$/.test(currentPath)) return;
-  const section = hash => (hash === '#ai' ? 'ai-image-access' : hash.slice(1).toLowerCase() || 'overview');
+  const section = hash => navigationHashKey(hash) || 'overview';
   const current = section(location.hash);
   document.querySelectorAll('.dash-tabs a, .dash-side-nav a, .dash-mobile-drawer .dash-drawer-group a').forEach(link => {
     const url = new URL(link.href, location.origin);
@@ -17,19 +78,11 @@ export function syncServerNavigation() {
   });
 }
 
-const FEATURE_NAV = Object.freeze({
-  starboard: { label: 'Starboard', removeOutsideGroup: true },
-  backups: { label: 'Backups', removeOutsideGroup: true },
-  'avatar-tracker': { label: 'Avatar Tracker', legacyLink: 'meowz-avatar-tracker-link', canonicalHref: true },
-  'server-layout': { label: 'Server Layout', sidebarIcon: true },
-  'music-voice': { label: 'Music & Voice' },
-});
-
-// All feature tabs share the same mounting code, but retain their existing
-// data attributes, sidebar appearance and feature-specific click handlers.
+// Normal shells render all links up front. Keep this idempotent fallback for
+// older or partial markup and preserve the feature-specific click attributes.
 export function mountFeatureNavigation(section, guildId) {
-  const feature = FEATURE_NAV[section];
-  if (!feature) throw new Error('Unknown dashboard feature: ' + section);
+  const feature = getServerSection(section);
+  if (!feature?.extended) throw new Error('Unknown dashboard feature: ' + section);
   const attribute = 'data-' + section + '-tab';
   const selector = '[' + attribute + ']';
   if (feature.legacyLink) document.getElementById(feature.legacyLink)?.remove();
@@ -37,10 +90,7 @@ export function mountFeatureNavigation(section, guildId) {
     document.querySelectorAll(selector).forEach(link => link.remove());
     return;
   }
-  const path = location.pathname;
-  const href = feature.canonicalHref
-    ? (isDemoRoute(path) ? '/demo' : '/dashboard') + '/server/' + encodeURIComponent(guildId) + '#' + section
-    : path + '#' + section;
+  const href = featureHref(feature, guildId, location.pathname);
   const groups = [
     { selector: '.dash-tabs', grouped: false },
     { selector: '.dash-side-nav', grouped: true, sidebar: true },
@@ -48,21 +98,26 @@ export function mountFeatureNavigation(section, guildId) {
   ];
   for (const group of groups) {
     document.querySelectorAll(group.selector).forEach(container => {
-      if (group.grouped && container.querySelector('small')?.textContent?.trim() !== 'Dashboard') {
-        if (group.sidebar && feature.removeOutsideGroup) container.querySelectorAll(selector).forEach(link => link.remove());
-        return;
+      if (group.grouped) {
+        const declaredGroup = container.hasAttribute?.('data-dashboard-nav-group');
+        const serverGroup = container.hasAttribute?.('data-server-feature-nav')
+          || (!declaredGroup && container.querySelector('small')?.textContent?.trim() === 'Dashboard');
+        if (!serverGroup) {
+          container.querySelectorAll(selector).forEach(link => link.remove());
+          return;
+        }
       }
       if (container.querySelector(selector)) return;
       const link = document.createElement('a');
       link.setAttribute(attribute, 'true');
       link.href = href;
-      if (group.sidebar && feature.sidebarIcon) link.append(document.createElement('span'));
+      if (group.sidebar) link.append(document.createElement('span'));
       link.append(feature.label);
       container.append(link);
     });
   }
   // Also keep the legacy active styling for deep links with a section path.
-  const selected = location.hash.toLowerCase() === '#' + section;
+  const selected = navigationHashKey(location.hash) === section;
   document.querySelectorAll(selector).forEach(link => {
     link.classList.toggle('is-active', selected);
     if (selected) link.setAttribute('aria-current', 'page');

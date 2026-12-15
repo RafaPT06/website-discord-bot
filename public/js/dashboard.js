@@ -1,6 +1,6 @@
 import { featureDrafts } from './components/featureDrafts.js';
 import { cardHeader, countBadge, headingCopy, updateStatusBadge } from './components/dashboardCards.js';
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { syncServerNavigation, normalizeCoreServerSection as normalizeSection, coreServerSectionTitle as sectionTitle, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
 import { renderSettingsView } from './pages/dashboard/Settings.js';
@@ -51,7 +51,6 @@ const SETTINGS_STORAGE_KEY = 'meowzServerSettings';
 const DASHBOARD_PREFS_KEY = 'meowzDashboardPreferences';
 const VALID_THEMES = new Set(['dark', 'light']);
 const VALID_LANGUAGES = new Set(['en', 'pt', 'es', 'de', 'fr']);
-const VALID_SECTIONS = new Set(['overview', 'welcome', 'leveling', 'ai-image-access', 'logs', 'moderation']);
 let viewMode = localStorage.getItem(OWNER_VIEW_STORAGE_KEY) === 'owner' ? 'owner' : 'user';
 const serverPageCache = new Map();
 const tabDataCache = new Map();
@@ -59,12 +58,6 @@ let serverRenderNonce = 0;
 let activeServerShellId = null;
 const DASHBOARD_SERVER_SNAPSHOT_KEY = 'meowzDashboardServerSnapshots';
 
-
-function normalizeSection(section = 'overview') {
-  const raw = String(section || 'overview').replace(/^#/, '').trim() || 'overview';
-  if (raw === 'ai') return 'ai-image-access';
-  return VALID_SECTIONS.has(raw) ? raw : 'overview';
-}
 
 function storeServerSnapshots(data) {
   const installed = Array.isArray(data?.installed) ? data.installed : [];
@@ -432,9 +425,6 @@ function serverIcon(server, className = 'dash-server-icon') {
   if (server?.iconUrl) return `<span class="${className}"><img src="${escapeHtml(server.iconUrl)}" alt="" loading="lazy" /></span>`;
   return `<span class="${className} ${className}-fallback">${initial(server?.name || 'M')}</span>`;
 }
-function sectionTitle(section) {
-  return ({ overview: 'Overview', welcome: 'Welcome Messages', leveling: 'Leveling System', 'ai-image-access': 'AI Image Access', logs: 'Logs', moderation: 'Moderation', settings: 'Settings' })[normalizeSection(section)] || 'Overview';
-}
 function sectionPath(server, section = 'overview') {
   const base = `${dashboardBase()}/server/${encodeURIComponent(server.id)}`;
   return `${base}#${encodeURIComponent(normalizeSection(section))}`;
@@ -482,16 +472,13 @@ function currentServerCard(server) {
     serverName: server.name,
   });
 }
+function serverMenuItems(server) {
+  return serverNavigationItems({ guildId: server.id, coreHref: key => sectionPath(server, key) });
+}
 function sidebarNav(server, active) {
   return renderDashboardSidebarNav({
-    serverSections: server
-      ? [
-          ['overview', 'Overview'], ['welcome', 'Welcome / Goodbye'],
-          ['leveling', 'Leveling System'], ['ai-image-access', 'AI Image Access'],
-          ['logs', 'Logs'], ['moderation', 'Moderation'],
-        ].map(([key, label]) => ({ key, label, href: sectionPath(server, key) }))
-      : null,
-    active,
+    serverSections: server ? serverMenuItems(server) : null,
+    active: server ? activeServerNavigationKey(active) : active,
     dashboardHref: dashboardBase(),
     settingsHref: settingsPath(),
   });
@@ -513,19 +500,13 @@ function ownerToggle() {
   return `<div class="dash-owner-toggle" role="group" aria-label="Dashboard view mode"><button type="button" data-owner-mode="user" class="${viewMode === 'user' ? 'is-active' : ''}">User View</button><button type="button" data-owner-mode="owner" class="${viewMode === 'owner' ? 'is-active' : ''}">Owner View</button></div>`;
 }
 function mobileBar(server, active = 'Dashboard', showOwnerToggle = false, isOwner = false) {
-  const dashboardLinks = server ? [
-    ['Overview', sectionPath(server)],
-    ['Welcome/Goodbye', sectionPath(server, 'welcome')],
-    ['Leveling', sectionPath(server, 'leveling')],
-    ['AI Image Access', sectionPath(server, 'ai-image-access')],
-    ['Logs', sectionPath(server, 'logs')],
-    ['Moderation', sectionPath(server, 'moderation')],
-  ] : [['Overview', dashboardBase()]];
+  const dashboardLinks = server ? serverMenuItems(server) : [{ key: 'dashboard', label: 'Overview', href: dashboardBase() }];
   const resourceLinks = [['Documentation', '/docs'], ['Changelog', '/changelog']];
   const accountLinks = [['Settings', settingsPath()]];
   const activeLabel = server ? server.name : 'Dashboard';
   const renderGroup = (title, links) => `<div class="dash-drawer-group"><small>${escapeHtml(title)}</small>${links.map(([label, href]) => `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join('')}</div>`;
-  return `<header class="dash-mobile-bar"><a class="dash-brand" href="${dashboardBase()}"><span class="dash-brand-mark">M</span><strong>Meowz</strong></a><button type="button" class="dash-menu-btn" data-dash-menu aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="dash-mobile-backdrop" data-dash-backdrop hidden></div><aside class="dash-mobile-drawer" data-dash-drawer hidden><div class="dash-drawer-head"><span>${server ? serverIcon(server, 'dash-current-icon') : '<span class="dash-current-icon">M</span>'}</span><div><strong>${escapeHtml(activeLabel)}</strong><small>${escapeHtml(active)}</small></div></div>${showOwnerToggle && isOwner ? `<div class="dash-drawer-toggle">${ownerToggle()}</div>` : ''}<nav>${renderGroup('Dashboard', dashboardLinks)}${renderGroup('Resources', resourceLinks)}${renderGroup('Account', accountLinks)}${isDemoMode() ? '<div class="dash-drawer-group"><a href="/">Exit Demo</a></div>' : '<div class="dash-drawer-group"><a href="/auth/logout" class="danger">Logout</a></div>'}</nav></aside></header>`;
+  const dashboardGroup = `<div class="dash-drawer-group" data-dashboard-nav-group="Dashboard"${server ? ' data-server-feature-nav' : ''}><small>Dashboard</small>${dashboardLinks.map(item => renderNavigationLink({ ...item, active: activeServerNavigationKey(active) })).join('')}</div>`;
+  return `<header class="dash-mobile-bar"><a class="dash-brand" href="${dashboardBase()}"><span class="dash-brand-mark">M</span><strong>Meowz</strong></a><button type="button" class="dash-menu-btn" data-dash-menu aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="dash-mobile-backdrop" data-dash-backdrop hidden></div><aside class="dash-mobile-drawer" data-dash-drawer hidden><div class="dash-drawer-head"><span>${server ? serverIcon(server, 'dash-current-icon') : '<span class="dash-current-icon">M</span>'}</span><div><strong>${escapeHtml(activeLabel)}</strong><small>${escapeHtml(active)}</small></div></div>${showOwnerToggle && isOwner ? `<div class="dash-drawer-toggle">${ownerToggle()}</div>` : ''}<nav>${dashboardGroup}${renderGroup('Resources', resourceLinks)}${renderGroup('Account', accountLinks)}${isDemoMode() ? '<div class="dash-drawer-group"><a href="/">Exit Demo</a></div>' : '<div class="dash-drawer-group"><a href="/auth/logout" class="danger">Logout</a></div>'}</nav></aside></header>`;
 }
 function mobileBreadcrumb(server, active = 'Dashboard') {
   return renderDashboardBreadcrumb({
@@ -658,8 +639,9 @@ function pillRow(server) {
   return `<div class="dash-pills"><span>${escapeHtml(members)}</span><span>${escapeHtml(server.accessLabel || 'Manage Server')}</span><span>Bot Installed</span></div>`;
 }
 function serverHeader(server, active) {
-  const tabs = [['overview','Overview'],['welcome','Welcome / Goodbye'],['leveling','Leveling'],['ai-image-access','AI Image Access'],['logs','Logs'],['moderation','Moderation']];
-  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy("Server Dashboard", server.name, "Manage Meowz features for this server.")}${pillRow(server)}</div></section><nav class="dash-tabs">${tabs.map(([key,label]) => `<a class="${key===active?'is-active':''}" href="${escapeHtml(sectionPath(server,key))}">${escapeHtml(label)}</a>`).join('')}</nav>`;
+  const selected = activeServerNavigationKey(active);
+  const tabs = serverMenuItems(server).map(item => renderNavigationLink({ ...item, active: selected })).join('');
+  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy("Server Dashboard", server.name, "Manage Meowz features for this server.")}${pillRow(server)}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>`;
 }
 
 function overviewPage(server) {

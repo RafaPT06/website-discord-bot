@@ -131,6 +131,13 @@ test('Compact mobile dashboard context keeps the server menu usable', async ({ p
     expect(Math.abs((crumbBounds.y + crumbBounds.height / 2) - (triggerBounds.y + triggerBounds.height / 2))).toBeLessThan(2);
     expect(crumbBounds.x + crumbBounds.width).toBeLessThanOrEqual(triggerBounds.x + 1);
     expect(triggerBounds.height).toBeGreaterThanOrEqual(44);
+    if (page.viewportSize().width <= 520) {
+      await expect(breadcrumb.locator('[data-dashboard-server-crumb]')).toBeHidden();
+      for (const crumb of [breadcrumb.getByRole('link', { name: 'Dashboard', exact: true }), breadcrumb.locator('[data-dashboard-active-crumb]')]) {
+        await expect(crumb).toBeVisible();
+        expect(await crumb.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      }
+    }
     await trigger.click();
     const menu = context.locator('[data-server-switcher-menu]:visible');
     await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(4);
@@ -151,6 +158,7 @@ test('Compact mobile dashboard context keeps the server menu usable', async ({ p
   }
   await page.evaluate(() => { location.hash = 'overview'; });
   await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toBeHidden();
+  await expect(breadcrumb.locator('[data-dashboard-server-crumb]')).toBeVisible();
   await page.evaluate(() => { location.hash = 'logs'; });
   await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toHaveText('Logs');
   await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toBeVisible();
@@ -421,6 +429,36 @@ test('Account dashboard excludes server-only navigation', async ({ page }) => {
   await expect(page.locator('.dash-tabs [data-backups-tab]')).toBeAttached();
   await expect(page.locator('.dash-tabs [data-server-layout-tab]')).toBeAttached();
   await expect(page.locator('.dash-tabs [data-music-voice-tab]')).toBeAttached();
+});
+
+test('Shared server menu renders all catalog sections consistently', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const sections = ['overview', 'welcome', 'leveling', 'ai-image-access', 'logs', 'moderation', 'avatar-tracker', 'starboard', 'backups', 'server-layout', 'music-voice'];
+  await page.goto(base + '#music-voice');
+  await expect(page.locator('[data-music-voice-page]')).toBeVisible();
+  const sidebar = page.locator('.dash-side-nav[data-server-feature-nav]');
+  const tabs = page.locator('.dash-tabs[data-server-feature-nav]');
+  async function check(active) {
+    const getMenu = group => group.locator('a').evaluateAll(links => links.map(link => ({ key: new URL(link.href).hash.slice(1), label: link.textContent.trim() })));
+    const menu = await getMenu(sidebar);
+    expect(menu.map(item => item.key)).toEqual(sections);
+    expect(await getMenu(tabs)).toEqual(menu);
+    for (const group of [sidebar, tabs]) {
+      await expect(group.locator('a.is-active')).toHaveCount(1);
+      await expect(group.locator('a[aria-current="page"]')).toHaveCount(1);
+      await expect(group.locator('a[aria-current="page"]')).toHaveAttribute('href', new RegExp('#' + active + '$'));
+    }
+    await expect(page.locator('.dash-side-nav:not([data-server-feature-nav]) a[data-starboard-tab], .dash-side-nav:not([data-server-feature-nav]) a[data-avatar-tracker-tab]')).toHaveCount(0);
+  }
+  await check('music-voice');
+  await page.evaluate(() => { location.hash = 'logs'; });
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  await check('logs');
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await expect(page.locator('.dash-feature-grid .dash-feature-card')).toHaveCount(5);
+  await check('overview');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
 });
 
 test('Server navigation highlights only the current feature', async ({ page }) => {
