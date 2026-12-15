@@ -1,3 +1,4 @@
+import { textChannels, renderChannelOptions } from './components/forms.js';
 import { escapeHtml as esc, getServerGuildId as guildId } from './utils.js';
 import { isDemoRoute } from './demoData.js';
 import { fetchJson } from './api.js';
@@ -12,8 +13,6 @@ function nav() {
 
 const api = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
 
-let channels = [];
-const options = selected => '<option value="">Choose channel</option>' + channels.map(c => '<option value="' + esc(c.id) + '" ' + (String(c.id) === String(selected) ? 'selected' : '') + '># ' + esc(c.name) + '</option>').join('');
 async function render() {
   if (!active() || busy || !guildId()) return;
   const host = document.querySelector('[data-server-tab-content]');
@@ -28,10 +27,8 @@ async function render() {
   try {
     const [trackers, server] = isDemoRoute() ? [{trackers:[{userId:'123456789',username:'DemoRobloxUser',channelId:'demo-channel',enabled:true}]},{server:{channels:[{id:'demo-channel',name:'avatar-updates',type:0}]}}] : await Promise.all([api('/api/dashboard/servers/' + encodeURIComponent(id) + '/avatar-trackers'),api('/api/dashboard/servers/' + encodeURIComponent(id))]);
     if (!active() || id !== guildId() || !host.isConnected) return;
-    channels = (server?.server?.channels || []).filter(c => {
-      const type = String(c.typeName ?? c.type ?? '').toLowerCase();
-      return !type || type === '0' || type.includes('text') || type.includes('announcement');
-    });
+    const channels = textChannels(server?.server, { sort: false });
+    const options = value => renderChannelOptions(channels, value, { placeholder: 'Choose channel', prefix: '# ' });
     const rows = (trackers.trackers || []).map(t => `<div class="avatar-tracker-row" data-avatar-user="${esc(t.userId)}">
       <h3>${esc(t.username)}</h3><p>Roblox ID: ${esc(t.userId)}</p>
       <label class="dash-field"><span>Notification channel</span><select data-avatar-channel>${options(t.channelId)}</select></label>
