@@ -1,5 +1,5 @@
 import { cardHeader, statusBadge } from './components/dashboardCards.js';
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
 const draftByGuild = new Map();
@@ -132,50 +132,8 @@ async function loadBackups(guildId) {
   return data;
 }
 
-function backupsHref() {
-  return `${window.location.pathname}#backups`;
-}
-
 function ensureNavigation() {
-  if (!guildIdFromPath()) {
-    document.querySelectorAll('[data-backups-tab]').forEach(link => link.remove());
-    return;
-  }
-
-  const href = backupsHref();
-  document.querySelectorAll('.dash-tabs').forEach((tabs) => {
-    if (tabs.querySelector('[data-backups-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.backupsTab = 'true';
-    link.textContent = 'Backups';
-    tabs.append(link);
-  });
-
-  document.querySelectorAll('.dash-side-nav').forEach((nav) => {
-    const title = nav.querySelector('small')?.textContent?.trim();
-    if (title !== 'Dashboard') {
-      nav.querySelectorAll('[data-backups-tab]').forEach((link) => link.remove());
-      return;
-    }
-    if (nav.querySelector('[data-backups-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.backupsTab = 'true';
-    link.textContent = 'Backups';
-    nav.append(link);
-  });
-
-  document.querySelectorAll('.dash-mobile-drawer .dash-drawer-group').forEach((group) => {
-    if (group.querySelector('small')?.textContent?.trim() !== 'Dashboard' || group.querySelector('[data-backups-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.backupsTab = 'true';
-    link.textContent = 'Backups';
-    group.append(link);
-  });
-
-  document.querySelectorAll('[data-backups-tab]').forEach((link) => link.classList.toggle('is-active', isBackupsHash()));
+  mountFeatureNavigation(BACKUPS_SECTION, guildIdFromPath());
 }
 
 function textChannels(channels) {

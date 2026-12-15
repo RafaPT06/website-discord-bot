@@ -1,4 +1,4 @@
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const SECTION = 'avatar-tracker';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const guildId = () => location.pathname.match(/\/(?:dashboard|demo)\/server\/([^/]+)/)?.[1];
@@ -6,23 +6,9 @@ const active = () => location.hash.toLowerCase() === '#avatar-tracker';
 let busy = false;
 let lastGuild = null;
 function nav() {
-  const id = guildId();
-  document.getElementById('meowz-avatar-tracker-link')?.remove();
-  if (!id) return;
-  for (const [selector, attr] of [['.dash-tabs','tab'],['.dash-side-nav','side'],['.dash-mobile-drawer .dash-drawer-group','mobile']]) {
-    document.querySelectorAll(selector).forEach(container => {
-      if (attr !== 'tab' && container.querySelector('small')?.textContent?.trim() !== 'Dashboard') return;
-      if (!container.querySelector('[data-avatar-tracker-tab]')) {
-        const link = document.createElement('a');
-        link.dataset.avatarTrackerTab = 'true';
-        link.href = (location.pathname.startsWith('/demo') ? '/demo' : '/dashboard') + '/server/' + id + '#avatar-tracker';
-        link.textContent = 'Avatar Tracker';
-        container.append(link);
-      }
-    });
-  }
-  syncServerNavigation();
+  mountFeatureNavigation(SECTION, guildId());
 }
+
 async function api(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: {'content-type':'application/json'} });
   const data = await response.json().catch(() => ({}));

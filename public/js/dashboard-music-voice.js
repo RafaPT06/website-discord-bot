@@ -1,4 +1,4 @@
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeatureNavigation } from './components/serverNavigation.js';
 const SECTION = 'music-voice';
 const cache = new Map();
 let loading = false;
@@ -22,27 +22,9 @@ async function request(url, options) {
   return data;
 }
 function ensureNav() {
-  if (!guildId()) {
-    document.querySelectorAll('[data-music-voice-tab]').forEach(link => link.remove());
-    return;
-  }
-
-  const url = location.pathname + '#' + SECTION;
-  for (const nav of document.querySelectorAll('.dash-tabs')) {
-    if (!nav.querySelector('[data-music-voice-tab]')) {
-      const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
-    }
-  }
-  for (const nav of document.querySelectorAll('.dash-side-nav')) {
-    if (nav.querySelector('small')?.textContent?.trim() !== 'Dashboard' || nav.querySelector('[data-music-voice-tab]')) continue;
-    const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
-  }
-  for (const nav of document.querySelectorAll('.dash-mobile-drawer .dash-drawer-group')) {
-    if (nav.querySelector('small')?.textContent?.trim() !== 'Dashboard' || nav.querySelector('[data-music-voice-tab]')) continue;
-    const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
-  }
-  syncServerNavigation();
+  mountFeatureNavigation(SECTION, guildId());
 }
+
 function page(data) {
   const selected = data.voice?.channelId || '';
   const channels = data.channels || [];

@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared feature tab navigation",
+    "items": [
+      "Reused one navigation component for Starboard, Backups, Avatar Tracker, Server Layout and Music & Voice across desktop tabs, sidebars and mobile drawers.",
+      "Preserved feature-specific routing, data attributes, caches and unsaved state, and added regression tests for duplicate prevention, active links and demo navigation."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Reusable dashboard card components",
     "items": [
       "Centralized dashboard card headings, status badges, counters and information rows across the main dashboard, settings pages, Starboard, Backups and Server Layout.",
