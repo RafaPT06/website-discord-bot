@@ -8,6 +8,8 @@ on:
       - 'public/**/*.js'
       - 'server/**/*.js'
       - 'scripts/css-audit.js'
+      - 'scripts/build-pages.js'
+      - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
   push:
@@ -19,6 +21,8 @@ on:
       - 'public/**/*.js'
       - 'server/**/*.js'
       - 'scripts/css-audit.js'
+      - 'scripts/build-pages.js'
+      - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
   workflow_dispatch:
@@ -42,6 +46,7 @@ jobs:
       - name: Check dashboard and server JavaScript
         run: |
           node --check server/app.js
+          node --check scripts/build-pages.js
           node --check server/routes/dashboardReliability.js
           node --check server/routes/dashboardRoles.js
           node --check server/routes/dashboardStarboard.js
@@ -60,6 +65,9 @@ jobs:
           node --input-type=module --check < public/js/components/dashboardDialog.js
           node --input-type=module --check < public/js/components/levelingRoleActions.js
           node --input-type=module --check < public/js/components/roleApi.js
+
+      - name: Verify generated page layouts
+        run: npm run check:pages
 
       - name: Audit stylesheets and references
         run: npm run audit:css

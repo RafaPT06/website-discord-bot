@@ -1,0 +1,166 @@
+{
+  "sharedDashboardStyles": [
+    "/css/components/live-preview.css",
+    "/css/dashboard/polish.css",
+    "/css/components/floating-feedback.css",
+    "/css/responsive/desktop.css",
+    "/css/components/modal.css",
+    "/css/responsive/shared.css",
+    "/css/components/custom-select.css",
+    "/css/dashboard/layout.css",
+    "/css/pages/settings.css",
+    "/css/dashboard/sidebar.css",
+    "/css/responsive/tablet.css",
+    "/css/responsive/mobile.css",
+    "/css/dashboard/card-grid.css",
+    "/css/dashboard/server-chrome.css",
+    "/css/dashboard/server-switcher.css",
+    "/css/dashboard/starboard.css",
+    "/css/dashboard/backups.css",
+    "/css/dashboard/server-layout.css",
+    "/css/dashboard/music-voice.css",
+    "/css/dashboard/runtime-fixes.css",
+    "/css/meowz-premium.css",
+    "/css/dashboard/design-system.css",
+    "/css/dashboard/controls.css",
+    "/css/dashboard/surfaces.css",
+    "/css/dashboard/avatar-tracker.css"
+  ],
+  "pages": {
+    "404": {
+      "title": "404 — Meowz",
+      "bodyAttributes": "",
+      "themeColor": "#8b5cf6",
+      "shell": false,
+      "glows": true,
+      "htmlStyle": true,
+      "styles": [
+        "/css/components/modal.css",
+        "/css/responsive/tablet.css",
+        "/css/responsive/mobile.css"
+      ],
+      "scripts": [
+        "/js/standalone-language.js"
+      ]
+    },
+    "index": {
+      "title": "Meowz — Discord Bot",
+      "bodyAttributes": " class=\"public-site\"",
+      "description": "Meowz is a modern Discord bot with live stats, AI image editing, leveling and utilities.",
+      "themeColor": "#8b5cf6",
+      "shell": true,
+      "glows": true,
+      "htmlStyle": true,
+      "styles": [
+        "/css/components/modal.css",
+        "/css/responsive/tablet.css",
+        "/css/responsive/mobile.css",
+        "/css/meowz-premium.css",
+        "/css/pages/public-site.css"
+      ],
+      "scripts": []
+    },
+    "dashboard": {
+      "title": "Dashboard — Meowz",
+      "bodyAttributes": " class=\"dashboard-app-body\"",
+      "description": "Manage your Meowz servers after signing in with Discord.",
+      "themeColor": "#101113",
+      "shell": true,
+      "glows": true,
+      "htmlStyle": true,
+      "scripts": [
+        "/js/language.js",
+        "/js/dashboard-simulation-guard.js",
+        "/js/owner-server-controls.js",
+        "/js/owner-puzzle-nav.js",
+        "/js/dashboard-request-dedupe.js",
+        "/js/dashboard-server-switcher.js",
+        "/js/dashboard-starboard.js",
+        "/js/dashboard-avatar-tab.js",
+        "/js/dashboard-backups.js",
+        "/js/dashboard-server-layout.js",
+        "/js/dashboard-server-layout-restore-preview.js",
+        "/js/dashboard-music-voice.js"
+      ],
+      "stylesGroup": "dashboard",
+      "ownerControls": true
+    },
+    "demo": {
+      "title": "Demo Dashboard — Meowz",
+      "bodyAttributes": " class=\"dashboard-app-body demo-mode\"",
+      "description": "Preview the Meowz dashboard in read-only demo mode.",
+      "themeColor": "#8b5cf6",
+      "shell": true,
+      "glows": true,
+      "htmlStyle": true,
+      "scripts": [
+        "/js/language.js",
+        "/js/dashboard-simulation-guard.js",
+        "/js/dashboard-request-dedupe.js",
+        "/js/dashboard-server-switcher.js",
+        "/js/dashboard-avatar-tab.js",
+        "/js/dashboard-starboard.js",
+        "/js/dashboard-backups.js",
+        "/js/dashboard-server-layout.js",
+        "/js/dashboard-server-layout-restore-preview.js",
+        "/js/dashboard-music-voice.js"
+      ],
+      "demo": true,
+      "stylesGroup": "dashboard"
+    },
+    "docs": {
+      "title": "Documentation — Meowz",
+      "bodyAttributes": " class=\"public-site\"",
+      "description": "Browse slash command documentation for Meowz.",
+      "themeColor": "#8b5cf6",
+      "shell": true,
+      "glows": true,
+      "htmlStyle": true,
+      "styles": [
+        "/css/components/modal.css",
+        "/css/responsive/shared.css",
+        "/css/responsive/tablet.css",
+        "/css/responsive/mobile.css",
+        "/css/meowz-premium.css",
+        "/css/pages/public-site.css"
+      ],
+      "scripts": []
+    },
+    "changelog": {
+      "title": "Changelog — Meowz",
+      "bodyAttributes": " class=\"public-site\"",
+      "description": "See the latest Meowz website updates.",
+      "themeColor": "#8b5cf6",
+      "shell": true,
+      "glows": true,
+      "htmlStyle": true,
+      "styles": [
+        "/css/pages/changelog.css",
+        "/css/components/changelog-select.css",
+        "/css/components/modal.css",
+        "/css/responsive/shared.css",
+        "/css/responsive/tablet.css",
+        "/css/responsive/mobile.css",
+        "/css/meowz-premium.css",
+        "/css/pages/public-site.css"
+      ],
+      "scripts": [
+        "/js/changelog-hotfixes.js",
+        "/js/changelog-custom-select.js"
+      ]
+    },
+    "avatar-tracker": {
+      "title": "Avatar Tracker — Meowz",
+      "bodyAttributes": "",
+      "shell": false,
+      "glows": false,
+      "htmlStyle": false,
+      "styles": [],
+      "scripts": [
+        "/js/dashboard-avatar-tracker.js"
+      ],
+      "headExtra": true,
+      "legacy": true
+    }
+  }
+}
