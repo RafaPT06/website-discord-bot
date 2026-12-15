@@ -1,5 +1,5 @@
 import { featureDrafts } from './components/featureDrafts.js';
-import { cardHeader, countBadge } from './components/dashboardCards.js';
+import { cardHeader, countBadge, headingCopy, updateStatusBadge } from './components/dashboardCards.js';
 import { syncServerNavigation } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
@@ -207,10 +207,7 @@ function syncSectionStatus(form, section) {
   for (const name of names) {
     const input = form.querySelector(`input[name="${name}"]`);
     const status = input?.closest('.dash-card')?.querySelector('.dash-card-head .status');
-    if (!status) continue;
-    status.textContent = input.checked ? 'Enabled' : 'Disabled';
-    status.classList.toggle('enabled', input.checked);
-    status.classList.toggle('disabled', !input.checked);
+    if (input) updateStatusBadge(status, input.checked);
   }
 }
 
@@ -627,10 +624,8 @@ function dashboardHomeContent(data) {
   const installed = Array.isArray(data.installed) ? data.installed : [];
   const available = Array.isArray(data.available) ? data.available : [];
   return `
-    <section class="dash-page-title">
-      <span>Dashboard</span>
-      <h1>Welcome back, ${escapeHtml(activeName())}</h1>
-      <p>${isDemoMode() ? 'Preview the protected dashboard with safe fake data. Demo mode is read-only and never changes Discord.' : 'Choose a server below to manage Meowz. Use owner view to preview every server Meowz is installed in.'}</p>
+    <section class="dash-page-title dash-heading-copy">
+      ${headingCopy('Dashboard', `Welcome back, ${activeName()}`, isDemoMode() ? 'Preview the protected dashboard with safe fake data. Demo mode is read-only and never changes Discord.' : 'Choose a server below to manage Meowz. Use owner view to preview every server Meowz is installed in.')}
       ${data.isOwner ? `<div class="dash-owner-inline">${ownerToggle()}</div>` : ''}
     </section>
     <section id="servers" class="dash-grid two">
@@ -664,7 +659,7 @@ function pillRow(server) {
 }
 function serverHeader(server, active) {
   const tabs = [['overview','Overview'],['welcome','Welcome / Goodbye'],['leveling','Leveling'],['ai-image-access','AI Image Access'],['logs','Logs'],['moderation','Moderation']];
-  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div><span>Server Dashboard</span><h1>${escapeHtml(server.name)}</h1><p>Manage Meowz features for this server.</p>${pillRow(server)}</div></section><nav class="dash-tabs">${tabs.map(([key,label]) => `<a class="${key===active?'is-active':''}" href="${escapeHtml(sectionPath(server,key))}">${escapeHtml(label)}</a>`).join('')}</nav>`;
+  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy("Server Dashboard", server.name, "Manage Meowz features for this server.")}${pillRow(server)}</div></section><nav class="dash-tabs">${tabs.map(([key,label]) => `<a class="${key===active?'is-active':''}" href="${escapeHtml(sectionPath(server,key))}">${escapeHtml(label)}</a>`).join('')}</nav>`;
 }
 
 function overviewPage(server) {

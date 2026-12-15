@@ -3,7 +3,7 @@ import { switchField, textChannels, renderChannelOptions } from './components/fo
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
 import { fetchJson } from './api.js';
-import { cardHeader, statusBadge } from './components/dashboardCards.js';
+import { cardHeader, statusBadge, updateStatusBadge } from './components/dashboardCards.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
@@ -101,7 +101,7 @@ function statusPanel(settings, channels) {
   const channelName = channel?.name ? `#${String(channel.name).replace(/^#\s*/, '')}` : 'Not configured';
   return `<article class="dash-card backup-status-card">
     <span>Backup Status</span>
-    <div class="backup-status-head"><div><h2>${settings.enabled ? 'Scheduled backups active' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div>${statusBadge(settings.enabled, 'disabled')}</div>
+    <div class="backup-status-head"><div><h2>${settings.enabled ? 'Scheduled backups active' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div>${statusBadge(settings.enabled)}</div>
     <div class="backup-timeline">
       <div><small>Destination</small><strong>${esc(channelName)}</strong></div>
       <div><small>Last backup</small><strong>${esc(formatDate(settings.lastSentAt))}</strong><span>${settings.lastSentAt ? esc(relativeDate(settings.lastSentAt)) : 'No backup has been sent yet.'}</span></div>
@@ -118,7 +118,7 @@ function pageMarkup(guildId, data, state) {
   return `<section class="dash-designer backups-layout" data-backups-page data-guild-id="${esc(guildId)}">
     ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>This is fake backup data. Demo mode never creates or sends database exports.</span></div>' : ''}
     <form class="dash-card dash-form-card" data-backups-form>
-      ${cardHeader("Database Backups", "Weekly backup delivery", "Keep a recent export of Meowz database tables in a private Discord channel.", statusBadge(settings.enabled, 'disabled'))}
+      ${cardHeader("Database Backups", "Weekly backup delivery", "Keep a recent export of Meowz database tables in a private Discord channel.", statusBadge(settings.enabled))}
       ${switchField('enabled', settings.enabled, 'Enable scheduled backups', 'Send a new backup when the previous one is at least seven days old.')}
       <hr>
       <label class="dash-field"><span>Backup Channel</span><select name="channelId">${renderChannelOptions(textChannels({ channels: data.channels }, { includeAnnouncements: false, sort: false }), settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Use a private text channel that Meowz can view and send files in.</small></label>
@@ -141,12 +141,7 @@ function bindPage(guildId, data) {
   if (!form) return;
   const refresh = () => {
     const state = drafts.update(guildId, readForm(form));
-    const status = form.querySelector('.status');
-    if (status) {
-      status.textContent = state.current.enabled ? 'Enabled' : 'Disabled';
-      status.classList.toggle('enabled', state.current.enabled);
-      status.classList.toggle('disabled', !state.current.enabled);
-    }
+    updateStatusBadge(form.querySelector('.status'), state.current.enabled);
     const statusHost = document.querySelector('[data-backups-status]');
     if (statusHost) statusHost.innerHTML = statusPanel(state.current, data.channels);
   };

@@ -1,6 +1,7 @@
 import { escapeHtml } from './utils.js';
 import { isDemoRoute as demo } from './demoData.js';
 import { fetchJson } from './api.js';
+import { headingCopy } from './components/dashboardCards.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
 const SECTION = 'music-voice';
 const endpoint = id => '/api/dashboard/servers/' + encodeURIComponent(id) + '/music/voice';
@@ -19,7 +20,7 @@ function page(data) {
     (c.id === selected ? ' selected' : '') + (c.joinable && !c.full ? '' : ' disabled') +
     '>' + escapeHtml(c.name) + (c.full ? ' (Full)' : !c.joinable ? ' (Unavailable)' : '') + '</option>').join('');
   return '<section class="music-voice-page" data-music-voice-page>' +
-    '<header class="music-voice-header"><span>SERVER UTILITIES</span><h1>Music & Voice</h1><p>Connect Meowz to a voice channel without joining it yourself.</p></header>' +
+    `<header class="music-voice-header dash-heading-copy dash-heading-feature">${headingCopy("Server Utilities", "Music & Voice", "Connect Meowz to a voice channel without joining it yourself.", { feature: true })}</header>` +
     '<div class="music-voice-grid"><div class="dash-card music-voice-card music-player-card" data-music-player><div class="music-voice-heading"><h2>Music player</h2><span class="music-voice-status" data-player-status>Idle</span></div>' +
     '<div class="music-player-now"><span class="music-player-cover">♫</span><div><small>NOW PLAYING</small><strong data-player-current>Nothing playing</strong></div></div>' +
     '<label for="music-player-track">Available tracks</label><select id="music-player-track" data-player-track><option value="">Loading music catalog…</option></select>' +

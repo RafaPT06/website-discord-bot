@@ -1,7 +1,7 @@
 import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc } from './utils.js';
-import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
+import { cardHeader, statusBadge, updateStatusBadge, infoRow } from './components/dashboardCards.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
 import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { fetchJson, getDashboardServer } from './api.js';
@@ -76,7 +76,7 @@ function pageMarkup(guildId, data, state) {
   return `<section class="dash-designer starboard-layout" data-starboard-page data-guild-id="${esc(guildId)}">
     ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>Preview Starboard safely. Real settings cannot be changed here.</span></div>' : ''}
     <form class="dash-card dash-form-card" data-starboard-form>
-      ${cardHeader("Starboard", "Highlight the best messages", "Repost messages that reach a reaction threshold into a dedicated channel.", statusBadge(settings.enabled, 'disabled'))}
+      ${cardHeader("Starboard", "Highlight the best messages", "Repost messages that reach a reaction threshold into a dedicated channel.", statusBadge(settings.enabled))}
       ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
       <hr>
       <label class="dash-field"><span>Starboard Channel</span><select name="channelId">${renderChannelOptions(textChannels({ channels: data.channels }, { sort: false }), settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Only Discord text channels can be used.</small></label>
@@ -102,12 +102,7 @@ function bindPage(guildId, data) {
   if (!form) return;
   const refresh = () => {
     const state = drafts.update(guildId, readForm(form));
-    const status = form.querySelector('.status');
-    if (status) {
-      status.textContent = state.current.enabled ? 'Enabled' : 'Disabled';
-      status.classList.toggle('enabled', state.current.enabled);
-      status.classList.toggle('disabled', !state.current.enabled);
-    }
+    updateStatusBadge(form.querySelector('.status'), state.current.enabled);
     const preview = document.querySelector('[data-starboard-preview]');
     if (preview) preview.innerHTML = previewMarkup(state.current, data.channels);
   };
