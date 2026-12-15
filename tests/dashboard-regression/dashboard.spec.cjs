@@ -420,3 +420,50 @@ test('API client rejects unsuccessful JSON and does not cache failures', async (
   });
   expect(result).toEqual({error:'Fixture failure', recovered:{ok:true,commands:[]},calls:2});
 });
+
+
+test('Starboard and Backups share one draft bar across dashboard tabs', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#starboard');
+  const bar = page.locator('[data-global-save-bar]');
+  const summary = bar.locator('strong + span');
+  const starboard = page.locator('[data-starboard-form] input[name="enabled"]');
+  const backups = page.locator('[data-backups-form] input[name="enabled"]');
+  const setChecked = (locator, checked) => locator.evaluate((node, value) => {
+    node.checked = value;
+    node.dispatchEvent(new Event('change', { bubbles: true }));
+  }, checked);
+  await expect(starboard).toBeChecked();
+  await setChecked(starboard, false);
+  await expect(summary).toHaveText('1 section changed: Starboard');
+  await page.evaluate(() => { location.hash = 'backups'; });
+  await expect(backups).toBeChecked();
+  await expect(summary).toHaveText('1 section changed: Starboard');
+  await setChecked(backups, false);
+  await expect(bar).toHaveCount(1);
+  await expect(summary).toContainText('2 sections changed');
+  await expect(summary).toContainText('Starboard');
+  await expect(summary).toContainText('Backups');
+  await page.evaluate(() => { location.hash = 'starboard'; });
+  await expect(starboard).not.toBeChecked();
+  await setChecked(starboard, true);
+  await expect(summary).toHaveText('1 section changed: Backups');
+  await page.evaluate(() => { location.hash = 'logs'; });
+  const logs = page.locator('[data-settings-form="logs"] input[type="checkbox"]').first();
+  await expect(logs).toBeAttached();
+  const original = await logs.isChecked();
+  await setChecked(logs, !original);
+  await expect(summary).toContainText('2 sections changed');
+  await expect(summary).toContainText('Logs');
+  await expect(summary).toContainText('Backups');
+  await bar.locator('[data-save-drafts]').evaluate(node => node.click());
+  await expect(summary).toContainText('2 sections changed');
+  await bar.locator('[data-discard-drafts]').evaluate(node => node.click());
+  await expect(bar).toHaveCount(0);
+  await page.evaluate(() => { location.hash = 'backups'; });
+  await expect(backups).toBeChecked();
+  await page.evaluate(() => { location.hash = 'starboard'; });
+  await expect(starboard).toBeChecked();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

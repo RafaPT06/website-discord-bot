@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Unified dashboard draft and save handling",
+    "items": [
+      "Moved Starboard and Backups draft tracking into shared per-server utilities and connected both to one dashboard-owned Save Changes and Discard bar.",
+      "Preserved newer edits made during an in-flight save, kept unsuccessful sections pending, and prevented concurrent backup and global save actions for the same server.",
+      "Added regression coverage for mixed feature drafts across tabs, partial save failures, server isolation and read-only demo behavior."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Reusable channel selection controls",
     "items": [
       "Shared channel filtering and option rendering across dashboard settings, Starboard, Backups and both Avatar Tracker interfaces; retained the existing layouts and text-only backup channel restriction.",

@@ -1,3 +1,4 @@
+import { featureDrafts } from './components/featureDrafts.js';
 import { cardHeader, countBadge } from './components/dashboardCards.js';
 import { syncServerNavigation } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
@@ -182,13 +183,15 @@ function discardDrafts(guildId) {
   state.drafts.clear();
   state.dirty.clear();
   state.errors.clear();
+  for (const feature of featureDrafts.dirty(guildId)) feature.discard(guildId);
   renderGlobalSaveBar(guildId);
 }
 function globalSaveBarHtml(guildId) {
   const state = serverDraftState(guildId);
-  const count = state.dirty.size;
+  const sections = [...Array.from(state.dirty).map(sectionTitle), ...featureDrafts.dirty(guildId).map(feature => feature.label)];
+  const count = sections.length;
   if (!count && !state.saving) return '';
-  const names = Array.from(state.dirty).map(sectionTitle).join(', ');
+  const names = sections.join(', ');
   return `<div class="dash-save-bar" data-global-save-bar data-guild-id="${escapeHtml(guildId)}"><div><strong>You have unsaved changes</strong><span>${count} section${count === 1 ? '' : 's'} changed${names ? `: ${escapeHtml(names)}` : ''}</span></div><div><button type="button" class="dash-secondary-btn" data-discard-drafts ${state.saving ? 'disabled' : ''}>Discard</button><button type="button" class="dash-save-btn" data-save-drafts ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving...' : 'Save Changes'}</button></div></div>`;
 }
 function renderGlobalSaveBar(guildId) {
@@ -196,6 +199,8 @@ function renderGlobalSaveBar(guildId) {
   if (!host || activeServerShellId !== guildId) return;
   host.innerHTML = globalSaveBarHtml(guildId);
 }
+featureDrafts.subscribe(renderGlobalSaveBar);
+
 function syncSectionStatus(form, section) {
   if (!form) return;
   const names = section === 'welcome' ? ['welcomeEnabled', 'goodbyeEnabled'] : ['enabled'];
@@ -987,8 +992,13 @@ function attachSettingsForm(server, section) {
 async function saveDirtyTabs(guildId) {
   const state = serverDraftState(guildId);
   const dirty = Array.from(state.dirty);
-  if (!dirty.length || state.saving) return;
+  const featureBatch = featureDrafts.capture(guildId);
+  if ((!dirty.length && !featureBatch.length) || state.saving) return;
   if (isDemoMode()) { readOnlyDemoToast(); return; }
+  if (!featureDrafts.begin(guildId)) {
+    showStatusToast('info', 'Another action is running', 'Wait for it to finish before saving changes.');
+    return;
+  }
   state.saving = true;
   renderGlobalSaveBar(guildId);
   const batch = dirty.map(section => [section, structuredClone(state.drafts.get(section) || {})]);
@@ -1008,10 +1018,15 @@ async function saveDirtyTabs(guildId) {
       failed.push(sectionTitle(section));
     }
   }
+  for (const { label, error } of await featureDrafts.saveBatch(guildId, featureBatch)) {
+    console.error(label + ' save failed:', error);
+    failed.push(label + ': ' + (error?.message || 'Try again later.'));
+  }
   if (failed.length) showStatusToast('error', 'Some settings failed to save', failed.join(', '));
-  else showStatusToast('success', 'Server settings saved', state.dirty.size ? 'Newer edits remain unsaved.' : 'All pending changes were saved.');
+  else showStatusToast('success', 'Server settings saved', state.dirty.size || featureDrafts.dirty(guildId).length ? 'Newer edits remain unsaved.' : 'All pending changes were saved.');
   } finally {
     state.saving = false;
+    featureDrafts.end(guildId);
     renderGlobalSaveBar(guildId);
   }
 }
@@ -1023,7 +1038,14 @@ function attachGlobalSaveBar(server) {
     const save = event.target.closest('[data-save-drafts]');
     const discard = event.target.closest('[data-discard-drafts]');
     if (save) await saveDirtyTabs(server.id);
-    if (discard && !serverDraftState(server.id).saving) { discardDrafts(server.id); renderServerPage(server.id, hashSection('overview')); }
+    if (discard && !serverDraftState(server.id).saving) {
+      if (featureDrafts.isBusy(server.id)) {
+        showStatusToast('info', 'Another action is running', 'Wait for it to finish before discarding changes.');
+        return;
+      }
+      discardDrafts(server.id);
+      if (!featureDrafts.has(window.location.hash.slice(1).toLowerCase())) renderServerPage(server.id, hashSection('overview'));
+    }
   });
 }
 function settingsPage(data = {}) {
@@ -1209,6 +1231,7 @@ async function renderServerPage(id, section = 'overview') {
     });
     wireShell(els.detailContent);
     syncDashTabs(els.detailContent);
+    attachGlobalSaveBar(snapshot);
   }
 
   if (hasPersistentShell) {

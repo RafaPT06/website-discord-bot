@@ -1,3 +1,4 @@
+import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
 import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
@@ -6,7 +7,7 @@ import { cardHeader, statusBadge } from './components/dashboardCards.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
-const draftByGuild = new Map();
+const drafts = createFeatureDraftStore({ normalize: normalizeSettings, editable, onChange: guildId => featureDrafts.changed(guildId) });
 let renderToken = 0;
 let renderInFlight = false;
 let autoRetryBlocked = false;
@@ -31,32 +32,6 @@ function editable(settings) {
     enabled: Boolean(settings?.enabled),
     channelId: settings?.channelId ? String(settings.channelId) : '',
   };
-}
-
-function sameEditable(a, b) {
-  const left = editable(a);
-  const right = editable(b);
-  return left.enabled === right.enabled && left.channelId === right.channelId;
-}
-
-function ensureDraft(guildId, original) {
-  if (!draftByGuild.has(guildId)) {
-    const base = normalizeSettings(original);
-    draftByGuild.set(guildId, {
-      original: { ...base },
-      current: { ...base },
-      dirty: false,
-    });
-  }
-  return draftByGuild.get(guildId);
-}
-
-function setDraft(guildId, values) {
-  const state = ensureDraft(guildId, values);
-  state.current = { ...state.current, ...editable(values) };
-  state.dirty = !sameEditable(state.original, state.current);
-  syncSaveBar(guildId);
-  return state;
 }
 
 function demoPayload() {
@@ -176,7 +151,7 @@ function bindPage(guildId, data) {
   const form = document.querySelector('[data-backups-form]');
   if (!form) return;
   const refresh = () => {
-    const state = setDraft(guildId, readForm(form));
+    const state = drafts.update(guildId, readForm(form));
     const status = form.querySelector('.status');
     if (status) {
       status.textContent = state.current.enabled ? 'Enabled' : 'Disabled';
@@ -190,77 +165,33 @@ function bindPage(guildId, data) {
   form.addEventListener('change', refresh);
 }
 
-function parseBarNames(span) {
-  const text = String(span?.textContent || '');
-  const [, namesText = ''] = text.split(':');
-  return namesText.split(',').map((item) => item.trim()).filter(Boolean);
-}
-
-function writeBarSummary(bar, names) {
-  const span = bar.querySelector('strong + span');
-  if (!span) return;
-  const unique = [...new Set(names.filter(Boolean))];
-  span.textContent = `${unique.length} section${unique.length === 1 ? '' : 's'} changed${unique.length ? `: ${unique.join(', ')}` : ''}`;
-}
-
-function syncSaveBar(guildId) {
-  const state = draftByGuild.get(guildId);
-  const host = document.querySelector('[data-server-save-host]');
-  if (!host) return;
-  let bar = host.querySelector('[data-global-save-bar]');
-
-  if (state?.dirty) {
-    if (!bar) {
-      host.innerHTML = `<div class="dash-save-bar" data-global-save-bar data-backup-owned="true" data-guild-id="${esc(guildId)}"><div><strong>You have unsaved changes</strong><span>1 section changed: Backups</span></div><div><button type="button" class="dash-secondary-btn" data-discard-drafts>Discard</button><button type="button" class="dash-save-btn" data-save-drafts>Save Changes</button></div></div>`;
-      return;
-    }
-    const names = parseBarNames(bar.querySelector('strong + span'));
-    if (!names.includes('Backups')) names.push('Backups');
-    writeBarSummary(bar, names);
-    return;
-  }
-
-  if (!bar) return;
-  const names = parseBarNames(bar.querySelector('strong + span')).filter((name) => name !== 'Backups');
-  if (!names.length && bar.dataset.backupOwned === 'true') {
-    host.innerHTML = '';
-    return;
-  }
-  if (bar.dataset.backupOwned === 'true') delete bar.dataset.backupOwned;
-  if (names.includes('Starboard')) bar.dataset.starboardOwned = 'true';
-  if (names.length) writeBarSummary(bar, names);
-}
-
-async function saveBackups(guildId) {
-  const state = draftByGuild.get(guildId);
-  if (!state?.dirty) return true;
+async function saveBackups(guildId, submitted = drafts.snapshot(guildId)) {
+  if (!submitted) return true;
   if (isDemo()) return false;
-
-  const payload = editable(state.current);
+  const payload = editable(submitted);
   if (payload.enabled && !payload.channelId) throw new Error('Choose a backup channel before enabling scheduled backups.');
   const data = await getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/backups`, {
     method: 'PUT',
     body: JSON.stringify(payload),
   });
-  const saved = normalizeSettings(data?.settings || payload);
-  state.original = { ...saved };
-  state.current = { ...saved };
-  state.dirty = false;
+  const saved = normalizeSettings(data?.settings || { ...submitted, ...payload });
   const cached = loadedByGuild.get(guildId) || {};
   loadedByGuild.set(guildId, { ...cached, settings: saved });
-  syncSaveBar(guildId);
-  if (isBackupsHash()) rerenderCurrent(guildId);
+  drafts.commit(guildId, saved, submitted);
+  rerenderCurrent(guildId);
   return true;
 }
 
 function discardBackups(guildId) {
-  const state = draftByGuild.get(guildId);
-  if (!state?.dirty) return;
-  state.current = { ...state.original };
-  state.dirty = false;
-  syncSaveBar(guildId);
-  if (isBackupsHash()) rerenderCurrent(guildId);
+  if (drafts.discard(guildId)) rerenderCurrent(guildId);
 }
+
+featureDrafts.register(BACKUPS_SECTION, {
+  label: 'Backups',
+  store: drafts,
+  save: saveBackups,
+  discard: discardBackups,
+});
 
 function showInline(message, type = 'info') {
   const page = document.querySelector('[data-backups-page]');
@@ -279,11 +210,10 @@ function showInline(message, type = 'info') {
 function rerenderCurrent(guildId) {
   const host = document.querySelector('[data-server-tab-content]');
   const data = loadedByGuild.get(guildId);
-  const state = draftByGuild.get(guildId);
-  if (!host || !data || !state || !isBackupsHash()) return;
+  const state = drafts.get(guildId);
+  if (!host || !data || !state || !isBackupsHash() || guildId !== guildIdFromPath()) return;
   host.innerHTML = pageMarkup(guildId, data, state);
   bindPage(guildId, data);
-  syncSaveBar(guildId);
 }
 
 async function runBackup(guildId, button) {
@@ -292,7 +222,11 @@ async function runBackup(guildId, button) {
     return;
   }
 
-  const state = draftByGuild.get(guildId);
+  if (!featureDrafts.begin(guildId)) {
+    showInline('Another settings or backup action is already running.');
+    return;
+  }
+  const state = drafts.get(guildId);
   const originalText = button?.textContent || 'Run Backup Now';
   if (button) {
     button.disabled = true;
@@ -301,26 +235,26 @@ async function runBackup(guildId, button) {
 
   try {
     if (state?.dirty) await saveBackups(guildId);
+    const submitted = drafts.get(guildId)?.original;
     const result = await getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/backups/run`, {
       method: 'POST',
       body: JSON.stringify({}),
       timeoutMs: 30000,
     });
-    const saved = normalizeSettings(result?.settings || {});
+    const saved = normalizeSettings(result?.settings || submitted || {});
     const cached = loadedByGuild.get(guildId) || {};
     loadedByGuild.set(guildId, { ...cached, settings: saved });
-    const draft = ensureDraft(guildId, saved);
-    draft.original = { ...saved };
-    draft.current = { ...saved };
-    draft.dirty = false;
+    drafts.commit(guildId, saved, submitted);
     rerenderCurrent(guildId);
-    showInline('Backup sent successfully. The weekly schedule now counts from this backup.');
+    if (guildId === guildIdFromPath()) showInline('Backup sent successfully. The weekly schedule now counts from this backup.');
   } catch (err) {
-    showInline(err.message || 'Could not run backup.', 'error');
+    if (guildId === guildIdFromPath()) showInline(err.message || 'Could not run backup.', 'error');
     if (button?.isConnected) {
       button.disabled = false;
       button.textContent = originalText;
     }
+  } finally {
+    featureDrafts.end(guildId);
   }
 }
 
@@ -342,12 +276,11 @@ async function renderBackups() {
   try {
     const data = await loadBackups(guildId);
     if (token !== renderToken || !isBackupsHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
-    const state = ensureDraft(guildId, data.settings);
+    const state = drafts.ensure(guildId, data.settings);
     host.innerHTML = pageMarkup(guildId, data, state);
     document.title = 'Backups — Meowz';
     autoRetryBlocked = false;
     bindPage(guildId, data);
-    syncSaveBar(guildId);
   } catch (err) {
     if (token !== renderToken || !isBackupsHash() || guildId !== guildIdFromPath() || !host.isConnected) return;
     autoRetryBlocked = true;
@@ -366,8 +299,6 @@ function scheduleRender(event) {
     const rendered = host?.dataset.activeSection === BACKUPS_SECTION && host.querySelector('[data-backups-page]');
     if (host && !rendered && !renderInFlight && !autoRetryBlocked) setTimeout(renderBackups, 0);
   }
-  const guildId = guildIdFromPath();
-  if (guildId) setTimeout(() => syncSaveBar(guildId), 0);
 }
 
 document.addEventListener('click', async (event) => {
@@ -394,27 +325,6 @@ document.addEventListener('click', async (event) => {
     const guildId = guildIdFromPath();
     if (guildId) await runBackup(guildId, runButton);
     return;
-  }
-
-  if (event.target.closest('[data-save-drafts]')) {
-    const guildId = guildIdFromPath();
-    if (!guildId || !draftByGuild.get(guildId)?.dirty) return;
-    try {
-      if (isDemo()) {
-        showInline('Demo mode is read-only. Backup settings were not saved.');
-        return;
-      }
-      await saveBackups(guildId);
-    } catch (err) {
-      showInline(err.message || 'Could not save backup settings.', 'error');
-      setTimeout(() => syncSaveBar(guildId), 0);
-    }
-    return;
-  }
-
-  if (event.target.closest('[data-discard-drafts]')) {
-    const guildId = guildIdFromPath();
-    if (guildId) discardBackups(guildId);
   }
 });
 
