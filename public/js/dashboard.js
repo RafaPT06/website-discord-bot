@@ -1,5 +1,5 @@
 import { featureDrafts } from './components/featureDrafts.js';
-import { cardHeader, countBadge, headingCopy, updateStatusBadge } from './components/dashboardCards.js';
+import { headingCopy, serverIcon, updateStatusBadge } from './components/dashboardCards.js';
 import { syncServerNavigation, normalizeCoreServerSection as normalizeSection, coreServerSectionTitle as sectionTitle, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
@@ -9,6 +9,7 @@ import { renderModerationPage } from './pages/dashboard/Moderation.js';
 import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
 import { renderOverviewPage } from './pages/dashboard/Overview.js';
+import { renderDashboardHomePage, mountDashboardHomePage } from './pages/dashboard/Home.js';
 import { renderDashboardTopbar, renderDashboardBreadcrumb } from './components/dashboardHeader.js';
 import { renderDashboardCard, renderCurrentServerCard, renderDashboardSidebarNav } from './components/dashboardSidebar.js';
 import { renderDashboardShell } from './layouts/dashboardShell.js';
@@ -275,7 +276,6 @@ function avatarHtml(className = 'dash-user-avatar') {
   const letter = escapeHtml(activeName().slice(0, 1).toUpperCase() || 'U');
   return img ? `<span class="${className}"><img src="${escapeHtml(img)}" alt="" /></span>` : `<span class="${className}">${letter}</span>`;
 }
-function initial(name = 'M') { return escapeHtml(String(name || 'M').trim().charAt(0).toUpperCase() || 'M'); }
 
 const previewResponseCache = new Map();
 const previewTimers = new Map();
@@ -421,12 +421,8 @@ function hydrateLevelPreview(server, settings, host = document.querySelector('[d
   if (!host) return;
   scheduleLivePreview(host, 'level-up', buildLevelPreviewPayload(server, settings));
 }
-function serverIcon(server, className = 'dash-server-icon') {
-  if (server?.iconUrl) return `<span class="${className}"><img src="${escapeHtml(server.iconUrl)}" alt="" loading="lazy" /></span>`;
-  return `<span class="${className} ${className}-fallback">${initial(server?.name || 'M')}</span>`;
-}
 function sectionPath(server, section = 'overview') {
-  const base = `${dashboardBase()}/server/${encodeURIComponent(server.id)}`;
+  const base = `${isDemoMode() ? '/demo' : '/dashboard'}/server/${encodeURIComponent(server.id)}`;
   return `${base}#${encodeURIComponent(normalizeSection(section))}`;
 }
 function readSettings(guildId, section, defaults = {}, server = null) {
@@ -595,24 +591,17 @@ function wireShell(root = document) {
   });
 }
 
-function serverRow(server, type = 'installed') {
-  const installed = type === 'installed';
-  const href = installed ? (server.manageUrl || `${dashboardBase()}/server/${encodeURIComponent(server.id)}`) : (server.inviteUrl || '#');
-  const subtitle = typeof server.memberCount === 'number' ? `${formatNumber(server.memberCount)} members` : (installed ? 'Meowz installed' : 'Ready to invite');
-  return `<a class="dash-server-row" href="${escapeHtml(href)}" ${installed ? '' : 'target="_blank" rel="noopener noreferrer"'}>${serverIcon(server, 'dash-list-icon')}<span><strong>${escapeHtml(server.name)}</strong><small>${escapeHtml(subtitle)}</small>${server.accessLabel ? `<em>${escapeHtml(server.accessLabel)}</em>` : ''}</span><b>${installed ? 'Open' : 'Invite'}</b></a>`;
-}
+let dashboardServerQuery = '';
+
 function dashboardHomeContent(data) {
-  const installed = Array.isArray(data.installed) ? data.installed : [];
-  const available = Array.isArray(data.available) ? data.available : [];
-  return `
-    <section class="dash-page-title dash-heading-copy">
-      ${headingCopy('Dashboard', `Welcome back, ${activeName()}`, isDemoMode() ? 'Preview the protected dashboard with safe fake data. Demo mode is read-only and never changes Discord.' : 'Choose a server below to manage Meowz. Use owner view to preview every server Meowz is installed in.')}
-      ${data.isOwner ? `<div class="dash-owner-inline">${ownerToggle()}</div>` : ''}
-    </section>
-    <section id="servers" class="dash-grid two">
-      <article class="dash-card">${cardHeader("Servers with Meowz", viewMode === 'owner' ? 'All installed servers' : 'Manage installed servers', "Choose a server to open its settings.", countBadge(`${installed.length} server${installed.length === 1 ? '' : 's'}`))}<div class="dash-list">${installed.length ? installed.map((s) => serverRow(s, 'installed')).join('') : emptyState('No installed servers found.', 'Servers visible in this mode will appear here.')}</div></article>
-      <article class="dash-card">${cardHeader("Available servers", "Invite Meowz", "Servers where you can add Meowz will appear here.", countBadge(`${available.length} server${available.length === 1 ? '' : 's'}`))}<div class="dash-list">${available.length ? available.map((s) => serverRow(s, 'available')).join('') : emptyState('No available servers found.', 'Meowz is already installed in all servers available to this view.')}</div></article>
-    </section>`;
+  return renderDashboardHomePage(data, {
+    name: activeName(),
+    viewMode,
+    dashboardHref: dashboardBase(),
+    ownerToggleMarkup: data.isOwner ? ownerToggle() : '',
+    demo: isDemoMode(),
+    query: dashboardServerQuery,
+  });
 }
 async function renderDashboardHome() {
   if (!els.home) return;
@@ -627,6 +616,7 @@ async function renderDashboardHome() {
     storeServerSnapshots(data);
     els.home.innerHTML = shell({ active: 'Dashboard', section: 'dashboard', showOwnerToggle: true, isOwner: Boolean(data.isOwner), content: dashboardHomeContent(data) });
     wireShell(els.home);
+    mountDashboardHomePage(els.home, query => { dashboardServerQuery = query; });
   } catch (err) {
     showStatusToast('error', 'Dashboard failed to load', err.message || 'Could not load servers.');
     els.home.innerHTML = shell({ active: 'Dashboard', content: errorCard('Could not load dashboard.', err.message || 'Try again later.') });
@@ -645,7 +635,7 @@ function serverHeader(server, active) {
 }
 
 function overviewPage(server) {
-  return renderOverviewPage(server, { sectionPath, simulationPanel });
+  return renderOverviewPage(server, { navigation: serverMenuItems(server), simulationPanel });
 }
 
 function welcomePage(server) {

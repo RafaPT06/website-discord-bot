@@ -9,11 +9,11 @@ export const SERVER_SECTIONS = Object.freeze([
   { key: 'ai-image-access', label: 'AI Image Access', description: 'Control who can use image editing.' },
   { key: 'logs', label: 'Logs', description: 'Server activity and audit events.' },
   { key: 'moderation', label: 'Moderation', description: 'Warnings and automod settings.' },
-  { key: 'avatar-tracker', label: 'Avatar Tracker', extended: true, legacyLink: 'meowz-avatar-tracker-link', canonicalHref: true },
-  { key: 'starboard', label: 'Starboard', extended: true },
-  { key: 'backups', label: 'Backups', extended: true },
-  { key: 'server-layout', label: 'Server Layout', extended: true },
-  { key: 'music-voice', label: 'Music & Voice', extended: true },
+  { key: 'avatar-tracker', label: 'Avatar Tracker', description: 'Track Roblox avatar changes.', extended: true, legacyLink: 'meowz-avatar-tracker-link', canonicalHref: true },
+  { key: 'starboard', label: 'Starboard', description: 'Highlight popular messages.', extended: true },
+  { key: 'backups', label: 'Backups', description: 'Manage server backup snapshots.', extended: true },
+  { key: 'server-layout', label: 'Server Layout', description: 'Inspect channels, roles and permissions.', extended: true },
+  { key: 'music-voice', label: 'Music & Voice', description: 'Manage music and voice features.', extended: true },
 ].map(Object.freeze));
 export const CORE_SERVER_SECTIONS = Object.freeze(SERVER_SECTIONS.filter(section => !section.extended));
 const sectionsByKey = new Map(SERVER_SECTIONS.map(section => [section.key, section]));
@@ -54,10 +54,11 @@ export function activeServerNavigationKey(fallback, hash = location.hash) {
 }
 
 // Shared anchor markup for server tabs and the sidebar (including account links).
-export function renderNavigationLink({ href, key, active, label }, { sidebar = false } = {}) {
+export function renderNavigationLink({ href, key, active, label, description }, { sidebar = false, shortcut = false } = {}) {
   const selected = key === active;
   const feature = getServerSection(key);
   const marker = feature?.extended ? ` data-${feature.key}-tab="true"` : '';
+  if (shortcut) return `<a class="dash-feature-card" data-overview-shortcut="${escapeHtml(key)}" href="${escapeHtml(href)}"${marker}><strong>${escapeHtml(label)}</strong><span>${escapeHtml(description || '')}</span><small aria-hidden="true">›</small></a>`;
   return `<a class="${selected ? 'is-active' : ''}" href="${escapeHtml(href)}"${marker}${selected ? ' aria-current="page"' : ''}>${sidebar ? '<span></span>' : ''}${escapeHtml(label)}</a>`;
 }
 

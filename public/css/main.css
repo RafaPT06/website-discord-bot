@@ -3262,14 +3262,7 @@ body.dashboard-app-body {
 .dash-list, .dash-info-list, .dash-feature-grid, .dash-access-list { display: grid; gap: 10px; }
 .dash-feature-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
 .dash-feature-grid.compact { grid-template-columns: 1fr; }
-.dash-server-row, .dash-feature-card, .dash-info-row, .dash-empty, .dash-access-row, .dash-note, .dash-log-example { border: 1px solid rgba(255,255,255,.085); border-radius: 14px; background: rgba(7,7,7,.35); }
-.dash-server-row { display: grid; grid-template-columns: 52px minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 76px; padding: 10px; color: #ffffff; text-decoration: none; }
-.dash-list-icon { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; overflow: hidden; background: linear-gradient(135deg,#626262,#a1a1a1); color: #ffffff; font-weight: 950; }
-.dash-list-icon img { width: 100%; height: 100%; object-fit: cover; }
-.dash-server-row span { min-width: 0; display: grid; }
-.dash-server-row strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.dash-server-row small, .dash-server-row em { color: rgba(255,255,255,.58); font-style: normal; }
-.dash-server-row b { min-height: 38px; padding: 0 14px; border-radius: 12px; display: inline-flex; align-items: center; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.06); }
+.dash-feature-card, .dash-info-row, .dash-empty, .dash-access-row, .dash-note, .dash-log-example { border: 1px solid rgba(255,255,255,.085); border-radius: 14px; background: rgba(7,7,7,.35); }
 .dash-empty { padding: 18px; display: grid; gap: 7px; color: #ffffff; }
 .dash-empty span { color: rgba(255,255,255,.6); line-height: 1.5; }
 .dash-error { border-color: rgba(255,92,122,.22); background: rgba(255,92,122,.08); }
@@ -4112,8 +4105,7 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-content {
     padding-top: 8px !important;
   }
-  .dash-server-icon,
-  .dash-list-icon {
+  .dash-server-icon {
     width: 48px !important;
     height: 48px !important;
     border-radius: 15px !important;

@@ -634,8 +634,59 @@ test('Shared server menu renders all catalog sections consistently', async ({ pa
   await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
   await check('logs');
   await page.evaluate(() => { location.hash = 'overview'; });
-  await expect(page.locator('.dash-feature-grid .dash-feature-card')).toHaveCount(5);
+  await expect(page.locator('.dash-feature-grid .dash-feature-card')).toHaveCount(10);
   await check('overview');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Dashboard directory search and overview shortcuts preserve demo navigation', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto('/demo/dashboard');
+  const search = page.locator('[data-dashboard-server-search]');
+  const rows = page.locator('[data-dashboard-server-row]:visible');
+  const summary = page.locator('[data-dashboard-server-summary]');
+  await expect(search).toBeVisible();
+  await expect(rows).toHaveCount(4);
+  await expect(summary).toHaveText('4 servers');
+  const preview = page.locator('[data-dashboard-server-row][aria-disabled="true"]');
+  await expect(preview).toContainText('Preview only');
+  await expect(preview).not.toHaveAttribute('href', /./);
+  await page.screenshot({ path: test.info().outputPath('server-directory.png'), fullPage: true, animations: 'disabled' });
+  await search.fill('pErSoNaL');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('Personal');
+  await expect(summary).toHaveText('1 of 4 servers shown');
+  await search.fill('demo-souless');
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('[data-server-no-match]:visible')).toHaveCount(2);
+  await page.locator('[data-owner-mode="owner"]:visible').first().click();
+  await expect(search).toHaveValue('demo-souless');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText('#Souless');
+  await expect(summary).toHaveText('1 of 5 servers shown');
+  await search.fill('');
+  await expect(rows).toHaveCount(5);
+  await page.locator('a[data-dashboard-server-row]').filter({ hasText: '#Souless' }).click();
+  await expect(page).toHaveURL(/\/demo\/server\/demo-souless/);
+  const links = page.locator('[data-overview-shortcut]');
+  await expect(links).toHaveCount(10);
+  await expect(page.locator('[data-overview-shortcut="welcome"]')).toHaveAttribute('href', '/demo/server/demo-souless#welcome');
+  await expect(page.locator('[data-overview-shortcut="starboard"]')).toHaveAttribute('data-starboard-tab', 'true');
+  await page.screenshot({ path: test.info().outputPath('server-overview.png'), fullPage: true, animations: 'disabled' });
+  expect(await links.evaluateAll(elements => elements.every(element => {
+    const rect = element.getBoundingClientRect();
+    return rect.left >= -1 && rect.right <= document.documentElement.clientWidth + 1 && element.scrollWidth <= element.clientWidth + 1;
+  }))).toBe(true);
+  await page.evaluate(() => { window.__overviewNavigationProbe = 'persistent'; });
+  await page.locator('[data-overview-shortcut="welcome"]').click();
+  await expect(page.locator('[data-settings-form="welcome"]')).toBeVisible();
+  expect(await page.evaluate(() => window.__overviewNavigationProbe)).toBe('persistent');
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await expect(links).toHaveCount(10);
+  await page.locator('[data-overview-shortcut="starboard"]').click();
+  await expect(page.locator('[data-starboard-page]')).toBeVisible();
+  expect(await page.evaluate(() => window.__overviewNavigationProbe)).toBe('persistent');
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
@@ -1002,7 +1053,7 @@ test('Dashboard controls share geometry and monochrome interaction states', asyn
 
 test('Dashboard page and feature headings share responsive tokens and gutters', async ({ page }) => {
   const { errors, writes } = await isolate(page);
-  const checkHeading = async (selector, feature = false) => {
+  const checkHeading = async (selector, feature = false, hasEyebrow = true) => {
     const heading = page.locator(selector);
     await expect(heading).toBeVisible();
     const result = await heading.evaluate((root, feature) => {
@@ -1018,14 +1069,14 @@ test('Dashboard page and feature headings share responsive tokens and gutters', 
       const rect = root.getBoundingClientRect();
       return {
         titleSize: getComputedStyle(title).fontSize, expected,
-        eyebrow: getComputedStyle(eyebrow).color,
+        eyebrow: eyebrow ? getComputedStyle(eyebrow).color : null,
         description: getComputedStyle(description).color,
         fits: rect.left >= -1 && rect.right <= innerWidth + 1 &&
           title.scrollWidth <= title.clientWidth + 2 && description.scrollWidth <= description.clientWidth + 2,
       };
     }, feature);
     expect(result.titleSize).toBe(result.expected);
-    expect(result.eyebrow).toBe('rgb(160, 160, 160)');
+    expect(result.eyebrow).toBe(hasEyebrow ? 'rgb(160, 160, 160)' : null);
     expect(result.description).toBe('rgb(144, 144, 144)');
     expect(result.fits).toBeTruthy();
   };
@@ -1042,7 +1093,7 @@ test('Dashboard page and feature headings share responsive tokens and gutters', 
     })).toBe(true);
   };
   await page.goto('/demo/dashboard');
-  await checkHeading('.dash-page-title.dash-heading-copy');
+  await checkHeading('.dash-page-title.dash-heading-copy', false, false);
   await checkGutter('#servers.dash-grid');
   await page.goto('/demo/settings');
   await checkHeading('.dash-page-title.dash-heading-copy');
