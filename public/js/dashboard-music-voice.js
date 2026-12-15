@@ -1,13 +1,8 @@
-import { escapeHtml, getServerGuildId as guildId } from './utils.js';
+import { escapeHtml } from './utils.js';
 import { isDemoRoute as demo } from './demoData.js';
 import { fetchJson } from './api.js';
-import { mountFeatureNavigation } from './components/serverNavigation.js';
+import { mountFeaturePage } from './components/featureLifecycle.js';
 const SECTION = 'music-voice';
-const cache = new Map();
-let loading = false;
-let errorVisible = false;
-let generation = 0;
-const active = () => location.hash.toLowerCase() === '#' + SECTION;
 const endpoint = id => '/api/dashboard/servers/' + encodeURIComponent(id) + '/music/voice';
 const demoState = () => ({ channels: [
   { id:'demo-general', name:'General', joinable:true, full:false },
@@ -16,10 +11,6 @@ const demoState = () => ({ channels: [
 ], voice:{ connected:false, channelId:null, status:'disconnected' } });
 
 const request = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
-
-function ensureNav() {
-  mountFeatureNavigation(SECTION, guildId());
-}
 
 function page(data) {
   const selected = data.voice?.channelId || '';
@@ -51,38 +42,18 @@ function page(data) {
     '<div class="music-spotify-results" data-spotify-playlist-tracks role="status"></div>' +
     '<div class="music-voice-spotify-note">Spotify tracks open in Spotify. Meowz cannot stream Spotify audio into Discord voice.</div></div></div></section>';
 }
-async function render(force = false) {
-  if (!active() || loading) return;
-  const id = guildId(), host = document.querySelector('[data-server-tab-content]');
-  if (!id || !host) return;
-  if (!force && host.dataset.activeSection === SECTION && host.querySelector('[data-music-voice-page]')) return;
-  const token = ++generation;
-  loading = true;
-  errorVisible = false;
-  host.dataset.activeSection = SECTION;
-  host.innerHTML = '<div class="music-voice-loading">Loading voice channels…</div>';
-  try {
-    const data = demo() ? demoState() : (!force && cache.has(id) ? cache.get(id) : await request(endpoint(id)));
-    if (!active() || token !== generation || id !== guildId() || !host.isConnected) return;
-    cache.set(id, data);
-    host.innerHTML = page(data);
-    bind(id, host);
-  } catch (err) {
-    if (!active() || token !== generation || id !== guildId() || !host.isConnected) return;
-    if (token === generation) { errorVisible = true; host.innerHTML = '<div class="dash-card music-voice-card"><h2>Could not load voice channels</h2><p>' + escapeHtml(err.message) + '</p><button class="dash-secondary-btn" data-music-voice-retry>Retry</button></div>'; }
-    host.querySelector('[data-music-voice-retry]')?.addEventListener('click', () => render(true));
-  } finally { loading = false; }
-}
-
 const playerCache = new Map();
-async function loadPlayer(id, host, force = false) {
-  const root = host.querySelector('[data-music-player]');
-  if (!root) return;
+const playerLoads = new WeakMap();
+async function loadPlayer(id, root, force = false) {
+  if (!root?.isConnected) return;
+  const token = {};
+  playerLoads.set(root, token);
+  const current = () => root.isConnected && playerLoads.get(root) === token;
   const message = root.querySelector('[data-player-message]');
   try {
     const data = demo() ? { current: { title: 'Demo track' }, status: 'idle', queue: [{ title: 'Example song' }], tracks: [{ id: 'demo-song', title: 'Example song' }] } :
       (!force && playerCache.has(id) ? playerCache.get(id) : (await request('/api/dashboard/servers/' + encodeURIComponent(id) + '/music/player')).music);
-    if (!root.isConnected) return;
+    if (!current()) return;
     playerCache.set(id, data);
     root.querySelector('[data-player-status]').textContent = data.status || 'idle';
     root.querySelector('[data-player-current]').textContent = data.current?.title || 'Nothing playing';
@@ -94,7 +65,7 @@ async function loadPlayer(id, host, force = false) {
     root.querySelector('[data-player-queue-list]').innerHTML = (data.queue || []).map(track => '<li>' + escapeHtml(track.title) + '</li>').join('') || '<li>Queue is empty</li>';
     if (!demo() && !data.tracks?.length) message.textContent = 'No tracks configured. Set MEOWZ_MUSIC_DIR on the bot Railway service and provide permitted audio files.';
   } catch (error) {
-    if (root.isConnected) { message.textContent = error.message; root.querySelector('[data-player-track]').innerHTML = '<option value="">Catalog unavailable</option>'; }
+    if (current()) { message.textContent = error.message; root.querySelector('[data-player-track]').innerHTML = '<option value="">Catalog unavailable</option>'; }
   }
 }
 function bindPlayer(id, host) {
@@ -102,7 +73,7 @@ function bindPlayer(id, host) {
   if (!root) return;
   const path = '/api/dashboard/servers/' + encodeURIComponent(id) + '/music/player';
   const message = root.querySelector('[data-player-message]');
-  root.querySelector('[data-player-refresh]')?.addEventListener('click', () => { playerCache.delete(id); loadPlayer(id, host, true); });
+  root.querySelector('[data-player-refresh]')?.addEventListener('click', () => { playerCache.delete(id); loadPlayer(id, root, true); });
   async function mutate(url, body) {
     if (demo()) return;
     const buttons = [...root.querySelectorAll('button')];
@@ -112,7 +83,7 @@ function bindPlayer(id, host) {
       await request(url, { method: 'POST', body: JSON.stringify(body) });
       playerCache.delete(id);
       message.textContent = 'Player updated.';
-      await loadPlayer(id, host, true);
+      await loadPlayer(id, root, true);
     } catch (error) { message.textContent = error.message; }
     finally { buttons.forEach(button => button.disabled = demo()); }
   }
@@ -123,13 +94,13 @@ function bindPlayer(id, host) {
   });
   root.querySelectorAll('[data-player-action]').forEach(button =>
     button.addEventListener('click', () => mutate(path + '/control', { action: button.dataset.playerAction })));
-  void loadPlayer(id, host);
+  void loadPlayer(id, root);
 }
 function bind(id, host) {
   bindPlayer(id, host);
   const select = host.querySelector('[data-music-voice-select]');
   const message = host.querySelector('[data-music-voice-message]');
-  host.querySelector('[data-music-voice-refresh]')?.addEventListener('click', () => { cache.delete(id); render(true); });
+  host.querySelector('[data-music-voice-refresh]')?.addEventListener('click', () => { void feature.reload(id); });
 
   host.querySelector('[data-spotify-playlist-form]')?.addEventListener('submit', async event => {
     event.preventDefault();
@@ -201,9 +172,8 @@ function bind(id, host) {
     message.textContent = kind === 'join' ? 'Connecting Meowz…' : 'Disconnecting Meowz…';
     try {
       await request(endpoint(id) + '/' + kind, { method:'POST', body:JSON.stringify(kind === 'join' ? { channelId } : {}) });
-      cache.delete(id);
       playerCache.delete(id);
-      if (active() && id === guildId() && host.isConnected) await render(true);
+      await feature.reload(id);
     } catch (err) {
       message.textContent = err.message;
       buttons.forEach(button => button.disabled = false);
@@ -212,26 +182,15 @@ function bind(id, host) {
   host.querySelector('[data-music-voice-join]')?.addEventListener('click', () => action('join'));
   host.querySelector('[data-music-voice-leave]')?.addEventListener('click', () => action('leave'));
 }
-function navigate() {
-  ensureNav();
-  if (active()) {
-    const host = document.querySelector('[data-server-tab-content]');
-    if (host) host.dataset.activeSection = '';
-    render();
-  }
-}
-document.addEventListener('click', event => {
-  const link = event.target.closest?.('[data-music-voice-tab]');
-  if (!link || new URL(link.href).pathname !== location.pathname) return;
-  event.preventDefault();
-  event.stopImmediatePropagation();
-  if (!active()) history.pushState(null, '', '#' + SECTION);
-  navigate();
-}, true);
-window.addEventListener('hashchange', navigate);
-window.addEventListener('popstate', navigate);
-new MutationObserver(() => {
-  ensureNav();
-  if (active() && !loading && !errorVisible && !document.querySelector('[data-music-voice-page]') && !document.querySelector('.music-voice-loading')) render();
-}).observe(document.documentElement, { childList:true, subtree:true });
-navigate();
+const feature = mountFeaturePage({
+  section: SECTION,
+  label: 'Music & Voice',
+  cacheData: true,
+  loadingMarkup: () => '<div class="music-voice-loading">Loading voice channels…</div>',
+  errorMarkup: error => '<div class="dash-card music-voice-card"><h2>Could not load voice channels</h2><p>' + escapeHtml(error?.message || 'Try again later.') + '</p><button class="dash-secondary-btn" data-music-voice-retry>Retry</button></div>',
+  load: id => demo() ? demoState() : request(endpoint(id)),
+  render(host, id, data) {
+    host.innerHTML = page(data);
+    bind(id, host);
+  },
+});

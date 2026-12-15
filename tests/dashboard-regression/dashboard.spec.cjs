@@ -498,3 +498,50 @@ test('Shared feature navigation retains drafts through clicks and history', asyn
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+
+test('All extended dashboard tabs use shared navigation and scoped refreshes', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#avatar-tracker');
+  const sections = [
+    ['avatar-tracker', '[data-avatar-page]'],
+    ['server-layout', '[data-server-layout-page]'],
+    ['music-voice', '[data-music-voice-page]'],
+    ['starboard', '[data-starboard-page]'],
+    ['backups', '[data-backups-page]'],
+  ];
+  const select = section => page.locator('.dash-tabs [data-' + section + '-tab]').evaluate(node => node.click());
+  const marker = Object.fromEntries(sections);
+  for (const [section, selector] of sections) {
+    await select(section);
+    await expect(page.locator(selector)).toBeVisible();
+    await expect(page.locator('[data-server-tab-content]')).toHaveAttribute('data-active-section', section);
+    for (const [other, otherSelector] of sections) {
+      if (other !== section) await expect(page.locator(otherSelector)).toHaveCount(0);
+    }
+  }
+  await select('server-layout');
+  const layout = page.locator(marker['server-layout']);
+  await expect(layout).toBeVisible();
+  await layout.locator('[data-layout-snapshot]').first().click();
+  await expect(layout.locator('[data-layout-diff-host]')).toBeVisible();
+  await layout.locator('[data-refresh-layout]').click();
+  await expect(layout).toBeVisible();
+  await expect(layout.locator('[data-layout-diff-host]')).toBeHidden();
+  await expect(layout.locator('[data-create-layout-snapshot]')).toBeDisabled();
+
+  await select('music-voice');
+  const music = page.locator(marker['music-voice']);
+  await expect(music.locator('[data-player-current]')).toHaveText('Demo track');
+  await music.locator('[data-music-voice-refresh]').click();
+  await expect(music.locator('[data-player-current]')).toHaveText('Demo track');
+  await music.locator('[data-player-refresh]').click();
+  await expect(music.locator('[data-player-track] option[value="demo-song"]')).toHaveCount(1);
+  await expect(music.locator('[data-music-voice-join]')).toBeDisabled();
+  await page.goBack();
+  await expect(layout).toBeVisible();
+  await select('avatar-tracker');
+  await expect(page.locator('[data-avatar-save]').first()).toBeDisabled();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

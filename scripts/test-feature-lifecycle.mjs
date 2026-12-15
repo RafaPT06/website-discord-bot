@@ -106,4 +106,57 @@ await tick();
 requests[7].resolve('returned');
 await returning;
 assert.equal(replacement.data, 'returned');
+// Cache-enabled features retain data across navigation. Reloading a guild
+// invalidates its old promise as well as its cached value, including when a
+// mutation finishes while a different guild is on screen.
+const cachedRequests = [];
+const cached = createFeatureRenderController({
+  getTarget: () => target,
+  cacheData: true,
+  load(guildId) {
+    return new Promise(resolve => cachedRequests.push({ guildId, resolve }));
+  },
+  isRendered: ({ host }) => host.status === 'ready',
+  isError: ({ host }) => host.status === 'error',
+  renderLoading: ({ host }) => { host.status = 'loading'; },
+  renderPage: ({ host }, data) => { host.status = 'ready'; host.data = data; },
+  renderError: ({ host }) => { host.status = 'error'; },
+});
+const firstHost = makeHost();
+target = { guildId: 'A', host: firstHost };
+const initial = cached.sync();
+await tick();
+const reloaded = cached.reload('A');
+await tick();
+assert.deepEqual(cachedRequests.map(r => r.guildId), ['A', 'A']);
+cachedRequests[1].resolve('new A');
+await reloaded;
+cachedRequests[0].resolve('old A');
+await initial;
+assert.equal(firstHost.data, 'new A');
+target = null;
+cached.sync();
+const secondHost = makeHost();
+target = { guildId: 'A', host: secondHost };
+await cached.sync();
+assert.equal(secondHost.data, 'new A');
+assert.equal(cachedRequests.length, 2);
+
+const otherHost = makeHost();
+target = { guildId: 'B', host: otherHost };
+const other = cached.sync();
+await tick();
+assert.equal(cached.reload('A'), undefined);
+assert.equal(cachedRequests.length, 3);
+cachedRequests[2].resolve('B data');
+await other;
+assert.equal(otherHost.data, 'B data');
+
+target = { guildId: 'A', host: secondHost };
+const afterMutation = cached.sync();
+await tick();
+assert.equal(cachedRequests.length, 4);
+cachedRequests[3].resolve('updated A');
+await afterMutation;
+assert.equal(secondHost.data, 'updated A');
 console.log('Feature render lifecycle tests passed.');

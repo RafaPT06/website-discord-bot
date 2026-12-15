@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared lifecycle across dashboard features",
+    "items": [
+      "Migrated Avatar Tracker, Server Layout and Music & Voice to the reusable feature lifecycle alongside Starboard and Backups, retaining their individual layouts and controls.",
+      "Added scoped cache reloads after server actions and protected cached data from older in-flight responses; kept Avatar Tracker's fresh reads and existing read-only demo restrictions.",
+      "Retained music player refreshes and added coverage for all five extended tabs, cached reloads and navigation history."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared dashboard feature rendering",
     "items": [
       "Moved Starboard and Backups navigation, loading, retry and page rendering into one reusable feature controller with a shared DOM observer.",
