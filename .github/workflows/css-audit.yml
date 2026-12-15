@@ -54,6 +54,8 @@ jobs:
       - name: Check dashboard and server JavaScript
         run: |
           node --check server/app.js
+          node --check server/routes/accountManager.js
+          node --input-type=module --check < public/js/puzzle-library.js
           node --check scripts/build-pages.js
           node --input-type=module --check < public/js/components/dashboardCards.js
           node --input-type=module --check < public/js/dashboard.js

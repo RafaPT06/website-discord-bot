@@ -1,6 +1,17 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Monochrome website foundations",
+    "items": [
+      "Integrated the existing black, charcoal and silver design foundation across public pages, dashboard surfaces, controls and preview accents.",
+      "Preserved shared accent gradients, status colors and Discord message-preview branding while removing the old purple and cyan brand palette from these styles.",
+      "Kept the current shared page layout, authenticated routes and dashboard behavior intact.",
+      "Extended the palette across feature dropdowns, sidebar navigation, backup and leveling controls, status surfaces, standalone tracker and browser theme metadata; retained the generated layout architecture.",
+      "Aligned the remaining desktop footer and owner dialog base surfaces with the charcoal palette, retaining destructive-action and success colors; added responsive browser palette regression tests and review screenshots."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared dashboard API client",
     "items": [
       "Reused the existing JSON API client across Starboard, Backups, Avatar Tracker, Server Layout and Music & Voice instead of maintaining separate request implementations.",

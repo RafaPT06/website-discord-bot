@@ -95,7 +95,7 @@
     border-inline: 0 !important;
     border-bottom: 0 !important;
     border-radius: 0 !important;
-    background: rgba(7, 9, 17, .94) !important;
+    background: var(--mz-rail) !important;
     box-shadow: none !important;
     -webkit-backdrop-filter: blur(16px) saturate(1.08) !important;
     backdrop-filter: blur(16px) saturate(1.08) !important;

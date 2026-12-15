@@ -80,7 +80,7 @@ function sanitizeLogs(value) {
 function getBaseEmbed(body) {
   const version = cleanString(body.version, 20) || 'unknown';
   return {
-    color: 0x8b5cf6,
+    color: 0xa0a0a0,
     footer: { text: `Account Manager v${version}` },
     timestamp: new Date().toISOString(),
   };

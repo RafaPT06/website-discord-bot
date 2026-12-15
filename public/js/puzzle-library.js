@@ -88,7 +88,7 @@ function renderLibrary() {
   const library = getLibrary();
   host.innerHTML = '';
   if (!library.length) {
-    host.innerHTML = '<div style="color:#aeb1c7;padding:4px 0">No saved puzzles yet. Import one below and it will appear here automatically.</div>';
+    host.innerHTML = '<div style="color:#909090;padding:4px 0">No saved puzzles yet. Import one below and it will appear here automatically.</div>';
     return;
   }
 
@@ -101,7 +101,7 @@ function renderLibrary() {
     title.style.display = 'block';
     const meta = document.createElement('span');
     meta.textContent = `${progressFor(entry)} squares · saved ${formatDate(entry.updatedAt)}`;
-    meta.style.cssText = 'display:block;margin-top:4px;color:#aeb1c7;font-size:.85rem';
+    meta.style.cssText = 'display:block;margin-top:4px;color:#909090;font-size:.85rem';
     info.append(title, meta);
 
     const actions = document.createElement('div');

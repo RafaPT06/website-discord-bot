@@ -24,7 +24,8 @@ Repositories:
 ## Website design
 
 - Dark-only Meowz theme.
-- Purple and cyan gradients.
+- Black, charcoal and silver brand palette; use shared design tokens for accents.
+- Preserve semantic success, warning, error, Discord preview and user-configured colors.
 - Glass cards and rounded components.
 - Responsive layouts using grid, flex, clamp, rem, percentages,
   min(), max(), and viewport units.
