@@ -1,7 +1,7 @@
 import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 import { switchField } from './components/forms.js';
-import { getDashboardServer } from './api.js';
+import { fetchJson, getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
 const draftByGuild = new Map();
 const loadedByGuild = new Map();
@@ -76,23 +76,7 @@ function demoPayload() {
   };
 }
 
-async function getJson(url, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
-  try {
-    const response = await fetch(url, {
-      cache: 'no-store',
-      headers: { 'content-type': 'application/json' },
-      ...options,
-      signal: controller.signal,
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(data?.error || `Request failed with ${response.status}`);
-    return data;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const getJson = (url, options = {}) => fetchJson(url, { timeoutMs: 9000, ...options });
 
 async function loadStarboard(guildId) {
   if (loadedByGuild.has(guildId)) return loadedByGuild.get(guildId);
@@ -113,51 +97,8 @@ async function loadStarboard(guildId) {
   return data;
 }
 
-function starboardHref() {
-  return `${window.location.pathname}#starboard`;
-}
-
 function ensureNavigation() {
-  if (!guildIdFromPath()) {
-    document.querySelectorAll('[data-starboard-tab]').forEach(link => link.remove());
-    return;
-  }
-
-  const href = starboardHref();
-  document.querySelectorAll('.dash-tabs').forEach((tabs) => {
-    if (tabs.querySelector('[data-starboard-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.starboardTab = 'true';
-    link.textContent = 'Starboard';
-    tabs.append(link);
-  });
-
-  document.querySelectorAll('.dash-side-nav').forEach((nav) => {
-    const title = nav.querySelector('small')?.textContent?.trim();
-    if (title !== 'Dashboard') {
-      nav.querySelectorAll('[data-starboard-tab]').forEach((link) => link.remove());
-      return;
-    }
-    if (nav.querySelector('[data-starboard-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.starboardTab = 'true';
-    link.textContent = 'Starboard';
-    nav.append(link);
-  });
-
-  document.querySelectorAll('.dash-mobile-drawer .dash-drawer-group').forEach((group) => {
-    const title = group.querySelector('small')?.textContent?.trim();
-    if (title !== 'Dashboard' || group.querySelector('[data-starboard-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.starboardTab = 'true';
-    link.textContent = 'Starboard';
-    group.append(link);
-  });
-
-  document.querySelectorAll('[data-starboard-tab]').forEach((link) => link.classList.toggle('is-active', isStarboardHash()));
+  mountFeatureNavigation(STARBOARD_SECTION, guildIdFromPath());
 }
 
 function channelOptions(channels, selected) {

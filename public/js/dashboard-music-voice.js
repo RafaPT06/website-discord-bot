@@ -1,4 +1,5 @@
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { fetchJson } from './api.js';
+import { mountFeatureNavigation } from './components/serverNavigation.js';
 const SECTION = 'music-voice';
 const cache = new Map();
 let loading = false;
@@ -15,34 +16,12 @@ const demoState = () => ({ channels: [
   { id:'demo-afk', name:'AFK', joinable:false, full:false },
 ], voice:{ connected:false, channelId:null, status:'disconnected' } });
 
-async function request(url, options) {
-  const response = await fetch(url, { cache:'no-store', headers:{ 'content-type':'application/json' }, ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.ok === false) throw new Error(data.error || 'Request failed (' + response.status + ')');
-  return data;
-}
-function ensureNav() {
-  if (!guildId()) {
-    document.querySelectorAll('[data-music-voice-tab]').forEach(link => link.remove());
-    return;
-  }
+const request = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
 
-  const url = location.pathname + '#' + SECTION;
-  for (const nav of document.querySelectorAll('.dash-tabs')) {
-    if (!nav.querySelector('[data-music-voice-tab]')) {
-      const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
-    }
-  }
-  for (const nav of document.querySelectorAll('.dash-side-nav')) {
-    if (nav.querySelector('small')?.textContent?.trim() !== 'Dashboard' || nav.querySelector('[data-music-voice-tab]')) continue;
-    const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
-  }
-  for (const nav of document.querySelectorAll('.dash-mobile-drawer .dash-drawer-group')) {
-    if (nav.querySelector('small')?.textContent?.trim() !== 'Dashboard' || nav.querySelector('[data-music-voice-tab]')) continue;
-    const a = document.createElement('a'); a.href = url; a.dataset.musicVoiceTab = 'true'; a.textContent = 'Music & Voice'; nav.append(a);
-  }
-  syncServerNavigation();
+function ensureNav() {
+  mountFeatureNavigation(SECTION, guildId());
 }
+
 function page(data) {
   const selected = data.voice?.channelId || '';
   const channels = data.channels || [];

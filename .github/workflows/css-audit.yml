@@ -11,6 +11,8 @@ on:
       - 'scripts/build-pages.js'
       - 'scripts/test-access.js'
       - 'scripts/test-dashboard-cards.mjs'
+      - 'scripts/test-feature-navigation.mjs'
+      - 'scripts/test-api-client.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -26,6 +28,8 @@ on:
       - 'scripts/build-pages.js'
       - 'scripts/test-access.js'
       - 'scripts/test-dashboard-cards.mjs'
+      - 'scripts/test-feature-navigation.mjs'
+      - 'scripts/test-api-client.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -60,6 +64,11 @@ jobs:
           node --input-type=module --check < public/js/pages/dashboard/Moderation.js
           node --input-type=module --check < public/js/pages/dashboard/Overview.js
           node --check scripts/test-dashboard-cards.mjs
+          node --input-type=module --check < public/js/components/serverNavigation.js
+          node --input-type=module --check < public/js/dashboard-avatar-tab.js
+          node --input-type=module --check < public/js/dashboard-music-voice.js
+          node --check scripts/test-feature-navigation.mjs
+          node --check scripts/test-api-client.mjs
           node --check server/middleware/access.js
           node --check server/routes/dashboardAvatarTracker.js
           node --check server/routes/dashboardServerLayout.js
@@ -91,6 +100,12 @@ jobs:
           node --input-type=module --check < public/js/components/dashboardDialog.js
           node --input-type=module --check < public/js/components/levelingRoleActions.js
           node --input-type=module --check < public/js/components/roleApi.js
+
+      - name: Test shared API client
+        run: node scripts/test-api-client.mjs
+
+      - name: Test shared feature navigation
+        run: node scripts/test-feature-navigation.mjs
 
       - name: Test shared dashboard card components
         run: node scripts/test-dashboard-cards.mjs

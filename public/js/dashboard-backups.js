@@ -1,5 +1,6 @@
+import { fetchJson } from './api.js';
 import { cardHeader, statusBadge } from './components/dashboardCards.js';
-import { syncServerNavigation } from './components/serverNavigation.js';
+import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
 const draftByGuild = new Map();
@@ -92,27 +93,7 @@ function demoPayload() {
   };
 }
 
-async function getJson(url, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), Number(options.timeoutMs || 10000));
-  const { timeoutMs, ...fetchOptions } = options;
-  try {
-    const response = await fetch(url, {
-      cache: 'no-store',
-      headers: { 'content-type': 'application/json', ...(fetchOptions.headers || {}) },
-      ...fetchOptions,
-      signal: controller.signal,
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(data?.error || `Request failed with ${response.status}`);
-    return data;
-  } catch (err) {
-    if (err?.name === 'AbortError') throw new Error('Request timed out. Try again.');
-    throw err;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const getJson = (url, options = {}) => fetchJson(url, { timeoutMs: 10000, ...options });
 
 async function loadBackups(guildId) {
   if (loadedByGuild.has(guildId)) return loadedByGuild.get(guildId);
@@ -132,50 +113,8 @@ async function loadBackups(guildId) {
   return data;
 }
 
-function backupsHref() {
-  return `${window.location.pathname}#backups`;
-}
-
 function ensureNavigation() {
-  if (!guildIdFromPath()) {
-    document.querySelectorAll('[data-backups-tab]').forEach(link => link.remove());
-    return;
-  }
-
-  const href = backupsHref();
-  document.querySelectorAll('.dash-tabs').forEach((tabs) => {
-    if (tabs.querySelector('[data-backups-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.backupsTab = 'true';
-    link.textContent = 'Backups';
-    tabs.append(link);
-  });
-
-  document.querySelectorAll('.dash-side-nav').forEach((nav) => {
-    const title = nav.querySelector('small')?.textContent?.trim();
-    if (title !== 'Dashboard') {
-      nav.querySelectorAll('[data-backups-tab]').forEach((link) => link.remove());
-      return;
-    }
-    if (nav.querySelector('[data-backups-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.backupsTab = 'true';
-    link.textContent = 'Backups';
-    nav.append(link);
-  });
-
-  document.querySelectorAll('.dash-mobile-drawer .dash-drawer-group').forEach((group) => {
-    if (group.querySelector('small')?.textContent?.trim() !== 'Dashboard' || group.querySelector('[data-backups-tab]')) return;
-    const link = document.createElement('a');
-    link.href = href;
-    link.dataset.backupsTab = 'true';
-    link.textContent = 'Backups';
-    group.append(link);
-  });
-
-  document.querySelectorAll('[data-backups-tab]').forEach((link) => link.classList.toggle('is-active', isBackupsHash()));
+  mountFeatureNavigation(BACKUPS_SECTION, guildIdFromPath());
 }
 
 function textChannels(channels) {
