@@ -270,3 +270,13 @@
 @media (max-width: 720px) {
   body.dashboard-app-body .dash-mobile-context { padding-inline: .75rem; }
 }
+
+/* On narrow screens the server name already appears in the main heading.
+   Keep the dashboard link and selected feature legible rather than truncating
+   three breadcrumbs at once; overview still displays its server breadcrumb. */
+@media (max-width: 520px) {
+  .dash-mobile-breadcrumb > a:first-child { flex: 0 0 auto; }
+  .dash-mobile-breadcrumb:has([data-dashboard-active-crumb]:not([hidden])) > :is([data-dashboard-server-separator], [data-dashboard-server-crumb]) {
+    display: none;
+  }
+}

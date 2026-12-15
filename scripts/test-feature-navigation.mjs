@@ -1,10 +1,36 @@
 import assert from 'node:assert/strict';
-import { mountFeatureNavigation } from '../public/js/components/serverNavigation.js';
+import { SERVER_SECTIONS, CORE_SERVER_SECTIONS, mountFeatureNavigation, getServerSection, normalizeCoreServerSection, coreServerSectionTitle, activeServerNavigationKey, serverNavigationItems, renderNavigationLink } from '../public/js/components/serverNavigation.js';
+import { renderDashboardSidebarNav } from '../public/js/components/dashboardSidebar.js';
+
+const keys = ['overview','welcome','leveling','ai-image-access','logs','moderation','avatar-tracker','starboard','backups','server-layout','music-voice'];
+assert.deepEqual(SERVER_SECTIONS.map(item => item.key), keys);
+assert.deepEqual(CORE_SERVER_SECTIONS.map(item => item.key), keys.slice(0, 6));
+assert.equal(CORE_SERVER_SECTIONS.filter(item => item.description).length, 5);
+assert.equal(coreServerSectionTitle('welcome'), 'Welcome Messages');
+assert.equal(normalizeCoreServerSection('#ai'), 'ai-image-access');
+assert.equal(normalizeCoreServerSection('starboard'), 'overview');
+assert.equal(activeServerNavigationKey('overview', '#STARBOARD'), 'starboard');
+assert.equal(activeServerNavigationKey('logs', ''), 'logs');
+assert.equal(getServerSection('constructor'), undefined);
+const catalog = serverNavigationItems({ guildId: 'demo server', coreHref: key => '/demo/dashboard/server/demo%20server#' + key, path: '/demo/server/demo%20server' });
+assert.deepEqual(catalog.map(item => item.key), keys);
+assert.equal(catalog.find(item => item.key === 'avatar-tracker').href, '/demo/server/demo%20server#avatar-tracker');
+assert.equal(catalog.find(item => item.key === 'logs').href, '/demo/dashboard/server/demo%20server#logs');
+const tabsMarkup = catalog.map(item => renderNavigationLink({ ...item, active: 'starboard' })).join('');
+assert.equal((tabsMarkup.match(/<a /g) || []).length, 11);
+assert.equal((tabsMarkup.match(/aria-current="page"/g) || []).length, 1);
+assert.match(tabsMarkup, /class="is-active"[^>]+data-starboard-tab="true" aria-current="page"/);
+const sidebarMarkup = renderDashboardSidebarNav({ serverSections: catalog, active: 'starboard', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings' });
+assert.equal((sidebarMarkup.match(/data-[a-z-]+-tab="true"/g) || []).length, 5);
+assert.ok(sidebarMarkup.includes('data-server-feature-nav'));
+assert.ok(!renderDashboardSidebarNav({ active: 'settings', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings' }).includes('data-server-feature-nav'));
+assert.ok(!renderNavigationLink({ key: 'logs', active: 'logs', href: '" onclick="bad', label: '<img>' }).includes('<img>'));
 
 function element(tag = 'a', title = '') {
   const el = { tag, title, children: [], attrs: {}, classes: new Set(), href: '', parent: null };
   el.classList = { toggle(key, on) { on ? el.classes.add(key) : el.classes.delete(key); } };
   el.setAttribute = (key, value) => { el.attrs[key] = value; };
+  el.hasAttribute = key => Object.hasOwn(el.attrs, key);
   el.removeAttribute = key => { delete el.attrs[key]; };
   el.append = child => { el.children.push(child); if (typeof child === 'object') child.parent = el; };
   el.remove = () => { if (el.parent) el.parent.children = el.parent.children.filter(child => child !== el); };
@@ -14,6 +40,13 @@ function element(tag = 'a', title = '') {
 }
 const tabs = element('nav'), sidebar = element('nav', 'Dashboard'), resources = element('nav', 'Resources'), mobile = element('nav', 'Dashboard');
 const containers = [tabs, sidebar, resources, mobile];
+// Declared server groups survive translated titles; an account group named
+// Dashboard must not receive feature links, even during a partial render.
+sidebar.title = 'Painel';
+sidebar.setAttribute('data-dashboard-nav-group', 'Dashboard');
+sidebar.setAttribute('data-server-feature-nav', '');
+resources.title = 'Dashboard';
+resources.setAttribute('data-dashboard-nav-group', 'Dashboard');
 globalThis.location = { pathname: '/dashboard/server/123', origin: 'https://example.test', hash: '#starboard' };
 globalThis.document = {
   createElement: tag => element(tag),

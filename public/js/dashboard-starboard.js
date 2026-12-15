@@ -139,7 +139,6 @@ featureDrafts.register(STARBOARD_SECTION, {
 
 const page = mountFeaturePage({
   section: STARBOARD_SECTION,
-  label: 'Starboard',
   loadingTitle: 'Loading Starboard…',
   loadingMessage: 'Fetching the saved reaction settings.',
   errorTitle: 'Could not load Starboard',

@@ -185,7 +185,6 @@ function bind(id, host) {
 }
 const feature = mountFeaturePage({
   section: SECTION,
-  label: 'Music & Voice',
   cacheData: true,
   loadingMarkup: () => '<div class="music-voice-loading">Loading voice channels…</div>',
   errorMarkup: error => '<div class="dash-card music-voice-card"><h2>Could not load voice channels</h2><p>' + escapeHtml(error?.message || 'Try again later.') + '</p><button class="dash-secondary-btn" data-music-voice-retry>Retry</button></div>',

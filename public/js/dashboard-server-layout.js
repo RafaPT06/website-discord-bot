@@ -89,7 +89,6 @@ function bind(id, data, host) {
 
 const feature = mountFeaturePage({
   section: SECTION,
-  label: 'Server Layout',
   cacheData: true,
   retrySelector: '[data-layout-load-error]',
   loadingMarkup: () => '<div class="layout-loading"><strong>Loading server structure…</strong><span>Reading channels, roles and snapshots.</span></div>',

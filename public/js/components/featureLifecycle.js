@@ -1,5 +1,5 @@
 import { escapeHtml, getServerGuildId } from '../utils.js';
-import { mountFeatureNavigation, syncServerNavigation } from './serverNavigation.js';
+import { mountFeatureNavigation, syncServerNavigation, getServerSection } from './serverNavigation.js';
 
 const sameTarget = (a, b) => Boolean(a && b && a.guildId === b.guildId && a.host === b.host);
 
@@ -137,7 +137,7 @@ function attachListeners() {
 }
 
 export function mountFeaturePage({
-  section, label, loadingTitle, loadingMessage, errorTitle, load, invalidate, render,
+  section, label = getServerSection(section)?.label, loadingTitle, loadingMessage, errorTitle, load, invalidate, render,
   cacheData = false, pageSelector = '[data-' + section + '-page]',
   retrySelector = '[data-' + section + '-retry]', loadingMarkup, errorMarkup,
 }) {

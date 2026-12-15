@@ -239,7 +239,6 @@ async function runBackup(guildId, button) {
 
 const page = mountFeaturePage({
   section: BACKUPS_SECTION,
-  label: 'Backups',
   loadingTitle: 'Loading backups…',
   loadingMessage: 'Fetching the saved backup schedule and destination.',
   errorTitle: 'Could not load backups',
