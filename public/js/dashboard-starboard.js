@@ -1,3 +1,4 @@
+import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
 import { syncServerNavigation } from './components/serverNavigation.js';
 import { switchField } from './components/forms.js';
 import { getDashboardServer } from './api.js';
@@ -185,9 +186,9 @@ function previewMarkup(settings, channels) {
       <small>${esc(channelName)} · Jump to message</small>
     </div>
     <div class="dash-info-list">
-      <div class="dash-info-row"><span>Status</span><strong>${settings.enabled ? 'Enabled' : 'Disabled'}</strong></div>
-      <div class="dash-info-row"><span>Reaction</span><strong>${esc(settings.emoji)}</strong></div>
-      <div class="dash-info-row"><span>Threshold</span><strong>${esc(settings.threshold)} reaction${settings.threshold === 1 ? '' : 's'}</strong></div>
+      ${infoRow("Status", settings.enabled ? 'Enabled' : 'Disabled')}
+      ${infoRow("Reaction", settings.emoji)}
+      ${infoRow("Threshold", `${settings.threshold} reaction${settings.threshold === 1 ? '' : 's'}`)}
     </div>
   </article>`;
 }
@@ -197,7 +198,7 @@ function pageMarkup(guildId, data, state) {
   return `<section class="dash-designer starboard-layout" data-starboard-page data-guild-id="${esc(guildId)}">
     ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>Preview Starboard safely. Real settings cannot be changed here.</span></div>' : ''}
     <form class="dash-card dash-form-card" data-starboard-form>
-      <div class="dash-card-head"><div><span>Starboard</span><h2>Highlight the best messages</h2><p>Repost messages that reach a reaction threshold into a dedicated channel.</p></div><b class="status ${settings.enabled ? 'enabled' : 'disabled'}">${settings.enabled ? 'Enabled' : 'Disabled'}</b></div>
+      ${cardHeader("Starboard", "Highlight the best messages", "Repost messages that reach a reaction threshold into a dedicated channel.", statusBadge(settings.enabled, 'disabled'))}
       ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
       <hr>
       <label class="dash-field"><span>Starboard Channel</span><select name="channelId">${channelOptions(data.channels, settings.channelId)}</select><small>Only Discord text channels can be used.</small></label>

@@ -1,3 +1,4 @@
+import { cardHeader, statusBadge } from '../../components/dashboardCards.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, channelSelectField, variableButtons, textareaField, saveBtn } from '../../components/forms.js';
 
@@ -6,7 +7,7 @@ export function renderWelcomePage(server, s, { welcomePreview, simulationPanel }
   return `<form class="dash-designer dash-designer-wide dash-welcome-layout" data-settings-form="welcome" data-guild-id="${escapeHtml(server.id)}">
     <div class="dash-welcome-settings-stack">
       <article class="dash-card dash-form-card">
-        <div class="dash-card-head"><div><span>Welcome Messages</span><h2>Welcome Messages</h2><p>Configure the Discord message Meowz sends when someone joins ${escapeHtml(server.name)}.</p></div><b class="status ${s.welcomeEnabled?'enabled':''}">${s.welcomeEnabled?'Enabled':'Disabled'}</b></div>
+        ${cardHeader("Welcome Messages", "Welcome Messages", `Configure the Discord message Meowz sends when someone joins ${server.name}.`, statusBadge(s.welcomeEnabled))}
         ${switchField('welcomeEnabled',s.welcomeEnabled,'Enable welcome messages','Send a message when someone joins the server.')}
         <hr/>
         ${channelSelectField(server,'welcomeChannelId','Welcome Channel',s.welcomeChannelId,'welcome')}
@@ -17,7 +18,7 @@ export function renderWelcomePage(server, s, { welcomePreview, simulationPanel }
       </article>
 
       <article class="dash-card dash-form-card">
-        <div class="dash-card-head"><div><span>Goodbye Messages</span><h2>Goodbye Messages</h2><p>Configure the separate leave message and destination channel.</p></div><b class="status ${s.goodbyeEnabled?'enabled':''}">${s.goodbyeEnabled?'Enabled':'Disabled'}</b></div>
+        ${cardHeader("Goodbye Messages", "Goodbye Messages", "Configure the separate leave message and destination channel.", statusBadge(s.goodbyeEnabled))}
         ${switchField('goodbyeEnabled',s.goodbyeEnabled,'Enable goodbye messages','Send a message when someone leaves the server.')}
         <hr/>
         ${channelSelectField(server,'goodbyeChannelId','Goodbye Channel',s.goodbyeChannelId,'bye')}

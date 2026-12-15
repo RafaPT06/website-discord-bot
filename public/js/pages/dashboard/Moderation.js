@@ -1,3 +1,4 @@
+import { cardHeader, statusBadge } from '../../components/dashboardCards.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, channelSelectField, textareaField, saveBtn } from '../../components/forms.js';
 import { userAccessForm } from '../../components/accessList.js';
@@ -7,7 +8,7 @@ import { emptyState } from '../../components/feedback.js';
 export function renderModerationPage(server, s, { simulationPanel }) {
   return `<section class="dash-designer dash-moderation-layout" data-moderation-page>
     <form class="dash-card dash-form-card dash-moderation-settings" data-settings-form="moderation" data-guild-id="${escapeHtml(server.id)}">
-      <div class="dash-card-head"><div><span>Moderation</span><h2>Moderation Tools</h2><p>Configure warnings, filters and moderation controls used by the bot.</p></div><b class="status ${s.enabled?'enabled':''}">${s.enabled?'Enabled':'Disabled'}</b></div>
+      ${cardHeader("Moderation", "Moderation Tools", "Configure warnings, filters and moderation controls used by the bot.", statusBadge(s.enabled))}
       ${switchField('enabled',s.enabled,'Enable moderation tools','Turn on configurable moderation features.')}<hr/>
       ${channelSelectField(server,'modLogChannelId','Mod log channel',s.modLogChannelId ?? s.channel,'mod-logs')}
       ${switchField('warningsEnabled',s.warningsEnabled ?? s.warnings,'Warning system','Allow moderators to warn users.')}

@@ -11,10 +11,18 @@ async function getUserGuilds(session) {
   if (cache.has(key)) return cache.get(key).guilds;
   if (pending.has(key)) return pending.get(key);
   const request = (async () => {
-    const response = await fetch('https://discord.com/api/v10/users/@me/guilds', {
-      headers: { authorization: 'Bearer ' + token },
-      signal: AbortSignal.timeout(6500)
-    });
+    let response;
+    try {
+      response = await fetch('https://discord.com/api/v10/users/@me/guilds', {
+        headers: { authorization: 'Bearer ' + token },
+        signal: AbortSignal.timeout(6500)
+      });
+    } catch (error) {
+      if (error?.name === 'TimeoutError' || error?.name === 'AbortError') {
+        throw Object.assign(new Error('Discord permission check timed out.'), { statusCode: 504 });
+      }
+      throw error;
+    }
     const data = await response.json().catch(() => null);
     if (!response.ok) throw Object.assign(new Error(response.status === 429 ? 'Discord is rate limiting server permission checks. Wait a few seconds and try again.' : data?.message || 'Could not verify Discord server access.'), { statusCode: response.status });
     if (!Array.isArray(data)) throw Object.assign(new Error('Invalid Discord guild response.'), { statusCode: 502 });

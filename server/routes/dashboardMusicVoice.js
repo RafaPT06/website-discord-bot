@@ -1,38 +1,8 @@
 const express = require('express');
 const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
-const { readSession } = require('../authSession');
+const { requireAuth, requireGuildManager } = require('../middleware/access');
 
 const router = express.Router();
-const { getUserGuilds } = require('../services/discordGuilds');
-const MANAGE_GUILD = 0x20n;
-const ADMINISTRATOR = 0x8n;
-
-function requireAuth(req, res, next) {
-  const session = readSession(req);
-  if (!session?.user) return res.status(401).json({ ok: false, error: 'Login required.' });
-  req.musicSession = session;
-  next();
-}
-
-async function requireGuildManager(req, res, next) {
-  const guildId = String(req.params.guildId || '');
-  if (!/^\d{16,22}$/.test(guildId)) return res.status(400).json({ ok: false, error: 'Invalid server ID.' });
-  const ownerId = String(process.env.OWNER_ID || process.env.BOT_OWNER_ID || process.env.DASHBOARD_OWNER_ID || '');
-  if (ownerId && String(req.musicSession.user.id) === ownerId) return next();
-  if (!req.musicSession.accessToken) return res.status(401).json({ ok: false, error: 'Please log in again.' });
-  try {
-    const guilds = await getUserGuilds(req.musicSession);
-    const guild = Array.isArray(guilds) && guilds.find(item => String(item.id) === guildId);
-    const permissions = BigInt(guild?.permissions || '0');
-    if (!guild || !(permissions & MANAGE_GUILD) && !(permissions & ADMINISTRATOR)) {
-      return res.status(403).json({ ok: false, error: 'Manage Server permission is required.' });
-    }
-    next();
-  } catch (err) {
-    res.status(err.statusCode || 502).json({ ok: false, error: err.message || 'Could not verify Discord permissions.' });
-  }
-}
-
 function fail(res, err) {
   res.status(err.statusCode || 502).json({ ok: false, error: err.message || 'Bot API unavailable.', diagnostics: getBotApiDiagnostics() });
 }

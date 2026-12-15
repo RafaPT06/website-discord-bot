@@ -1,8 +1,6 @@
+import { infoRow } from '../../components/dashboardCards.js';
 import { escapeHtml, formatNumber } from '../../utils.js';
 
-function infoRow(label, value) {
-  return `<div class="dash-info-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`;
-}
 
 /** Server overview view; routing and simulation handlers remain in dashboard.js. */
 export function renderOverviewPage(server, { sectionPath, simulationPanel }) {

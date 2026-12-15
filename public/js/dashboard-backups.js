@@ -1,3 +1,4 @@
+import { cardHeader, statusBadge } from './components/dashboardCards.js';
 import { syncServerNavigation } from './components/serverNavigation.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
@@ -227,7 +228,7 @@ function statusPanel(settings, channels) {
   const channelName = channel?.name ? `#${String(channel.name).replace(/^#\s*/, '')}` : 'Not configured';
   return `<article class="dash-card backup-status-card">
     <span>Backup Status</span>
-    <div class="backup-status-head"><div><h2>${settings.enabled ? 'Scheduled backups active' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div><b class="status ${settings.enabled ? 'enabled' : 'disabled'}">${settings.enabled ? 'Enabled' : 'Disabled'}</b></div>
+    <div class="backup-status-head"><div><h2>${settings.enabled ? 'Scheduled backups active' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div>${statusBadge(settings.enabled, 'disabled')}</div>
     <div class="backup-timeline">
       <div><small>Destination</small><strong>${esc(channelName)}</strong></div>
       <div><small>Last backup</small><strong>${esc(formatDate(settings.lastSentAt))}</strong><span>${settings.lastSentAt ? esc(relativeDate(settings.lastSentAt)) : 'No backup has been sent yet.'}</span></div>
@@ -244,7 +245,7 @@ function pageMarkup(guildId, data, state) {
   return `<section class="dash-designer backups-layout" data-backups-page data-guild-id="${esc(guildId)}">
     ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>This is fake backup data. Demo mode never creates or sends database exports.</span></div>' : ''}
     <form class="dash-card dash-form-card" data-backups-form>
-      <div class="dash-card-head"><div><span>Database Backups</span><h2>Weekly backup delivery</h2><p>Keep a recent export of Meowz database tables in a private Discord channel.</p></div><b class="status ${settings.enabled ? 'enabled' : 'disabled'}">${settings.enabled ? 'Enabled' : 'Disabled'}</b></div>
+      ${cardHeader("Database Backups", "Weekly backup delivery", "Keep a recent export of Meowz database tables in a private Discord channel.", statusBadge(settings.enabled, 'disabled'))}
       <label class="dash-switch"><input type="checkbox" name="enabled" ${settings.enabled ? 'checked' : ''}><span></span><div><strong>Enable scheduled backups</strong><small>Send a new backup when the previous one is at least seven days old.</small></div></label>
       <hr>
       <label class="dash-field"><span>Backup Channel</span><select name="channelId">${channelOptions(data.channels, settings.channelId)}</select><small>Use a private text channel that Meowz can view and send files in.</small></label>

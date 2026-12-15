@@ -8,6 +8,10 @@ on:
       - 'public/**/*.js'
       - 'server/**/*.js'
       - 'scripts/css-audit.js'
+      - 'scripts/build-pages.js'
+      - 'scripts/test-access.js'
+      - 'scripts/test-dashboard-cards.mjs'
+      - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
   push:
@@ -19,6 +23,10 @@ on:
       - 'public/**/*.js'
       - 'server/**/*.js'
       - 'scripts/css-audit.js'
+      - 'scripts/build-pages.js'
+      - 'scripts/test-access.js'
+      - 'scripts/test-dashboard-cards.mjs'
+      - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
   workflow_dispatch:
@@ -42,6 +50,29 @@ jobs:
       - name: Check dashboard and server JavaScript
         run: |
           node --check server/app.js
+          node --check scripts/build-pages.js
+          node --input-type=module --check < public/js/components/dashboardCards.js
+          node --input-type=module --check < public/js/dashboard.js
+          node --input-type=module --check < public/js/dashboard-server-layout.js
+          node --input-type=module --check < public/js/pages/dashboard/Welcome.js
+          node --input-type=module --check < public/js/pages/dashboard/Leveling.js
+          node --input-type=module --check < public/js/pages/dashboard/Logs.js
+          node --input-type=module --check < public/js/pages/dashboard/Moderation.js
+          node --input-type=module --check < public/js/pages/dashboard/Overview.js
+          node --check scripts/test-dashboard-cards.mjs
+          node --check server/middleware/access.js
+          node --check server/routes/dashboardAvatarTracker.js
+          node --check server/routes/dashboardServerLayout.js
+          node --check server/routes/dashboardMusicVoice.js
+          node --check server/routes/dashboardSpotify.js
+          node --check server/routes/dashboardPreview.js
+          node --check server/routes/publicApi.js
+          node --check server/routes/ownerAdmin.js
+          node --check server/routes/ownerPuzzleLibrary.js
+          node --check server/routes/puzzleTools.js
+          node --check server/authSession.js
+          node --check server/services/discordGuilds.js
+          node --check scripts/test-access.js
           node --check server/routes/dashboardReliability.js
           node --check server/routes/dashboardRoles.js
           node --check server/routes/dashboardStarboard.js
@@ -60,6 +91,15 @@ jobs:
           node --input-type=module --check < public/js/components/dashboardDialog.js
           node --input-type=module --check < public/js/components/levelingRoleActions.js
           node --input-type=module --check < public/js/components/roleApi.js
+
+      - name: Test shared dashboard card components
+        run: node scripts/test-dashboard-cards.mjs
+
+      - name: Test website access controls
+        run: node scripts/test-access.js
+
+      - name: Verify generated page layouts
+        run: npm run check:pages
 
       - name: Audit stylesheets and references
         run: npm run audit:css

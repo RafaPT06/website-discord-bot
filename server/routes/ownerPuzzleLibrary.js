@@ -2,13 +2,12 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { readSession } = require('../authSession');
+const { getOwnerId: resolveOwnerId } = require('../middleware/access');
 
 const router = express.Router();
 const importerPath = path.join(__dirname, '..', 'assets', 'private-tools', 'puzzle-importer.html');
 
-function getOwnerId() {
-  return process.env.OWNER_ID || process.env.BOT_OWNER_ID || process.env.DASHBOARD_OWNER_ID || '861228909851705366';
-}
+const getOwnerId = () => resolveOwnerId({ legacyFallback: true, trim: false });
 
 function requireOwner(req, res, next) {
   const session = readSession(req);

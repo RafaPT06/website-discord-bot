@@ -1,16 +1,9 @@
 const express = require('express');
 const { requestBotApi, requestBotApiBuffer } = require('../api/botApi');
-const { readSession } = require('../authSession');
+const { requirePreviewAccess } = require('../middleware/access');
 
 const router = express.Router();
 
-function requirePreviewAccess(req, res, next) {
-  if (req.body?.demo === true) return next();
-  const session = readSession(req);
-  if (!session?.user) return res.status(401).json({ ok: false, error: 'Login required.' });
-  req.sessionData = session;
-  return next();
-}
 
 function guildIdFromRequest(req, payload = {}) {
   const direct = String(payload.guildId || payload.serverId || '').trim();

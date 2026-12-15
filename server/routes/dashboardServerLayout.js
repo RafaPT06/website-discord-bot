@@ -1,31 +1,9 @@
 const express = require('express');
 const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
-const { readSession } = require('../authSession');
+const { requireAuth, requireServerAccess } = require('../middleware/access');
 const { buildRestorePlan } = require('../services/serverLayoutRestorePlan');
 
 const router = express.Router();
-const { getUserGuilds } = require('../services/discordGuilds');
-const MANAGE_GUILD = 0x20n;
-const ADMINISTRATOR = 0x8n;
-
-function getOwnerId() { return String(process.env.OWNER_ID || process.env.BOT_OWNER_ID || process.env.DASHBOARD_OWNER_ID || '').trim(); }
-function isBotOwner(session) { const ownerId = getOwnerId(); return Boolean(ownerId && String(session?.user?.id || '') === ownerId); }
-function hasManageGuild(permissions) { try { const value = BigInt(permissions || '0'); return (value & ADMINISTRATOR) === ADMINISTRATOR || (value & MANAGE_GUILD) === MANAGE_GUILD; } catch { return false; } }
-function requireAuth(req, res, next) { const session = readSession(req); if (!session?.user) return res.status(401).json({ ok:false, error:'Login required.' }); req.sessionData=session; return next(); }
-async function requireServerAccess(req, res, next) {
-  const guildId = String(req.params.guildId || '').trim();
-  if (!/^\d{15,25}$/.test(guildId)) return res.status(400).json({ok:false,error:'Invalid Discord server ID.'});
-  if (isBotOwner(req.sessionData)) { req.guildId = guildId; return next(); }
-  try {
-    const guilds = await getUserGuilds(req.sessionData);
-    const guild = guilds.find(item => String(item.id) === guildId);
-    if (!guild || !hasManageGuild(guild.permissions)) return res.status(403).json({ok:false,error:'Manage Server permission is required.'});
-    req.guildId = guildId;
-    return next();
-  } catch (err) {
-    return res.status(err.statusCode || 502).json({ok:false,error:err.message || 'Could not verify Discord server access.'});
-  }
-}
 function apiError(res,err,fallback){return res.status(err.statusCode||502).json({ok:false,error:err.message||fallback,diagnostics:getBotApiDiagnostics()});}
 function normalizeSnapshotName(value){const name=String(value||'').trim().replace(/\s+/g,' ');if(!name)return null;if(name.length>80){const error=new Error('Snapshot name must be 80 characters or fewer.');error.statusCode=400;throw error;}return name;}
 function normalizeSnapshotReason(value){const reason=String(value||'').trim().replace(/\s+/g,' ');if(!reason)return null;if(reason.length>240){const error=new Error('Snapshot reason must be 240 characters or fewer.');error.statusCode=400;throw error;}return reason;}
