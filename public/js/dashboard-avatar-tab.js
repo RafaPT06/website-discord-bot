@@ -1,3 +1,4 @@
+import { fetchJson } from './api.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const SECTION = 'avatar-tracker';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -9,12 +10,8 @@ function nav() {
   mountFeatureNavigation(SECTION, guildId());
 }
 
-async function api(url, options = {}) {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: {'content-type':'application/json'} });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Error(data.error || 'Request failed (' + response.status + ')');
-  return data;
-}
+const api = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
+
 let channels = [];
 const options = selected => '<option value="">Choose channel</option>' + channels.map(c => '<option value="' + esc(c.id) + '" ' + (String(c.id) === String(selected) ? 'selected' : '') + '># ' + esc(c.name) + '</option>').join('');
 async function render() {

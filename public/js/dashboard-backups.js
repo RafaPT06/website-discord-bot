@@ -1,3 +1,4 @@
+import { fetchJson } from './api.js';
 import { cardHeader, statusBadge } from './components/dashboardCards.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 const BACKUPS_SECTION = 'backups';
@@ -92,27 +93,7 @@ function demoPayload() {
   };
 }
 
-async function getJson(url, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), Number(options.timeoutMs || 10000));
-  const { timeoutMs, ...fetchOptions } = options;
-  try {
-    const response = await fetch(url, {
-      cache: 'no-store',
-      headers: { 'content-type': 'application/json', ...(fetchOptions.headers || {}) },
-      ...fetchOptions,
-      signal: controller.signal,
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(data?.error || `Request failed with ${response.status}`);
-    return data;
-  } catch (err) {
-    if (err?.name === 'AbortError') throw new Error('Request timed out. Try again.');
-    throw err;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const getJson = (url, options = {}) => fetchJson(url, { timeoutMs: 10000, ...options });
 
 async function loadBackups(guildId) {
   if (loadedByGuild.has(guildId)) return loadedByGuild.get(guildId);

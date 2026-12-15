@@ -1,7 +1,7 @@
 import { cardHeader, statusBadge, infoRow } from './components/dashboardCards.js';
 import { mountFeatureNavigation, syncServerNavigation } from './components/serverNavigation.js';
 import { switchField } from './components/forms.js';
-import { getDashboardServer } from './api.js';
+import { fetchJson, getDashboardServer } from './api.js';
 const STARBOARD_SECTION = 'starboard';
 const draftByGuild = new Map();
 const loadedByGuild = new Map();
@@ -76,23 +76,7 @@ function demoPayload() {
   };
 }
 
-async function getJson(url, options = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
-  try {
-    const response = await fetch(url, {
-      cache: 'no-store',
-      headers: { 'content-type': 'application/json' },
-      ...options,
-      signal: controller.signal,
-    });
-    const data = await response.json().catch(() => null);
-    if (!response.ok) throw new Error(data?.error || `Request failed with ${response.status}`);
-    return data;
-  } finally {
-    clearTimeout(timeout);
-  }
-}
+const getJson = (url, options = {}) => fetchJson(url, { timeoutMs: 9000, ...options });
 
 async function loadStarboard(guildId) {
   if (loadedByGuild.has(guildId)) return loadedByGuild.get(guildId);

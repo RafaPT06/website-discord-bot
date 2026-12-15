@@ -2,8 +2,8 @@ import { DEMO_BOT_STATS, DEMO_DASHBOARD, DEMO_IMAGE_ACCESS, DEMO_MODERATION_ACCE
 
 const memoryCache = new Map();
 
-async function fetchJson(url, options = {}) {
-  const { cacheKey, cacheMs = 0, timeoutMs = 15000, ...fetchOptions } = options;
+export async function fetchJson(url, options = {}) {
+  const { cacheKey, cacheMs = 0, timeoutMs = 15000, headers, signal, ...fetchOptions } = options;
   if (cacheKey && cacheMs > 0) {
     const cached = memoryCache.get(cacheKey);
     if (cached && Date.now() - cached.at < cacheMs) return cached.data;
@@ -14,22 +14,30 @@ async function fetchJson(url, options = {}) {
     ? setTimeout(() => controller.abort(), Number(timeoutMs))
     : null;
 
-  let response;
+  const requestHeaders = new Headers(headers);
+  if (!requestHeaders.has('content-type')) requestHeaders.set('content-type', 'application/json');
+  let response, data;
+  const abort = () => controller.abort(signal.reason);
+  if (signal?.aborted) abort();
+  else signal?.addEventListener('abort', abort, { once: true });
   try {
     response = await fetch(url, {
       cache: 'no-store',
-      headers: { 'content-type': 'application/json', ...(fetchOptions.headers || {}) },
       ...fetchOptions,
-      signal: fetchOptions.signal || controller.signal,
+      headers: requestHeaders,
+      signal: controller.signal,
+    });
+    data = await response.json().catch(error => {
+      if (controller.signal.aborted || error?.name === 'AbortError') throw error;
+      return null;
     });
   } catch (err) {
-    if (err?.name === 'AbortError') throw new Error('Request timed out. Try again in a few seconds.');
+    if (controller.signal.aborted || err?.name === 'AbortError') throw new Error('Request timed out or was cancelled. Try again in a few seconds.');
     throw err;
   } finally {
     if (timeout) clearTimeout(timeout);
+    signal?.removeEventListener('abort', abort);
   }
-
-  const data = await response.json().catch(() => null);
 
   if (!response.ok || data?.ok === false || data === null) {
     const error = new Error(data?.error || (response.ok ? 'The API returned an unsuccessful or invalid response.' : `Request failed with ${response.status}`));

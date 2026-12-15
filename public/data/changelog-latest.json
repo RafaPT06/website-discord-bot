@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared dashboard API client",
+    "items": [
+      "Reused the existing JSON API client across Starboard, Backups, Avatar Tracker, Server Layout and Music & Voice instead of maintaining separate request implementations.",
+      "Applied consistent response validation, cancellation, timeout handling and API diagnostics, including timeouts while reading response bodies.",
+      "Retained feature-specific caches, draft state and read-only demo behavior; added API client regression tests."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared feature tab navigation",
     "items": [
       "Reused one navigation component for Starboard, Backups, Avatar Tracker, Server Layout and Music & Voice across desktop tabs, sidebars and mobile drawers.",

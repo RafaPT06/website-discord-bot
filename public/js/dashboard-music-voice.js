@@ -1,3 +1,4 @@
+import { fetchJson } from './api.js';
 import { mountFeatureNavigation } from './components/serverNavigation.js';
 const SECTION = 'music-voice';
 const cache = new Map();
@@ -15,12 +16,8 @@ const demoState = () => ({ channels: [
   { id:'demo-afk', name:'AFK', joinable:false, full:false },
 ], voice:{ connected:false, channelId:null, status:'disconnected' } });
 
-async function request(url, options) {
-  const response = await fetch(url, { cache:'no-store', headers:{ 'content-type':'application/json' }, ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok || data.ok === false) throw new Error(data.error || 'Request failed (' + response.status + ')');
-  return data;
-}
+const request = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
+
 function ensureNav() {
   mountFeatureNavigation(SECTION, guildId());
 }
