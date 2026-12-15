@@ -7,7 +7,7 @@ function breadcrumbItems({ dashboardHref, serverHref, serverName, active, rootLa
 }
 
 export function renderDashboardBreadcrumb({ dashboardHref, serverHref, serverName, active }) {
-  return `<div class="dash-mobile-breadcrumb">${breadcrumbItems({ dashboardHref, serverHref, serverName, active, rootLabel: 'Dashboard' })}</div>`;
+  return `<nav class="dash-mobile-breadcrumb" aria-label="Dashboard breadcrumb">${breadcrumbItems({ dashboardHref, serverHref, serverName, active, rootLabel: 'Dashboard' })}</nav>`;
 }
 
 /**

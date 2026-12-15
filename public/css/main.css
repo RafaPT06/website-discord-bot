@@ -4027,7 +4027,6 @@ body.menu-open { overflow: hidden !important; }
     grid-template-columns: 1fr;
   }
 }
-.dash-mobile-breadcrumb { display: none; }
 .dash-drawer-group { display: grid; gap: 8px; }
 .dash-drawer-group + .dash-drawer-group { padding-top: 10px; border-top: 1px solid rgba(255,255,255,.08); }
 .dash-drawer-group small { color: rgba(255,255,255,.55); text-transform: uppercase; letter-spacing: .14em; font-weight: 900; font-size: .72rem; padding: 0 4px; }
@@ -4062,27 +4061,6 @@ body.menu-open { overflow: hidden !important; }
   body.dash-drawer-open .dash-content {
     filter: none !important;
     opacity: 1 !important;
-  }
-  .dash-mobile-breadcrumb {
-    width: min(100% - 24px, 760px);
-    margin: 12px auto 0;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 34px;
-    padding: 0 4px;
-    color: rgba(255,255,255,.58);
-    font-weight: 850;
-    overflow: hidden;
-  }
-  .dash-mobile-breadcrumb a,
-  .dash-mobile-breadcrumb strong {
-    min-width: 0;
-    color: rgba(255,255,255,.78);
-    text-decoration: none;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
   }
   .dash-content { padding-top: 18px !important; }
   .dash-settings-page { grid-template-columns: 1fr; }
@@ -4169,7 +4147,6 @@ body.menu-open { overflow: hidden !important; }
   .dash-main { min-width: 0; }
   .dash-shell { display: block !important; }
   .dash-topbar { display: none !important; }
-  .dash-mobile-breadcrumb { display: flex !important; gap: 8px; margin: 0 0 18px; font-weight: 800; }
 }
 
 /* ===== Global menu auth visibility fix 2026-07-05 =====
@@ -4457,11 +4434,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   }
   .dash-content {
     padding-top: 8px !important;
-  }
-  .dash-mobile-breadcrumb {
-    margin: 0 0 10px !important;
-    min-height: 28px !important;
-    font-size: .82rem !important;
   }
   .dash-server-icon,
   .dash-list-icon {
@@ -5455,7 +5427,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   /* Mobile dashboard density after drawer fix */
   .dashboard-app-root { padding-top: clamp(.75rem, 2.2dvh, 1.2rem) !important; }
   .dash-content { width: min(100% - clamp(1rem, 4vw, 1.35rem), 52rem) !important; padding-top: clamp(.45rem, 1.5dvh, .75rem) !important; }
-  .dash-mobile-breadcrumb { min-height: 1.65rem !important; margin: 0 0 clamp(.55rem, 1.4dvh, .85rem) !important; font-size: clamp(.78rem, 3vw, .86rem) !important; }
   .dash-server-icon { width: clamp(2.7rem, 11vw, 3.25rem) !important; height: clamp(2.7rem, 11vw, 3.25rem) !important; border-radius: clamp(.75rem, 3vw, 1rem) !important; }
   .dash-card p { font-size: clamp(.86rem, 3.2vw, .94rem) !important; line-height: 1.45 !important; }
   .dash-tabs { margin: 0 calc(-1 * clamp(.35rem, 1.5vw, .6rem)) clamp(.7rem, 1.6dvh, .95rem) !important; padding: 0 clamp(.35rem, 1.5vw, .6rem) clamp(.35rem, 1dvh, .55rem) !important; gap: clamp(.35rem, 1.2vw, .5rem) !important; }
