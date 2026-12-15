@@ -635,3 +635,97 @@ test('Dashboard cards share neutral surfaces, geometry and heading tokens', asyn
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Dashboard controls share geometry and monochrome interaction states', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const controlStyle = el => {
+    const css = getComputedStyle(el);
+    return {
+      radius: css.borderTopLeftRadius,
+      minHeight: css.minHeight,
+      height: el.getBoundingClientRect().height,
+      background: css.backgroundColor,
+      image: css.backgroundImage,
+      border: css.borderTopColor,
+      cursor: css.cursor,
+      outline: css.outlineStyle,
+    };
+  };
+  const expectedHeight = () => page.evaluate(() => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'height:var(--mz-control-height);position:absolute;visibility:hidden';
+    document.body.append(probe);
+    const height = getComputedStyle(probe).height;
+    probe.remove();
+    return height;
+  });
+  const geometry = async (control, height) => {
+    await expect(control).toBeVisible();
+    const actual = await control.evaluate(controlStyle);
+    expect(actual.radius).toBe('12px');
+    expect(actual.minHeight).toBe(height);
+    expect(actual.height).toBeGreaterThanOrEqual(parseFloat(height) - .5);
+    expect(actual.image).toBe('none');
+    return actual;
+  };
+
+  await page.goto(base + '#starboard');
+  const field = page.locator('[data-starboard-form] input[name="emoji"]');
+  const native = page.locator('[data-starboard-form] select[name="channelId"]');
+  const trigger = page.locator('[data-starboard-form] [data-meowz-select-trigger]').first();
+  const height = await expectedHeight();
+  expect(height).toBe(await page.evaluate(() => innerWidth <= 720 ? '44px' : '48px'));
+  expect((await geometry(field, height)).background).toBe('rgb(24, 24, 24)');
+  expect((await geometry(trigger, height)).background).toBe('rgb(24, 24, 24)');
+  expect(await native.evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(1);
+  // Mouse hover and keyboard focus should use the shared monochrome tokens.
+  await field.hover();
+  await expect.poll(async () => (await field.evaluate(controlStyle)).border).toBe('rgb(95, 95, 95)');
+  await field.focus();
+  await expect.poll(async () => (await field.evaluate(controlStyle)).border).toBe('rgb(160, 160, 160)');
+  await field.evaluate(el => el.blur());
+  // One real draft bar, not a synthetic set of buttons.
+  await page.locator('[data-starboard-form] input[name="enabled"]').evaluate(el => {
+    el.checked = !el.checked;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  const bar = page.locator('[data-global-save-bar]');
+  const primary = bar.locator('[data-save-drafts]');
+  const secondary = bar.locator('[data-discard-drafts]');
+  await page.mouse.move(0, 0);
+  expect((await geometry(primary, height)).background).toBe('rgb(160, 160, 160)');
+  expect((await geometry(secondary, height)).background).toBe('rgb(28, 28, 28)');
+  await primary.hover();
+  await expect.poll(async () => (await primary.evaluate(controlStyle)).background).toBe('rgb(200, 200, 200)');
+  await primary.evaluate(el => el.disabled = true);
+  const disabled = await geometry(primary, height);
+  expect(disabled.background).toBe('rgb(28, 28, 28)');
+  expect(disabled.cursor).toBe('not-allowed');
+  await secondary.evaluate(el => el.click());
+  await expect(bar).toHaveCount(0);
+
+  await page.goto(base + '#welcome');
+  const textarea = page.locator('textarea[name="welcomeMessage"]');
+  await expect(textarea).toBeVisible();
+  expect(await textarea.evaluate(el => {
+    const css = getComputedStyle(el);
+    return [css.borderTopLeftRadius, css.minHeight, css.resize, css.backgroundColor];
+  })).toEqual(['12px', height === '44px' ? '112px' : '128px', 'vertical', 'rgb(24, 24, 24)']);
+  const variable = page.locator('.dash-variable-row button').first();
+  await expect(variable).toBeVisible();
+  expect((await variable.evaluate(controlStyle)).minHeight).toBe('32px');
+
+  await page.goto(base + '#music-voice');
+  const musicPrimary = page.locator('[data-player-queue]');
+  const musicSecondary = page.locator('[data-player-refresh]');
+  await geometry(musicPrimary, height);
+  await geometry(musicSecondary, height);
+  expect((await geometry(page.locator('[data-player-track] + [data-meowz-select] [data-meowz-select-trigger]'), height)).background).toBe('rgb(24, 24, 24)');
+  await page.goto(base + '#avatar-tracker');
+  const disabledField = page.locator('[data-avatar-page] input[name="user"]');
+  await expect(disabledField).toBeDisabled();
+  expect((await geometry(disabledField, height)).cursor).toBe('not-allowed');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

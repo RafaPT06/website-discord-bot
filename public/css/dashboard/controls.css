@@ -1,34 +1,62 @@
-/* Dashboard controls: reusable styling shared by all settings tabs. */
-body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field textarea, .dash-field select, .music-voice-card select, .music-spotify-search-row input, .meowz-select-trigger, .meowz-select-search input) {
+/* Dashboard controls: reusable fields, action buttons and interaction states.
+ * Geometry is shared through design-system.css. Feature CSS owns layout only.
+ * Exclude native selects enhanced by customSelect.js so their hidden geometry
+ * never inherits visible field dimensions.
+ */
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger) {
+  min-width: 0;
+  max-width: 100%;
   background: var(--mz-field);
-  background-image: none;
   border: 1px solid var(--mz-border);
   border-radius: var(--mz-radius);
   color: var(--mz-text);
   box-shadow: none;
   font: inherit;
+  font-size: var(--mz-control-font-size);
+  line-height: 1.25;
   transition: border-color .15s ease, background-color .15s ease;
 }
-body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field textarea, .dash-field select, .music-voice-card select, .music-spotify-search-row input, .meowz-select-trigger):hover:not(:disabled) {
-  border-color: #5f5f5f;
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .meowz-select-trigger) {
+  min-height: var(--mz-control-height);
+  padding: .5rem var(--mz-control-padding-inline);
+}
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .dash-field textarea, .meowz-select-search input) {
+  width: 100%;
+}
+body.dashboard-app-body .dash-field textarea {
+  min-height: var(--mz-textarea-height);
+  padding: var(--mz-control-padding-inline);
+  line-height: 1.45;
+  resize: vertical;
+}
+body.dashboard-app-body .meowz-select .meowz-select-trigger {
+  padding-block: .25rem;
+  font-weight: 600;
+}
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger):hover:not(:disabled, :focus) {
+  border-color: var(--mz-control-hover-border);
   filter: none;
   transform: none;
 }
-body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field textarea, .dash-field select, .music-voice-card select, .music-spotify-search-row input, .meowz-select-trigger):focus-visible,
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger):focus {
+  border-color: var(--mz-accent);
+  box-shadow: none;
+}
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger):focus-visible,
 body.dashboard-app-body .meowz-select.is-open .meowz-select-trigger {
   outline: 2px solid var(--mz-accent);
   outline-offset: 1px;
   border-color: var(--mz-accent);
   box-shadow: none;
 }
-body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field textarea, .dash-field select, .music-voice-card select, .music-spotify-search-row input)::placeholder {
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field textarea, .music-spotify-search-row input, .meowz-select-search input)::placeholder {
   color: var(--mz-muted);
   opacity: .75;
 }
-body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field textarea, .dash-field select, .music-voice-card select, .music-spotify-search-row input):disabled,
-body.dashboard-app-body .meowz-select-trigger:disabled {
+body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=checkbox], [type=radio], [type=range], [type=color], [type=file])), .dash-field select:not(:where(.meowz-native-select)), .music-voice-card select:not(:where(.meowz-native-select)), .music-spotify-search-row input, .meowz-select-search input, .dash-field textarea, .meowz-select-trigger):disabled {
   opacity: .55;
   cursor: not-allowed;
+  transform: none;
 }
 body.dashboard-app-body .meowz-select-leading {
   border-color: var(--mz-border);
@@ -50,8 +78,8 @@ body.dashboard-app-body .meowz-select-menu-head strong {
 body.dashboard-app-body .meowz-select-option {
   color: var(--mz-muted);
 }
-body.dashboard-app-body .meowz-select-option:is(:hover, :focus-visible) {
-  background: #313131;
+body.dashboard-app-body .meowz-select-option:is(:hover, :focus-visible):not(:disabled) {
+  background: var(--mz-control-hover-bg);
   border-color: var(--mz-border);
   color: var(--mz-text);
 }
@@ -65,9 +93,22 @@ body.dashboard-app-body .meowz-select-option.is-selected .meowz-select-check {
   border-color: var(--mz-focus);
   color: var(--mz-accent);
 }
+/* Primary and secondary actions use identical geometry, including the save bar. */
+body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-btn, .dash-secondary-btn) {
+  appearance: none;
+  border-radius: var(--mz-radius);
+  border: 1px solid var(--mz-border);
+  min-height: var(--mz-control-height);
+  padding: .5rem var(--mz-control-padding-inline);
+  font: inherit;
+  font-size: var(--mz-control-button-size);
+  line-height: 1.25;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
 body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-btn, .btn-primary) {
   background: var(--mz-accent);
-  background-image: none;
   border-color: var(--mz-accent);
   color: var(--mz-accent-text);
   box-shadow: none;
@@ -79,25 +120,36 @@ body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-b
 }
 body.dashboard-app-body :is(.dash-secondary-btn, .dash-variable-row button) {
   background: var(--mz-raised);
-  background-image: none;
   border: 1px solid var(--mz-border);
   color: var(--mz-text);
   box-shadow: none;
 }
 body.dashboard-app-body :is(.dash-secondary-btn, .dash-variable-row button):hover:not(:disabled) {
-  background: #313131;
-  border-color: #5f5f5f;
+  background: var(--mz-control-hover-bg);
+  border-color: var(--mz-control-hover-border);
+}
+body.dashboard-app-body .dash-variable-row button {
+  min-height: var(--mz-compact-control-height);
+  padding: .25rem .625rem;
+  border-radius: var(--mz-radius);
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+body.dashboard-app-body button:is(.dash-primary-btn, .dash-secondary-btn, .dash-save-btn, .dash-primary-small, .dash-variable-row button):disabled {
+  background: var(--mz-raised);
+  color: var(--mz-muted);
+  border-color: var(--mz-border);
+  opacity: .65;
+  box-shadow: none;
+  cursor: not-allowed;
+  transform: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  body.dashboard-app-body :is(.meowz-select-trigger, .meowz-select-option, .dash-save-btn) {
+  body.dashboard-app-body :is(input, textarea, select, .meowz-select-trigger, .meowz-select-option, .dash-save-btn, .dash-primary-small, .dash-primary-btn, .dash-secondary-btn) {
     transition: none;
   }
-}
-
-body.dashboard-app-body :is(.dash-field input:not([type=hidden]):not([type=checkbox]), .dash-field select, .music-voice-card select, .music-spotify-search-row input, .meowz-select-trigger) {
-  min-width: 0;
-  max-width: 100%;
-  min-height: var(--mz-control-height);
 }
 
 /* Shared settings form rhythm and visible keyboard focus for custom switches. */
@@ -111,30 +163,3 @@ body.dashboard-app-body .dash-switch input:focus-visible + i { outline: 2px soli
 body.dashboard-app-body .dash-switch input:checked + i { background: var(--mz-accent) !important; }
 body.dashboard-app-body .dash-switch input:disabled + i { opacity: .55; }
 body.dashboard-app-body .dash-tab-content .dash-variable-row > div { display: flex; flex-wrap: wrap; gap: .4rem; }
-body.dashboard-app-body .dash-tab-content .dash-field textarea { resize: vertical; min-height: 7rem !important; }
-
-/* Shared action geometry, independent of enabled/disabled state. */
-body.dashboard-app-body button:is(.dash-primary-btn,.dash-secondary-btn) {
-  appearance: none;
-  border-radius: var(--mz-radius);
-  border: 1px solid var(--mz-border);
-  min-height: var(--mz-control-height);
-  padding: .65rem 1rem;
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-body.dashboard-app-body button.dash-primary-btn {
-  border-color: var(--mz-accent);
-}
-body.dashboard-app-body button:is(.dash-primary-btn,.dash-secondary-btn,.dash-save-btn,.dash-primary-small):disabled {
-  background: var(--mz-raised) !important;
-  color: var(--mz-muted) !important;
-  border: 1px solid var(--mz-border) !important;
-  border-radius: var(--mz-radius) !important;
-  min-height: var(--mz-control-height);
-  opacity: .65;
-  box-shadow: none !important;
-  cursor: not-allowed;
-  transform: none;
-}
