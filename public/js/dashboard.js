@@ -1,3 +1,4 @@
+import { cardHeader, countBadge } from './components/dashboardCards.js';
 import { syncServerNavigation } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
@@ -628,8 +629,8 @@ function dashboardHomeContent(data) {
       ${data.isOwner ? `<div class="dash-owner-inline">${ownerToggle()}</div>` : ''}
     </section>
     <section id="servers" class="dash-grid two">
-      <article class="dash-card"><div class="dash-card-head"><div><span>Servers with Meowz</span><h2>${viewMode === 'owner' ? 'All installed servers' : 'Manage installed servers'}</h2><p>Choose a server to open its settings.</p></div><b>${installed.length} server${installed.length === 1 ? '' : 's'}</b></div><div class="dash-list">${installed.length ? installed.map((s) => serverRow(s, 'installed')).join('') : emptyState('No installed servers found.', 'Servers visible in this mode will appear here.')}</div></article>
-      <article class="dash-card"><div class="dash-card-head"><div><span>Available servers</span><h2>Invite Meowz</h2><p>Servers where you can add Meowz will appear here.</p></div><b>${available.length} server${available.length === 1 ? '' : 's'}</b></div><div class="dash-list">${available.length ? available.map((s) => serverRow(s, 'available')).join('') : emptyState('No available servers found.', 'Meowz is already installed in all servers available to this view.')}</div></article>
+      <article class="dash-card">${cardHeader("Servers with Meowz", viewMode === 'owner' ? 'All installed servers' : 'Manage installed servers', "Choose a server to open its settings.", countBadge(`${installed.length} server${installed.length === 1 ? '' : 's'}`))}<div class="dash-list">${installed.length ? installed.map((s) => serverRow(s, 'installed')).join('') : emptyState('No installed servers found.', 'Servers visible in this mode will appear here.')}</div></article>
+      <article class="dash-card">${cardHeader("Available servers", "Invite Meowz", "Servers where you can add Meowz will appear here.", countBadge(`${available.length} server${available.length === 1 ? '' : 's'}`))}<div class="dash-list">${available.length ? available.map((s) => serverRow(s, 'available')).join('') : emptyState('No available servers found.', 'Meowz is already installed in all servers available to this view.')}</div></article>
     </section>`;
 }
 async function renderDashboardHome() {
@@ -660,7 +661,6 @@ function serverHeader(server, active) {
   const tabs = [['overview','Overview'],['welcome','Welcome / Goodbye'],['leveling','Leveling'],['ai-image-access','AI Image Access'],['logs','Logs'],['moderation','Moderation']];
   return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div><span>Server Dashboard</span><h1>${escapeHtml(server.name)}</h1><p>Manage Meowz features for this server.</p>${pillRow(server)}</div></section><nav class="dash-tabs">${tabs.map(([key,label]) => `<a class="${key===active?'is-active':''}" href="${escapeHtml(sectionPath(server,key))}">${escapeHtml(label)}</a>`).join('')}</nav>`;
 }
-function infoRow(label, value) { return `<div class="dash-info-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(String(value))}</strong></div>`; }
 
 function overviewPage(server) {
   return renderOverviewPage(server, { sectionPath, simulationPanel });
