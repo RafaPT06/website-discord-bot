@@ -112,6 +112,59 @@ test('Server switcher uses fake demo servers and stays within the viewport', asy
   expect(writes).toEqual([]);
 });
 
+test('Compact mobile dashboard context keeps the server menu usable', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#logs');
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  const context = page.locator('.dash-mobile-context');
+  if (page.viewportSize().width > 980) {
+    await expect(context).toBeHidden();
+    return;
+  }
+  const breadcrumb = context.getByRole('navigation', { name: 'Dashboard breadcrumb' });
+  const trigger = context.locator('[data-compact-server-switcher]');
+  const check = async () => {
+    await expect(context).toBeVisible();
+    await expect(breadcrumb).toBeVisible();
+    await expect(trigger).toBeVisible();
+    const [crumbBounds, triggerBounds] = await Promise.all([breadcrumb.boundingBox(), trigger.boundingBox()]);
+    expect(Math.abs((crumbBounds.y + crumbBounds.height / 2) - (triggerBounds.y + triggerBounds.height / 2))).toBeLessThan(2);
+    expect(crumbBounds.x + crumbBounds.width).toBeLessThanOrEqual(triggerBounds.x + 1);
+    expect(triggerBounds.height).toBeGreaterThanOrEqual(44);
+    await trigger.click();
+    const menu = context.locator('[data-server-switcher-menu]:visible');
+    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(4);
+    const bounds = await menu.boundingBox();
+    expect(bounds.x).toBeGreaterThanOrEqual(-1);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
+    expect(bounds.width).toBeGreaterThan(triggerBounds.width);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await page.screenshot({ path: test.info().outputPath(`compact-server-menu-${page.viewportSize().width}.png`), animations: 'disabled' });
+    await page.keyboard.press('Escape');
+    await expect(menu).toHaveCount(0);
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  };
+  await check();
+  if (page.viewportSize().width <= 520) {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await check();
+  }
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toBeHidden();
+  await page.evaluate(() => { location.hash = 'logs'; });
+  await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toHaveText('Logs');
+  await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toBeVisible();
+  await trigger.click();
+  await context.locator('[data-server-id="demo-auu"]').click();
+  await expect(page).toHaveURL(/demo\/server\/demo-auu#overview$/);
+  await expect(page.locator('[data-dashboard-server-shell="demo-auu"]')).toBeVisible();
+  await page.goto('/demo/dashboard');
+  await expect(context).toBeVisible();
+  await expect(context.locator('[data-compact-server-switcher]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('Mobile navigation surface has a bounded scroll area', async ({ page }) => {
   await isolate(page);
   await page.goto(base + '#logs');

@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Compact mobile dashboard navigation",
+    "items": [
+      "Placed the dashboard breadcrumb and server switcher in a single responsive context row in the shared dashboard layout, keeping the desktop sidebar unchanged.",
+      "Consolidated competing breadcrumb styles into one navigation stylesheet, retained full-width server selection on narrow screens, and exposed the switcher’s expanded state.",
+      "Added responsive checks for row alignment, viewport bounds, menu dismissal, and read-only demo behavior."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Shared dashboard headings and status indicators",
     "items": [
       "Reused escaped heading markup for dashboard home, account settings, server identity, Music & Voice and Server Layout, with responsive page and feature title tokens.",

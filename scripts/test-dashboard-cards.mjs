@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { cardHeader, headingCopy, statusBadge, updateStatusBadge, countBadge, infoRow } from '../public/js/components/dashboardCards.js';
+import { renderDashboardShell } from '../public/js/layouts/dashboardShell.js';
+import { renderDashboardBreadcrumb } from '../public/js/components/dashboardHeader.js';
 
 assert.equal(statusBadge(true), '<b class="status enabled">Enabled</b>');
 assert.equal(statusBadge(false), '<b class="status disabled">Disabled</b>');
@@ -25,4 +27,14 @@ assert.ok(safe.includes('&lt;img'));
 assert.ok(!infoRow(malicious, malicious).includes('<img'));
 const action = '<button type="button" data-refresh-layout>Refresh</button>';
 assert.ok(cardHeader('Layout', 'Snapshots', 'Compare', action).includes(action));
+const crumb = renderDashboardBreadcrumb({ dashboardHref: '/demo/dashboard', serverHref: '/demo/server/demo-id', serverName: malicious, active: 'Overview' });
+assert.ok(crumb.startsWith('<nav class="dash-mobile-breadcrumb" aria-label="Dashboard breadcrumb">'));
+assert.ok(!crumb.includes('<img'));
+assert.ok(crumb.includes('data-dashboard-active-crumb hidden'));
+const slots = { dashboardHref: '/demo/dashboard', serverCard: '', navigation: '', topbar: '', breadcrumb: crumb, content: '<section>Content</section>' };
+const serverShell = renderDashboardShell({ ...slots, serverId: 'demo-id' });
+assert.match(serverShell, /<div class="dash-mobile-context">\s*<nav[\s\S]*?<\/nav>\s*<div class="dash-compact-switcher">/);
+assert.ok(serverShell.includes('data-compact-server-switcher aria-haspopup="dialog" aria-expanded="false"'));
+assert.equal((serverShell.match(/data-compact-server-switcher/g) || []).length, 1);
+assert.ok(!renderDashboardShell(slots).includes('data-compact-server-switcher'));
 console.log('Shared dashboard card component tests passed');
