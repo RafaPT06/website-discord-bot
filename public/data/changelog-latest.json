@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-15",
+    "title": "Shared dashboard feature rendering",
+    "items": [
+      "Moved Starboard and Backups navigation, loading, retry and page rendering into one reusable feature controller with a shared DOM observer.",
+      "Coalesced pending requests, scoped failures to the current server and protected the active dashboard from stale responses and replaced shells.",
+      "Preserved cached settings, unsaved drafts, feature layouts and read-only demo behavior; added lifecycle and navigation regression tests."
+    ]
+  },
+  {
+    "date": "2026-12-15",
     "title": "Unified dashboard draft and save handling",
     "items": [
       "Moved Starboard and Backups draft tracking into shared per-server utilities and connected both to one dashboard-owned Save Changes and Discard bar.",
