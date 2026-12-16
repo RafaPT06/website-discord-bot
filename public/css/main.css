@@ -7399,12 +7399,6 @@ body.dashboard-app-body [data-server-detail],
 body.dashboard-app-body [data-server-detail-content] {
   min-height: inherit;
 }
-.dash-welcome-layout {
-  grid-template-columns: minmax(28rem, 1.08fr) minmax(25rem, .92fr) !important;
-  align-items: start !important;
-}
-.dash-welcome-settings-stack,
-.dash-welcome-preview-column,
 .dash-section-stack {
   min-width: 0;
   display: grid;
@@ -7414,17 +7408,6 @@ body.dashboard-app-body [data-server-detail-content] {
   position: sticky;
   top: clamp(.75rem, 2vw, 1.25rem);
   align-self: start;
-}
-.dash-welcome-preview-column .dash-preview,
-.dash-welcome-preview-column .dash-simulation-card {
-  margin: 0 !important;
-}
-.dash-welcome-preview-column .dash-discord-stack {
-  gap: clamp(1rem, 2vw, 1.25rem);
-}
-.dash-welcome-preview-column .dash-live-preview {
-  width: 100%;
-  max-width: 34rem;
 }
 .dash-simulation-card {
   overflow: hidden;
@@ -7474,9 +7457,6 @@ body.dashboard-app-body [data-server-detail-content] {
   }
 }
 @media (max-width: 1050px) {
-  .dash-welcome-layout {
-    grid-template-columns: 1fr !important;
-  }
   .dash-sticky-column {
     position: static;
   }

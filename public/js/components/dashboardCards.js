@@ -38,3 +38,8 @@ export function serverIcon(server, className = 'dash-server-icon') {
   const letter = String(server?.name || 'M').trim().charAt(0).toUpperCase() || 'M';
   return `<span class="${name} ${name}-fallback" aria-hidden="true">${escapeHtml(letter)}</span>`;
 }
+
+/** Pairs related cards in reading order; the shared layout adapts to content width. */
+export function editorPair(primary, companion) {
+  return `<div class="dash-editor-pair">${primary}${companion}</div>`;
+}

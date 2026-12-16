@@ -228,3 +228,58 @@ body.dashboard-app-body .dash-tab-content .dash-log-status-grid { grid-template-
 body.dashboard-app-body .dash-tab-content .dash-log-status { display: flex; flex-wrap: wrap; gap: .5rem; }
 body.dashboard-app-body .dash-tab-content .dash-log-status span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; flex: 1 1 6rem; }
 body.dashboard-app-body .dash-tab-content .dash-log-status strong { flex: 0 0 auto; }
+
+/* Shared settings / preview rows. The DOM follows the edit-then-preview reading
+   order on small screens; a wide content area presents the related cards side by side. */
+body.dashboard-app-body :is(.dash-feature-editor, .dash-editor-pair) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  align-items: start;
+  min-width: 0;
+  gap: var(--mz-card-gap);
+}
+@container (min-width: 52rem) {
+  body.dashboard-app-body .dash-editor-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+body.dashboard-app-body .dash-editor-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .75rem;
+  min-width: 0;
+}
+body.dashboard-app-body .dash-editor-preview {
+  position: static;
+  min-width: 0;
+}
+body.dashboard-app-body .dash-editor-preview .dash-discord-message {
+  margin-top: .5rem;
+  opacity: 1;
+}
+body.dashboard-app-body .dash-editor-preview .msg-head { flex-wrap: wrap; }
+body.dashboard-app-body .dash-editor-preview .msg-head small { overflow-wrap: anywhere; min-width: 0; }
+body.dashboard-app-body .dash-editor-preview [data-preview-message] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: .35rem 0 0;
+}
+body.dashboard-app-body .dash-feature-editor > .dash-simulation-card {
+  --dash-simulation-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+body.dashboard-app-body .dash-feature-editor > .dash-simulation-card .dash-simulation-actions {
+  max-width: 32rem;
+}
+body.dashboard-app-body .dash-reward-card .dash-role-table-head {
+  padding: 0 0 .75rem;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--mz-border);
+  background: transparent;
+}
+body.dashboard-app-body .dash-reward-card .dash-role-table-head h2 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--mz-card-title-size);
+}

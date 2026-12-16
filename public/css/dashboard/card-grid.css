@@ -45,9 +45,8 @@ body.dashboard-app-body :is(.dash-grid, .dash-settings-page) > .dash-card {
 body.dashboard-app-body .dash-tab-content :is(
   .dash-grid,
   .dash-designer,
-  .dash-welcome-layout,
-  .dash-welcome-settings-stack,
-  .dash-welcome-preview-column,
+  .dash-feature-editor,
+  .dash-editor-pair,
   .dash-section-stack,
   .dash-settings-page
 ) {
@@ -73,11 +72,10 @@ body.dashboard-app-body .dash-tab-content .dash-card {
 
 body.dashboard-app-body .dash-tab-content :is(
   .dash-designer,
-  .dash-welcome-layout
+  .dash-editor-pair
 ) > .dash-card,
 body.dashboard-app-body .dash-tab-content :is(
-  .dash-welcome-settings-stack,
-  .dash-welcome-preview-column,
+  .dash-feature-editor,
   .dash-section-stack
 ) > .dash-card {
   height: auto !important;
@@ -94,44 +92,6 @@ body.dashboard-app-body .dash-tab-content .dash-grid.two {
 body.dashboard-app-body .dash-tab-content .dash-grid.two > .dash-card {
   height: 100%;
   align-self: stretch;
-}
-
-body.dashboard-app-body .dash-tab-content [data-settings-form="welcome"] {
-  display: grid !important;
-  align-items: start !important;
-}
-
-body.dashboard-app-body .dash-tab-content .dash-welcome-settings-stack,
-body.dashboard-app-body .dash-tab-content .dash-welcome-preview-column {
-  display: grid !important;
-  grid-auto-rows: max-content;
-  align-items: start !important;
-}
-
-/* The Leveling desktop layout relies on display: contents so the reward card
-   and simulation card can occupy separate parent-grid rows. Do not wrap them
-   back into one stretched nested column. */
-@container (min-width: 52rem) {
-  body.dashboard-app-body .dash-tab-content [data-settings-form="leveling"] {
-    align-items: start !important;
-    gap: var(--dash-card-grid-gap) !important;
-    row-gap: var(--dash-card-grid-gap) !important;
-    column-gap: var(--dash-card-grid-gap) !important;
-  }
-
-  body.dashboard-app-body .dash-tab-content [data-settings-form="leveling"] > .dash-form-card {
-    height: auto !important;
-    align-self: start !important;
-  }
-
-  body.dashboard-app-body .dash-tab-content [data-settings-form="leveling"] > .dash-section-stack {
-    display: contents !important;
-  }
-
-  body.dashboard-app-body .dash-tab-content [data-settings-form="leveling"] > .dash-section-stack > .dash-card {
-    height: auto !important;
-    align-self: start !important;
-  }
 }
 
 @container (width < 52rem) {
