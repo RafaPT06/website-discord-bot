@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Database backup access protection",
+    "items": [
+      "Restricted full database backup settings and manual delivery to the configured bot owner.",
+      "Kept demo mode on fake data and retained the existing backup dashboard navigation; ordinary server access does not authorize full database exports.",
+      "Displayed blocked delivery and disabled manual exports until an approved destination is saved."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "title": "Avatar Tracker and Starboard editor refresh",
     "items": [
       "Rebuilt both editors on the shared responsive card layout and status indicators, with explicit tracked-user counts, saved tracking states and Roblox profile links.",

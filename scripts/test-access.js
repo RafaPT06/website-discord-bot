@@ -34,6 +34,9 @@ function invoke(fn, req = {}) {
 }
 (async () => {
   assert.equal((await invoke(access.requireAuth)).status, 401);
+  assert.equal((await invoke(access.requireBotOwner)).status, 401);
+  assert.equal((await invoke(access.requireBotOwner, { sessionData: { user: { id: 'manager' } } })).status, 403);
+  assert.equal((await invoke(access.requireBotOwner, { sessionData: { user: { id: 'owner' } } })).next, true);
   assert.equal((await invoke(access.requirePreviewAccess, { body: { demo: true } })).next, true);
   assert.equal((await invoke(access.requirePreviewAccess, { body: { demo: 'true' } })).status, 401);
   session = { user: { id: 'manager' }, accessToken: 'token' };
@@ -57,5 +60,24 @@ function invoke(fn, req = {}) {
   assert.equal(userCalls, calls);
   assert.equal(access.hasManageGuild('invalid'), false);
   assert.equal(access.hasManageGuild('0'), false);
+  // Every full-backup endpoint must enforce the strict owner guard before proxying.
+  const routes = [];
+  const backupModule = { exports: {} };
+  const router = Object.fromEntries(['get', 'put', 'post'].map(method => [method, (url, ...handlers) => routes.push({ method, url, handlers })]));
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../server/routes/dashboardBackups.js'), 'utf8'), {
+    module: backupModule,
+    require(name) {
+      if (name === 'express') return { Router: () => router };
+      if (name === '../api/botApi') return { requestBotApi: async () => { throw new Error('Unexpected bot API call'); }, getBotApiDiagnostics: () => ({}) };
+      if (name === '../middleware/access') return access;
+      throw new Error('Unexpected dependency: ' + name);
+    },
+  });
+  assert.equal(routes.length, 3);
+  for (const route of routes) {
+    assert.equal(route.handlers[0], access.requireAuth);
+    assert.equal(route.handlers[1], access.requireBotOwner);
+    assert.equal(route.handlers[2], access.requireServerAccess);
+  }
   console.log('Website access-control regression tests passed');
 })().catch(err => { console.error(err); process.exitCode = 1; });

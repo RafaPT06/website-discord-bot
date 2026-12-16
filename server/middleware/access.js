@@ -38,6 +38,11 @@ function createRequireAuth({ message = 'Login required.' } = {}) {
 }
 
 const requireAuth = createRequireAuth();
+function requireBotOwner(req, res, next) {
+  if (!req.sessionData?.user) return res.status(401).json({ ok: false, error: 'Login required.' });
+  if (!isBotOwner(req.sessionData)) return res.status(403).json({ ok: false, error: 'Full database backups are restricted to the Meowz bot owner.' });
+  return next();
+}
 function requirePreviewAccess(req, res, next) {
   if (req.body?.demo === true) return next();
   return requireAuth(req, res, next);
@@ -100,6 +105,6 @@ const requireGuildManager = createRequireServerAccess({
 
 module.exports = {
   getOwnerId, isBotOwner, hasManageGuild, createRequireAuth, requireAuth,
-  requirePreviewAccess, requireServerAccess, requireDashboardServerAccess,
+  requirePreviewAccess, requireBotOwner, requireServerAccess, requireDashboardServerAccess,
   requireGuildManager, createRequireServerAccess,
 };

@@ -13,6 +13,7 @@ function normalizeSettings(input = {}) {
   return {
     configured: Boolean(input.configured || input.channelId),
     enabled: Boolean(input.enabled),
+    deliveryAllowed: input.deliveryAllowed === true,
     channelId: input.channelId ? String(input.channelId) : '',
     lastSentAt: input.lastSentAt || null,
     nextDueAt: input.nextDueAt || null,
@@ -33,6 +34,7 @@ function demoPayload() {
     settings: {
       configured: true,
       enabled: true,
+      deliveryAllowed: true,
       channelId: 'demo-backups',
       lastSentAt: new Date(now - (2 * 24 * 60 * 60 * 1000)).toISOString(),
       nextDueAt: new Date(now + (5 * 24 * 60 * 60 * 1000)).toISOString(),
@@ -96,19 +98,23 @@ function relativeDate(value) {
   return 'soon';
 }
 
-function statusPanel(settings, channels) {
+function statusPanel(state, channels) {
+  const settings = state.current;
+  const savedDestinationApproved = state.original.deliveryAllowed && settings.channelId === state.original.channelId;
+  const scheduled = settings.enabled && savedDestinationApproved;
   const channel = channels.find((item) => String(item.id) === String(settings.channelId));
   const channelName = channel?.name ? `#${String(channel.name).replace(/^#\s*/, '')}` : 'Not configured';
   return `<article class="dash-card backup-status-card">
     <span>Backup Status</span>
-    <div class="backup-status-head"><div><h2>${settings.enabled ? 'Scheduled backups active' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div>${statusBadge(settings.enabled)}</div>
+    <div class="backup-status-head"><div><h2>${scheduled ? 'Scheduled backups enabled' : settings.enabled ? 'Delivery blocked' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div>${statusBadge(scheduled)}</div>
     <div class="backup-timeline">
       <div><small>Destination</small><strong>${esc(channelName)}</strong></div>
       <div><small>Last backup</small><strong>${esc(formatDate(settings.lastSentAt))}</strong><span>${settings.lastSentAt ? esc(relativeDate(settings.lastSentAt)) : 'No backup has been sent yet.'}</span></div>
-      <div><small>Next scheduled</small><strong>${settings.enabled ? esc(formatDate(settings.nextDueAt, 'Due now')) : 'Paused'}</strong><span>${settings.enabled ? esc(relativeDate(settings.nextDueAt)) : 'Enable scheduled backups to resume.'}</span></div>
+      <div><small>Next scheduled</small><strong>${scheduled ? esc(formatDate(settings.nextDueAt, 'Due now')) : settings.enabled ? 'Blocked' : 'Paused'}</strong><span>${scheduled ? esc(relativeDate(settings.nextDueAt)) : settings.enabled ? 'An approved saved destination is required.' : 'Enable scheduled backups to resume.'}</span></div>
       <div><small>Schedule</small><strong>Every ${esc(settings.intervalDays)} days</strong><span>The scheduler checks hourly.</span></div>
     </div>
-    <button type="button" class="dash-save-btn backup-run-button" data-run-backup ${settings.channelId ? '' : 'disabled'}>Run Backup Now</button>
+    ${!savedDestinationApproved ? '<div class="dash-note backup-security-note"><strong>Delivery blocked</strong><span>Configure an approved private destination in the bot service, then save the channel before running a backup.</span></div>' : '<div class="dash-note"><strong>Approved destination</strong><span>Channel privacy and send permissions are checked when the bot delivers an export.</span></div>'}
+    <button type="button" class="dash-save-btn backup-run-button" data-run-backup ${savedDestinationApproved && !state.dirty ? '' : 'disabled'}>Run Backup Now</button>
     <small class="preview-note">Manual backups update the last-backup time and restart the weekly schedule.</small>
   </article>`;
 }
@@ -123,9 +129,9 @@ function pageMarkup(guildId, data, state) {
       <hr>
       <label class="dash-field"><span>Backup Channel</span><select name="channelId">${renderChannelOptions(textChannels({ channels: data.channels }, { includeAnnouncements: false, sort: false }), settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Use a private text channel that Meowz can view and send files in.</small></label>
       <div class="dash-note"><strong>What gets backed up?</strong><span>The bot exports its PostgreSQL tables to JSON. Backups are sent only to the channel selected above.</span></div>
-      <div class="dash-note backup-security-note"><strong>Keep this channel private</strong><span>Database exports can contain server configuration and bot data. Restrict channel access to trusted administrators.</span></div>
+      <div class="dash-note backup-security-note"><strong>Keep this channel private</strong><span>Full-database exports include bot-wide data. Only the bot owner may configure them. Restrict the approved destination to trusted administrators.</span></div>
     </form>
-    <div class="dash-section-stack dash-sticky-column" data-backups-status>${statusPanel(settings, data.channels)}</div>
+    <div class="dash-section-stack dash-sticky-column" data-backups-status>${statusPanel(state, data.channels)}</div>
   </section>`;
 }
 
@@ -143,7 +149,7 @@ function bindPage(guildId, data) {
     const state = drafts.update(guildId, readForm(form));
     updateStatusBadge(form.querySelector('.status'), state.current.enabled);
     const statusHost = document.querySelector('[data-backups-status]');
-    if (statusHost) statusHost.innerHTML = statusPanel(state.current, data.channels);
+    if (statusHost) statusHost.innerHTML = statusPanel(state, data.channels);
   };
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
@@ -206,14 +212,18 @@ async function runBackup(guildId, button) {
     return;
   }
   const state = drafts.get(guildId);
+  if (!state?.original.deliveryAllowed || state.dirty || !state.original.channelId) {
+    featureDrafts.end(guildId);
+    showInline('Save an approved private destination before running a backup.', 'error');
+    return;
+  }
   const originalText = button?.textContent || 'Run Backup Now';
   if (button) {
     button.disabled = true;
-    button.textContent = state?.dirty ? 'Saving & Running…' : 'Running…';
+    button.textContent = 'Running…';
   }
 
   try {
-    if (state?.dirty) await saveBackups(guildId);
     const submitted = drafts.get(guildId)?.original;
     const result = await getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/backups/run`, {
       method: 'POST',

@@ -1450,3 +1450,26 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+
+test('Full backup delivery stays blocked until an approved destination is saved', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#backups');
+  const root = page.locator('[data-backups-page]');
+  const run = root.locator('[data-run-backup]');
+  const select = root.locator('select[name="channelId"]');
+  await expect(run).toBeEnabled();
+  await select.evaluate(el => {
+    el.value = 'demo-logs';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(run).toBeDisabled();
+  await expect(root.locator('[data-backups-status] h2')).toHaveText('Delivery blocked');
+  await page.locator('[data-discard-drafts]').evaluate(el => el.click());
+  await expect(run).toBeEnabled();
+  await expect(root.locator('[data-backups-status] h2')).toHaveText('Scheduled backups enabled');
+  await run.click();
+  await expect(root.locator('[data-backups-feedback]')).toContainText('Demo mode is read-only');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

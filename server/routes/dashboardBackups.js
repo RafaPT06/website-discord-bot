@@ -1,6 +1,6 @@
 const express = require('express');
 const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
-const { requireAuth, requireServerAccess } = require('../middleware/access');
+const { requireAuth, requireBotOwner, requireServerAccess } = require('../middleware/access');
 
 const router = express.Router();
 function normalizeChannelId(value, enabled) {
@@ -22,7 +22,7 @@ function apiError(res, err, fallback) {
   });
 }
 
-router.get('/dashboard/servers/:guildId/backups', requireAuth, requireServerAccess, async (req, res) => {
+router.get('/dashboard/servers/:guildId/backups', requireAuth, requireBotOwner, requireServerAccess, async (req, res) => {
   try {
     const data = await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/backups`, { timeoutMs: 6500 });
     return res.json(data);
@@ -31,7 +31,7 @@ router.get('/dashboard/servers/:guildId/backups', requireAuth, requireServerAcce
   }
 });
 
-router.put('/dashboard/servers/:guildId/backups', requireAuth, requireServerAccess, async (req, res) => {
+router.put('/dashboard/servers/:guildId/backups', requireAuth, requireBotOwner, requireServerAccess, async (req, res) => {
   try {
     const enabled = Boolean(req.body?.enabled);
     const payload = {
@@ -50,7 +50,7 @@ router.put('/dashboard/servers/:guildId/backups', requireAuth, requireServerAcce
   }
 });
 
-router.post('/dashboard/servers/:guildId/backups/run', requireAuth, requireServerAccess, async (req, res) => {
+router.post('/dashboard/servers/:guildId/backups/run', requireAuth, requireBotOwner, requireServerAccess, async (req, res) => {
   try {
     const data = await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/backups/run`, {
       method: 'POST',
