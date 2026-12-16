@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Shared dashboard settings save workflow",
+    "items": [
+      "Moved core settings normalization, draft state and batch save coordination out of the main dashboard controller into reusable modules.",
+      "Removed the legacy save click handler that could dispatch submit events to detached forms; one save bar now controls core and feature drafts directly.",
+      "Preserved newer edits and failed sections during saves, and prevented unavailable browser storage from turning a completed API save into a failure."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "title": "Server Layout component refresh",
     "items": [
       "Moved channel structure, role hierarchy, snapshots and comparison cards into a dedicated, shared-style dashboard renderer.",

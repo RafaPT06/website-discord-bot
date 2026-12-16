@@ -1,4 +1,6 @@
 import { featureDrafts } from './components/featureDrafts.js';
+import { createDashboardDrafts } from './components/dashboardDrafts.js';
+import { getFormValues, payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
 import { headingCopy, serverIcon, updateStatusBadge } from './components/dashboardCards.js';
 import { syncServerNavigation, normalizeCoreServerSection as normalizeSection, coreServerSectionTitle as sectionTitle, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
@@ -32,10 +34,10 @@ import {
   requestDashboardPreview,
   simulateDashboardEvent,
 } from './api.js';
-import { escapeHtml, formatNumber } from './utils.js';
+import { escapeHtml, formatNumber, stableStringify } from './utils.js';
 import { showStatusToast } from './toast.js';
 import { emptyState, errorCard, loadingCard } from './components/feedback.js';
-import { switchField, textField, numberField, textareaField, variableButtons, saveBtn, channelSelectField, roleSelectField, textChannels, guildRoles, normalizeChannelValue } from './components/forms.js';
+import { guildRoles } from './components/forms.js';
 import { mountAccessManager } from './components/accessController.js';
 import { getActiveUser } from './auth.js';
 import { DEMO_LEVELING, isDemoRoute } from './demoData.js';
@@ -48,7 +50,6 @@ const els = {
 };
 
 const OWNER_VIEW_STORAGE_KEY = 'meowzDashboardViewMode';
-const SETTINGS_STORAGE_KEY = 'meowzServerSettings';
 const DASHBOARD_PREFS_KEY = 'meowzDashboardPreferences';
 const VALID_THEMES = new Set(['dark', 'light']);
 const VALID_LANGUAGES = new Set(['en', 'pt', 'es', 'de', 'fr']);
@@ -128,66 +129,28 @@ function syncDashTabs(root = document) {
   });
 }
 
-const serverDraftCache = new Map();
+const settingsDrafts = createDashboardDrafts({
+  featureRegistry: featureDrafts,
+  sectionTitle,
+  isDemo: isDemoMode,
+  notify: showStatusToast,
+  saveSettings: saveServerSettings,
+  onChange: renderGlobalSaveBar,
+  onSaved(guildId, section, payload) {
+    // A denied/quota-limited local cache must never turn a completed API save
+    // into a failed settings mutation.
+    writeStoredSettings(localStorage, guildId, section, payload);
+    const cached = tabDataCache.get(`${guildId}:${section}`) || { settings: {} };
+    cached.settings ||= {};
+    cached.settings[section] = { ...(cached.settings[section] || {}), ...payload };
+    tabDataCache.set(`${guildId}:${section}`, cached);
+  },
+});
+const {
+  state: serverDraftState, rememberOriginal, currentDraft, setDraft, discard: discardDrafts,
+  save: saveDirtyTabs, renderBar: globalSaveBarHtml,
+} = settingsDrafts;
 
-function serverDraftState(guildId) {
-  const key = String(guildId || 'unknown');
-  if (!serverDraftCache.has(key)) {
-    serverDraftCache.set(key, { originals: new Map(), drafts: new Map(), dirty: new Set(), errors: new Map(), saving: false });
-  }
-  return serverDraftCache.get(key);
-}
-function stableStringify(value) {
-  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
-  if (value && typeof value === 'object') {
-    return `{${Object.keys(value).sort().map((key) => `${JSON.stringify(key)}:${stableStringify(value[key])}`).join(',')}}`;
-  }
-  return JSON.stringify(value);
-}
-function rememberOriginal(guildId, section, values) {
-  const state = serverDraftState(guildId);
-  if (!state.originals.has(section)) state.originals.set(section, structuredClone(values || {}));
-}
-function currentDraft(guildId, section) {
-  return serverDraftState(guildId).drafts.get(section) || null;
-}
-function setDraft(guildId, section, values) {
-  const state = serverDraftState(guildId);
-  const draft = structuredClone(values || {});
-  state.drafts.set(section, draft);
-  const original = state.originals.get(section) || {};
-  if (stableStringify(original) === stableStringify(draft)) state.dirty.delete(section);
-  else state.dirty.add(section);
-  state.errors.delete(section);
-  renderGlobalSaveBar(guildId);
-}
-function clearDraft(guildId, section, savedValues) {
-  const state = serverDraftState(guildId);
-  const clean = structuredClone(savedValues || state.drafts.get(section) || {});
-  state.originals.set(section, clean);
-  const latest = state.drafts.get(section);
-  if (latest && stableStringify(latest) !== stableStringify(clean)) state.dirty.add(section);
-  else { state.drafts.delete(section); state.dirty.delete(section); }
-  state.errors.delete(section);
-  renderGlobalSaveBar(guildId);
-}
-function discardDrafts(guildId) {
-  const state = serverDraftState(guildId);
-  if (state.saving) return;
-  state.drafts.clear();
-  state.dirty.clear();
-  state.errors.clear();
-  for (const feature of featureDrafts.dirty(guildId)) feature.discard(guildId);
-  renderGlobalSaveBar(guildId);
-}
-function globalSaveBarHtml(guildId) {
-  const state = serverDraftState(guildId);
-  const sections = [...Array.from(state.dirty).map(sectionTitle), ...featureDrafts.dirty(guildId).map(feature => feature.label)];
-  const count = sections.length;
-  if (!count && !state.saving) return '';
-  const names = sections.join(', ');
-  return `<div class="dash-save-bar" data-global-save-bar data-guild-id="${escapeHtml(guildId)}"><div><strong>You have unsaved changes</strong><span>${count} section${count === 1 ? '' : 's'} changed${names ? `: ${escapeHtml(names)}` : ''}</span></div><div><button type="button" class="dash-secondary-btn" data-discard-drafts ${state.saving ? 'disabled' : ''}>Discard</button><button type="button" class="dash-save-btn" data-save-drafts ${state.saving ? 'disabled' : ''}>${state.saving ? 'Saving...' : 'Save Changes'}</button></div></div>`;
-}
 function renderGlobalSaveBar(guildId) {
   const host = document.querySelector('[data-server-save-host]');
   if (!host || activeServerShellId !== guildId) return;
@@ -429,23 +392,11 @@ function readSettings(guildId, section, defaults = {}, server = null) {
   let resolved = { ...defaults };
   const live = server?.settings?.[section];
   if (live) resolved = { ...resolved, ...live };
-  else {
-    try {
-      const all = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
-      resolved = { ...resolved, ...(all[guildId]?.[section] || {}) };
-    } catch { /* keep defaults */ }
-  }
+  else resolved = { ...resolved, ...readStoredSettings(localStorage, guildId, section) };
   rememberOriginal(guildId, section, payloadForSection(section, resolved));
   const draft = currentDraft(guildId, section);
   return draft ? { ...resolved, ...draft } : resolved;
 }
-function writeSettings(guildId, section, values) {
-  const all = JSON.parse(localStorage.getItem(SETTINGS_STORAGE_KEY) || '{}');
-  all[guildId] ||= {};
-  all[guildId][section] = { ...(all[guildId][section] || {}), ...values };
-  localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(all));
-}
-
 function shell({ server = null, active = 'Dashboard', section = 'dashboard', content = '', showOwnerToggle = false, isOwner = false }) {
   return renderDashboardShell({
     serverId: server?.id,
@@ -726,61 +677,6 @@ function attachModerationAccess(server) {
     manualEmpty: 'No manual moderation bypass users.',
   });
 }
-function getFormValues(form) {
-  const values = {};
-  new FormData(form).forEach((value, key) => { values[key] = value; });
-  form.querySelectorAll('input[type="checkbox"]').forEach(input => { values[input.name] = input.checked; });
-  return values;
-}
-
-function payloadForSection(section, values) {
-  if (section === 'welcome') {
-    return {
-      welcomeEnabled: Boolean(values.welcomeEnabled),
-      goodbyeEnabled: Boolean(values.goodbyeEnabled),
-      welcomeChannelId: values.welcomeChannelId || null,
-      goodbyeChannelId: values.goodbyeChannelId || null,
-      welcomeMessage: values.welcomeMessage || '',
-      goodbyeMessage: values.goodbyeMessage || '',
-      welcomeStyle: values.welcomeStyle || 'Custom Card (Modern)',
-      goodbyeStyle: values.goodbyeStyle || 'Text only',
-      showMember: Boolean(values.showMember),
-      showAvatar: Boolean(values.showAvatar),
-    };
-  }
-  if (section === 'leveling') {
-    return {
-      enabled: Boolean(values.enabled),
-      channelId: values.channelId || null,
-      xpPerMessage: Number(values.xpPerMessage || values.xp || 15),
-      cooldownSeconds: Number(values.cooldownSeconds || values.cooldown || 60),
-      stackRoles: Boolean(values.stackRoles),
-    };
-  }
-  if (section === 'logs') {
-    return {
-      enabled: Boolean(values.enabled),
-      channelId: values.channelId || null,
-      messageEvents: Boolean(values.messageEvents),
-      memberEvents: Boolean(values.memberEvents),
-      moderationEvents: Boolean(values.moderationEvents),
-      voiceEvents: Boolean(values.voiceEvents),
-    };
-  }
-  if (section === 'moderation') {
-    return {
-      enabled: Boolean(values.enabled),
-      warningsEnabled: Boolean(values.warningsEnabled),
-      automodEnabled: Boolean(values.automodEnabled),
-      antiSpam: Boolean(values.antiSpam),
-      linkFilter: Boolean(values.linkFilter),
-      inviteFilter: Boolean(values.inviteFilter),
-      modLogChannelId: values.modLogChannelId || null,
-      blockedWords: values.blockedWords || '',
-    };
-  }
-  return values;
-}
 function attachSettingsForm(server, section) {
   const form = document.querySelector(`[data-settings-form="${section}"]`);
   if (!form) return;
@@ -856,47 +752,6 @@ function attachSettingsForm(server, section) {
 }
 
 
-async function saveDirtyTabs(guildId) {
-  const state = serverDraftState(guildId);
-  const dirty = Array.from(state.dirty);
-  const featureBatch = featureDrafts.capture(guildId);
-  if ((!dirty.length && !featureBatch.length) || state.saving) return;
-  if (isDemoMode()) { readOnlyDemoToast(); return; }
-  if (!featureDrafts.begin(guildId)) {
-    showStatusToast('info', 'Another action is running', 'Wait for it to finish before saving changes.');
-    return;
-  }
-  state.saving = true;
-  renderGlobalSaveBar(guildId);
-  const batch = dirty.map(section => [section, structuredClone(state.drafts.get(section) || {})]);
-  const failed = [];
-  try {
-  for (const [section, draft] of batch) {
-    try {
-      await saveServerSettings(guildId, section, payloadForSection(section, draft));
-      writeSettings(guildId, section, draft);
-      clearDraft(guildId, section, payloadForSection(section, draft));
-      const cached = tabDataCache.get(`${guildId}:${section}`) || { settings: {} };
-      cached.settings ||= {};
-      cached.settings[section] = { ...(cached.settings[section] || {}), ...payloadForSection(section, draft) };
-      tabDataCache.set(`${guildId}:${section}`, cached);
-    } catch (err) {
-      state.errors.set(section, err);
-      failed.push(sectionTitle(section));
-    }
-  }
-  for (const { label, error } of await featureDrafts.saveBatch(guildId, featureBatch)) {
-    console.error(label + ' save failed:', error);
-    failed.push(label + ': ' + (error?.message || 'Try again later.'));
-  }
-  if (failed.length) showStatusToast('error', 'Some settings failed to save', failed.join(', '));
-  else showStatusToast('success', 'Server settings saved', state.dirty.size || featureDrafts.dirty(guildId).length ? 'Newer edits remain unsaved.' : 'All pending changes were saved.');
-  } finally {
-    state.saving = false;
-    featureDrafts.end(guildId);
-    renderGlobalSaveBar(guildId);
-  }
-}
 function attachGlobalSaveBar(server) {
   const host = document.querySelector('[data-server-save-host]');
   if (!host || host.dataset.saveHandlerAttached === 'true') return;
@@ -904,8 +759,8 @@ function attachGlobalSaveBar(server) {
   host.addEventListener('click', async (event) => {
     const save = event.target.closest('[data-save-drafts]');
     const discard = event.target.closest('[data-discard-drafts]');
-    if (save) await saveDirtyTabs(server.id);
-    if (discard && !serverDraftState(server.id).saving) {
+    if (save && !save.disabled) await saveDirtyTabs(server.id);
+    if (discard && !discard.disabled && !serverDraftState(server.id).saving) {
       if (featureDrafts.isBusy(server.id)) {
         showStatusToast('info', 'Another action is running', 'Wait for it to finish before discarding changes.');
         return;
