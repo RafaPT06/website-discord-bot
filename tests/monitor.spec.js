@@ -64,7 +64,14 @@ test.describe('Meowz public website monitor', () => {
   });
 
   test('documentation loads slash command reference', async ({ page }) => {
-    await openAndCheck(page, '/docs', 'Slash command reference');
+    await openAndCheck(page, '/docs', 'Documentation');
+    await expect(page.getByRole('heading', { name: 'Documentation', exact: true })).toBeVisible();
+    // Check loaded commands, not a marketing heading or loading skeleton.
+    const cards = page.locator('[data-commands-body] [data-command-name]');
+    await expect(cards.first()).toBeVisible({ timeout: 15000 });
+    await expect(cards.first()).toHaveAttribute('data-command-name', /\S+/);
+    await expect(page.locator('[data-command-summary]')).toContainText(/of \d+ commands/i);
+    await expect(page.locator('[data-command-retry]')).toHaveCount(0);
   });
 
   test('changelog loads', async ({ page }) => {

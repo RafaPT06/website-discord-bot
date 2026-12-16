@@ -5,7 +5,8 @@
     "items": [
       "Restricted full database backup settings and manual delivery to the configured bot owner.",
       "Kept demo mode on fake data and retained the existing backup dashboard navigation; ordinary server access does not authorize full database exports.",
-      "Displayed blocked delivery and disabled manual exports until an approved destination is saved."
+      "Displayed blocked delivery and disabled manual exports until an approved destination is saved.",
+      "Updated the production website monitor to verify that the documentation page loads real slash-command cards and the command count."
     ]
   },
   {
