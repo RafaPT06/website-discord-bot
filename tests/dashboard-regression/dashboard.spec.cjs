@@ -9,7 +9,14 @@ async function isolate(page) {
     const url = new URL(request.url());
     if (url.origin !== 'http://127.0.0.1:4173') return route.abort();
     if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/auth/')) {
-      if (!['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push(request.method() + ' ' + url.pathname);
+      // Rendering these three image previews uses POST for the input payload,
+      // but does not mutate settings or Discord resources. Keep blocking the
+      // request offline and record every other non-read method as a write.
+      const imagePreview = request.method() === 'POST' &&
+        /^\/api\/dashboard\/preview\/(welcome|goodbye|level-up)$/.test(url.pathname);
+      if (!imagePreview && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) {
+        writes.push(request.method() + ' ' + url.pathname);
+      }
       return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'Offline regression fixture' }) });
     }
     return route.continue();
@@ -1041,6 +1048,9 @@ test('Dashboard controls share geometry and monochrome interaction states', asyn
   const variable = page.locator('.dash-variable-row button').first();
   await expect(variable).toBeVisible();
   expect((await variable.evaluate(controlStyle)).minHeight).toBe('32px');
+  // Wait for the read-only preview POST to finish so that this assertion
+  // exercises the offline fixture regardless of navigation timing.
+  await expect(page.locator('[data-live-preview="welcome"]')).toContainText('Preview unavailable');
 
   await page.goto(base + '#music-voice');
   const musicPrimary = page.locator('[data-player-queue]');

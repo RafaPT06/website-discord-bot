@@ -5,7 +5,8 @@
     "items": [
       "Separated Music & Voice into a dedicated dashboard page renderer, shared card headers, reusable catalog search forms and one Spotify result-row layout.",
       "Preserved fake demo data, custom dropdowns, player controls and unavailable voice-channel states.",
-      "Serialized playback and voice actions while preserving disabled controls after failures, and kept delayed playlist responses from overwriting newer results."
+      "Serialized playback and voice actions while preserving disabled controls after failures, and kept delayed playlist responses from overwriting newer results.",
+      "Stabilized read-only dashboard regression checks by distinguishing image preview requests from settings mutations."
     ]
   },
   {
