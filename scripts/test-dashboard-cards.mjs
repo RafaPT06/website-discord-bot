@@ -9,6 +9,9 @@ import { renderModerationStatus } from '../public/js/pages/dashboard/Moderation.
 import { configuredChannelLabel } from '../public/js/components/configurationStatus.js';
 import { renderAccessCard, renderAccessList } from '../public/js/components/accessList.js';
 
+import { createTrackerDrafts, renderAvatarTrackerPage, trackerChannels, trackerValues, sameTrackerValues } from '../public/js/pages/dashboard/AvatarTracker.js';
+import { renderStarboardPreview, starboardEmoji, starboardChannels, normalizeStarboardSettings } from '../public/js/pages/dashboard/Starboard.js';
+
 
 assert.equal(statusBadge(true), '<b class="status enabled">Enabled</b>');
 assert.equal(statusBadge(false), '<b class="status disabled">Disabled</b>');
@@ -99,4 +102,28 @@ assert.ok(fallback.includes('Access list unavailable'));
 assert.ok(!fallback.includes('data-remove-ai-user='));
 assert.ok(!renderAccessList({ fallback: true }).includes('No manually added users.'));
 assert.ok(renderAccessCard('moderation', { title: 'Trusted users' }).includes('data-access-form="moderation"'));
+const trackerState = createTrackerDrafts();
+const trackerGuild = trackerState.forGuild('a');
+trackerGuild.rows.set('1234', { enabled: false, channelId: 'text-channel' });
+trackerGuild.add.user = malicious;
+const trackerFixture = { trackers: { trackers: [{ userId: '1234', username: malicious, channelId: 'text-channel', enabled: true }] }, server: { server: { channels: [{id: 'text-channel', name: 'text', type: 0}, {id: 'announcement', name: 'news', type: 5}, {id: 'voice', name: 'voice', type: 2}] } } };
+assert.equal(trackerChannels(trackerFixture).length, 1);
+assert.ok(sameTrackerValues(trackerValues(trackerFixture.trackers.trackers[0]), { channelId: 'text-channel', enabled: true }));
+assert.equal(trackerState.forGuild('b').rows.size, 0);
+assert.equal(trackerState.forGuild('a').rows.get('1234').enabled, false);
+const trackerMarkup = renderAvatarTrackerPage('a', trackerFixture, trackerGuild);
+assert.ok(trackerMarkup.includes('Unsaved tracker changes'));
+assert.ok(trackerMarkup.includes('https://www.roblox.com/users/1234/profile'));
+assert.ok(!trackerMarkup.includes('<img src=x'));
+assert.ok(!trackerMarkup.includes('value="announcement"'));
+assert.equal(starboardEmoji('<a:party:123456789012345678>'), 'party');
+assert.equal(starboardEmoji('⭐'), '⭐');
+assert.equal(starboardChannels(trackerFixture.server.server.channels).length, 1);
+const starFixture = normalizeStarboardSettings({ enabled: true, channelId: 'text-channel', emoji: '<:party:123456789012345678>', threshold: 5 });
+const starMarkup = renderStarboardPreview(starFixture, trackerFixture.server.server.channels);
+assert.ok(starMarkup.includes('party Starboard'));
+assert.ok(starMarkup.includes('Jump to message'));
+assert.match(starMarkup, /on" data-setting-status="starboardPosting"/);
+assert.match(renderStarboardPreview({ ...starFixture, channelId: '' }, []), /off" data-setting-status="starboardPosting"/);
+assert.match(renderStarboardPreview({ ...starFixture, enabled: false }, trackerFixture.server.server.channels), /off" data-setting-status="starboardPosting"/);
 console.log('Shared dashboard card component tests passed');

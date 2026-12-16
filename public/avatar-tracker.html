@@ -7,17 +7,13 @@
 
   <link rel="stylesheet" href="/css/main.css" />
 <style>
-body{background:#080808;color:#f2f2f2;font-family:system-ui,sans-serif}main{max-width:880px;margin:35px auto;padding:20px}h1{font-size:clamp(2rem,6vw,3rem);line-height:1.1;overflow-wrap:anywhere}a{color:#c8c8c8}
-.panel{background:#121212;border:1px solid #303030;border-radius:16px;padding:22px;margin:18px 0}
-form,.entry{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:12px 0}select{max-width:100%}@media(max-width:600px){form{flex-direction:column;align-items:stretch}form>*{width:100%;box-sizing:border-box}.entry>*{max-width:100%}}input,select,button{background:#181818;color:white;border:1px solid #505050;border-radius:9px;padding:12px;font:inherit}input{flex:2;min-width:190px}select{flex:1;min-width:160px}button{cursor:pointer}button.primary{color:#080808;background:#a0a0a0;border-color:#a0a0a0}.entry{border-top:1px solid #303030;padding-top:14px}.entry strong{min-width:150px}small{color:#909090}#message{min-height:24px}
+body{background:#080808;color:#f2f2f2;font-family:system-ui,sans-serif}main{max-width:48rem;margin:3rem auto;padding:1.5rem}a{color:#c8c8c8}
 </style>
 </head>
 <body>
 
 
-  <main><a id="back" href="/dashboard">← Back to server dashboard</a><h1>Roblox Avatar Tracker</h1><p>Track multiple Roblox users. Meowz checks outfits every 5 minutes and posts changes to your selected channel.</p>
-<section class="panel"><h2>Add Roblox user</h2><form id="add"><input id="user" required maxlength="150" placeholder="Username, user ID or Roblox profile link"><select id="channel" required><option value="">Loading channels…</option></select><button class="primary">Add tracker</button></form></section>
-<section class="panel"><h2>Tracked users</h2><div id="list">Loading…</div></section><p id="message" role="status"></p></main>
+  <main><h1>Roblox Avatar Tracker</h1><p>Avatar Tracker is now part of the server dashboard.</p><a href="/dashboard">Open dashboard</a></main>
 
   <script type="module" src="/js/dashboard-avatar-tracker.js"></script>
 </body>

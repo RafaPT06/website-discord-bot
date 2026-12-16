@@ -82,6 +82,8 @@ jobs:
           node --check scripts/test-dashboard-cards.mjs
           node --input-type=module --check < public/js/components/serverNavigation.js
           node --input-type=module --check < public/js/dashboard-avatar-tab.js
+          node --input-type=module --check < public/js/pages/dashboard/AvatarTracker.js
+          node --input-type=module --check < public/js/pages/dashboard/Starboard.js
           node --input-type=module --check < public/js/dashboard-music-voice.js
           node --check scripts/test-feature-navigation.mjs
           node --check scripts/test-api-client.mjs
