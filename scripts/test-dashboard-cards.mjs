@@ -35,6 +35,7 @@ assert.doesNotThrow(() => updateStatusBadge(null, false));
 assert.equal(countBadge(3), '<b>3</b>');
 assert.equal(infoRow('Members', 42), '<div class="dash-info-row"><span>Members</span><strong>42</strong></div>');
 assert.equal(cardHeader('Welcome', 'Welcome messages', 'Configure messages.', statusBadge(true)), '<div class="dash-card-head"><div><span>Welcome</span><h2>Welcome messages</h2><p>Configure messages.</p></div><b class="status enabled">Enabled</b></div>');
+import { groupLayoutChannels, renderServerLayoutPage, renderLayoutDiff, renderLayoutError, renderRolePermissionDetail } from '../public/js/pages/dashboard/ServerLayout.js';
 const malicious = '<img src=x onerror="alert(1)">';
 const safe = cardHeader(malicious, malicious, malicious, countBadge(malicious));
 assert.ok(!safe.includes('<img'));
@@ -208,4 +209,34 @@ release(); // A stale release cannot unlock a later operation.
 assert.equal(activeButton.disabled, true);
 nextRelease();
 assert.equal(activeButton.disabled, false);
+const channelFixture = [
+  { id: 'group', name: 'Group', type: 4, position: 0 },
+  { id: 'orphan', parentId: 'missing', name: malicious, type: 0, position: 2 },
+  { id: 'standalone', name: 'Standalone', type: 0, position: 1 },
+  { id: 'child', parent_id: 'group', name: 'Child', type: 2, position: 0, permission_overwrites: [{ id: 'role', type: 0, allow: '0', deny: '1024' }] },
+];
+const groups = groupLayoutChannels(channelFixture);
+assert.deepEqual(groups.map(group => group.channels.map(channel => channel.id)), [['standalone', 'orphan'], ['child']]);
+assert.deepEqual(channelFixture.map(channel => channel.id), ['group', 'orphan', 'standalone', 'child']);
+const layoutMarkup = renderServerLayoutPage('guild', { layout: { channels: channelFixture, roles: [{ id: 'role', name: malicious, permissions: 0 }] }, snapshots: [{ id: 's', name: malicious }] }, { demo: true });
+assert.match(layoutMarkup, /data-create-layout-snapshot disabled/);
+assert.match(layoutMarkup, /aria-label="Refresh server layout"/);
+assert.equal((layoutMarkup.match(/data-layout-channel-permissions/g) || []).length, 1);
+assert.match(layoutMarkup, /data-role-permissions="0"/);
+assert.match(layoutMarkup, /<strong>Uncategorized<\/strong>/);
+assert.ok(!layoutMarkup.includes('<img src=x'));
+assert.ok(!layoutMarkup.includes('>Live</b>'));
+assert.match(renderServerLayoutPage('guild', {}), /No snapshots yet/);
+assert.match(renderServerLayoutPage('guild', {}), /data-create-layout-snapshot>/);
+const diff = renderLayoutDiff({ changes: { changedRoles: [{ name: malicious }], addedChannels: [{ name: 'news' }] } }, { name: malicious });
+assert.match(diff, /1 added/);
+assert.match(diff, /1 changed/);
+assert.match(diff, /0 removed/);
+assert.match(diff, /<b>Role<\/b>/);
+assert.match(diff, /Preview only/);
+assert.ok(!diff.includes('<img src=x'));
+assert.match(renderLayoutDiff({ summary: { total: 3 } }), /did not include individual change details/);
+assert.match(renderLayoutDiff({}), /Structure matches this snapshot/);
+assert.ok(!renderLayoutError({ message: malicious }).includes('<img src=x'));
+assert.ok(!renderRolePermissionDetail(malicious).includes('<img src=x'));
 console.log('Shared dashboard card component tests passed');

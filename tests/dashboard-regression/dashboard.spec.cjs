@@ -880,6 +880,30 @@ test('All extended dashboard tabs use shared navigation and scoped refreshes', a
 });
 
 
+test('Server Layout exposes only interactive permission rows and identifies demo data', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#server-layout');
+  const layout = page.locator('[data-server-layout-page]');
+  await expect(layout).toBeVisible();
+  await expect(layout.locator('.layout-structure-card .dash-card-head b')).toHaveText('Demo');
+  await expect(layout.locator('div.layout-channel').first()).toBeVisible();
+  const channel = layout.locator('button[data-layout-channel-permissions]').first();
+  const panel = channel.locator('xpath=following-sibling::div[1]');
+  await expect(panel).toBeHidden();
+  await channel.click();
+  await expect(channel).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeVisible();
+  await expect(panel).toContainText('Allow 1024');
+  await channel.click();
+  await expect(panel).toBeHidden();
+  await layout.locator('[data-role-permissions]').first().click();
+  await expect(layout.locator('[data-role-permission-detail] code')).toHaveText('8');
+  await expect(layout.getByRole('button', { name: 'Refresh server layout' })).toBeVisible();
+  await expect(layout.locator('[data-create-layout-snapshot]')).toBeDisabled();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('Server Layout owns its restore preview and resets it with each comparison', async ({ page }) => {
   const { errors, writes } = await isolate(page);
   await page.goto(base + '#server-layout');

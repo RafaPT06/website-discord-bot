@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Server Layout component refresh",
+    "items": [
+      "Moved channel structure, role hierarchy, snapshots and comparison cards into a dedicated, shared-style dashboard renderer.",
+      "Kept channels with missing parent categories visible, clarified demo data, and made permission controls accessible only where available.",
+      "Clarified comparison summaries and preserved the snapshot and restore-preview protections."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "title": "Music & Voice component refresh",
     "items": [
       "Separated Music & Voice into a dedicated dashboard page renderer, shared card headers, reusable catalog search forms and one Spotify result-row layout.",
