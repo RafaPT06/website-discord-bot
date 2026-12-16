@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const BASE_URL = (process.env.MONITOR_URL || 'https://meowz.up.railway.app').replace(/\/$/, '');
-const ARTIFACT_DIR = path.join(process.cwd(), 'monitor-artifacts');
+const ARTIFACT_DIR = path.join(process.cwd(), 'test-results', 'website-monitor');
 fs.mkdirSync(ARTIFACT_DIR, { recursive: true });
 
 function artifactName(route) {
@@ -64,7 +64,11 @@ test.describe('Meowz public website monitor', () => {
   });
 
   test('documentation loads slash command reference', async ({ page }) => {
-    await openAndCheck(page, '/docs', 'Slash command reference');
+    await openAndCheck(page, '/docs', 'Find slash commands');
+    await expect(page.getByRole('heading', { name: 'Documentation', exact: true })).toBeVisible();
+    await expect(page.getByRole('searchbox', { name: 'Search commands' })).toBeVisible();
+    await expect(page.locator('[data-command-summary]')).toHaveText(/\bof [1-9]\d* commands\b/i, { timeout: 15000 });
+    await expect(page.locator('[data-commands-body] .meowz-command-card:not(.skeleton-block)').first()).toBeVisible();
   });
 
   test('changelog loads', async ({ page }) => {
