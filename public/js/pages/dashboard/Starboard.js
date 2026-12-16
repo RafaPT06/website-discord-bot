@@ -1,6 +1,6 @@
 import { cardHeader, editorPair, statusBadge, infoRow } from '../../components/dashboardCards.js';
 import { configurationStatusRow } from '../../components/configurationStatus.js';
-import { switchField, textChannels, renderChannelOptions } from '../../components/forms.js';
+import { switchField, textChannels, renderChannelSelectField } from '../../components/forms.js';
 import { escapeHtml as esc } from '../../utils.js';
 
 export function normalizeStarboardSettings(input = {}) {
@@ -49,7 +49,7 @@ export function renderStarboardPage(guildId, data, settings) {
     ${cardHeader('', 'Starboard settings', 'Repost messages that reach a reaction threshold into a dedicated channel.', statusBadge(settings.enabled))}
     ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
     <hr>
-    <label class="dash-field"><span>Starboard Channel</span><select name="channelId" ${disabled}>${renderChannelOptions(channels, settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Only Discord text channels can be used.</small></label>
+    ${renderChannelSelectField(channels, 'channelId', 'Starboard Channel', settings.channelId, { placeholder: 'Choose a channel', disabled: !settings.enabled, description: 'Only Discord text channels can be used.' })}
     <label class="dash-field"><span>Reaction Emoji</span><input name="emoji" value="${esc(settings.emoji)}" maxlength="64" autocomplete="off" inputmode="text" ${disabled}><small>Unicode emoji or a custom Discord emoji name. Pasted custom emoji markup is saved as its name.</small></label>
     <label class="dash-field"><span>Reaction Threshold</span><input name="threshold" type="number" min="1" max="50" step="1" value="${esc(settings.threshold)}" ${disabled}><small>How many matching reactions a message needs before Meowz posts it.</small></label>
     <div class="dash-note" data-starboard-disabled-note ${settings.enabled ? 'hidden' : ''}><strong>Starboard is off</strong><span>Enable Starboard to edit and save its channel, emoji and threshold.</span></div>

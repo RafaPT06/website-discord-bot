@@ -1,6 +1,6 @@
 import { cardHeader, countBadge, editorPair, statusBadge } from '../../components/dashboardCards.js';
 import { emptyState } from '../../components/feedback.js';
-import { switchField, renderChannelOptions, textChannels } from '../../components/forms.js';
+import { switchField, renderChannelSelectField, textChannels } from '../../components/forms.js';
 import { escapeHtml as esc } from '../../utils.js';
 
 export const trackerChannels = data => textChannels(data?.server?.server, { includeAnnouncements: false });
@@ -17,10 +17,6 @@ export function createTrackerDrafts() {
   };
 }
 
-function options(channels, value) {
-  return renderChannelOptions(channels, value, { placeholder: 'Choose channel' });
-}
-
 function trackerRow(tracker, channels, draft, demo) {
   const id = String(tracker.userId);
   const original = trackerValues(tracker);
@@ -32,7 +28,7 @@ function trackerRow(tracker, channels, draft, demo) {
       <div><h3>${esc(tracker.username || 'Roblox user')}</h3><p>Roblox ID: ${esc(id)}${profile ? ' · ' + profile : ''}</p></div>
       ${statusBadge(original.enabled)}
     </div>
-    <label class="dash-field"><span>Notification channel</span><select name="channelId" data-avatar-channel>${options(channels, current.channelId)}</select></label>
+    ${renderChannelSelectField(channels, 'channelId', 'Notification channel', current.channelId, { placeholder: 'Choose channel', hook: 'avatar-channel' })}
     ${switchField('enabled', current.enabled, 'Enable tracking', 'Send notifications for avatar changes.')}
     <small data-avatar-dirty ${dirty ? '' : 'hidden'}>Unsaved tracker changes</small>
     <div class="avatar-tracker-actions"><button type="button" class="dash-save-btn" data-avatar-save ${dirty && current.channelId ? '' : 'disabled'}>Save changes</button>
@@ -47,7 +43,7 @@ export function renderAvatarTrackerPage(guildId, data, draft, { demo = false } =
   const add = `<form class="dash-card dash-form-card avatar-tracker-form" data-avatar-add>
     ${cardHeader('', 'Add Roblox user', 'Track avatar changes in a selected Discord text channel. Meowz checks every five minutes.')}
     <label class="dash-field"><span>Roblox user</span><input name="user" required maxlength="150" value="${esc(draft.add.user)}" placeholder="Username, user ID or profile link"></label>
-    <label class="dash-field"><span>Notification channel</span><select name="channelId" required>${options(channels, draft.add.channelId)}</select></label>
+    ${renderChannelSelectField(channels, 'channelId', 'Notification channel', draft.add.channelId, { placeholder: 'Choose channel', required: true })}
     ${channels.length ? '' : '<div class="dash-note dash-note-warning"><strong>No text channels available</strong><span>Check the server channels and Meowz permissions, then refresh.</span></div>'}
     <button class="dash-save-btn" type="submit" ${channels.length ? '' : 'disabled'}>Add tracker</button>
   </form>`;

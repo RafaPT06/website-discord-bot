@@ -10,7 +10,8 @@ import { configuredChannelLabel } from '../public/js/components/configurationSta
 import { renderAccessCard, renderAccessList } from '../public/js/components/accessList.js';
 
 import { createTrackerDrafts, renderAvatarTrackerPage, trackerChannels, trackerValues, sameTrackerValues } from '../public/js/pages/dashboard/AvatarTracker.js';
-import { renderStarboardPreview, starboardEmoji, starboardChannels, normalizeStarboardSettings } from '../public/js/pages/dashboard/Starboard.js';
+import { renderBackupsPage, renderBackupStatus } from '../public/js/pages/dashboard/Backups.js';
+import { renderStarboardPreview, renderStarboardPage, starboardEmoji, starboardChannels, normalizeStarboardSettings } from '../public/js/pages/dashboard/Starboard.js';
 
 
 assert.equal(statusBadge(true), '<b class="status enabled">Enabled</b>');
@@ -126,4 +127,26 @@ assert.ok(starMarkup.includes('Jump to message'));
 assert.match(starMarkup, /on" data-setting-status="starboardPosting"/);
 assert.match(renderStarboardPreview({ ...starFixture, channelId: '' }, []), /off" data-setting-status="starboardPosting"/);
 assert.match(renderStarboardPreview({ ...starFixture, enabled: false }, trackerFixture.server.server.channels), /off" data-setting-status="starboardPosting"/);
+assert.match(trackerMarkup, /name="channelId" data-avatar-channel>/);
+assert.match(trackerMarkup, /name="channelId" required>/);
+const disabledStarboard = renderStarboardPage('a', { channels: trackerFixture.server.server.channels }, { ...starFixture, enabled: false });
+assert.match(disabledStarboard, /name="channelId" disabled>/);
+assert.match(disabledStarboard, /value="text-channel" selected/);
+const backupChannels = [{ id: 'private', name: malicious, type: 0 }, { id: 'news', name: 'announcements', type: 5 }, { id: 'voice', name: 'voice', type: 2 }];
+const backupSettings = { enabled: true, channelId: 'private', lastSentAt: null, nextDueAt: null, intervalDays: 7 };
+const backupMarkup = renderBackupsPage('a', { channels: backupChannels }, backupSettings, { demo: true });
+assert.ok(backupMarkup.includes('data-backups-form'));
+assert.ok(backupMarkup.includes('data-backups-status'));
+assert.ok(backupMarkup.includes('Demo Mode'));
+assert.ok(backupMarkup.includes('Keep this channel private'));
+assert.ok(backupMarkup.includes('Every 7 days'));
+assert.ok(backupMarkup.includes('Scheduled backups active'));
+assert.ok(!backupMarkup.includes('<img src=x'));
+assert.ok(!backupMarkup.includes('value="news"'));
+assert.ok(!backupMarkup.includes('value="voice"'));
+assert.match(backupMarkup, /value="private" selected/);
+const pausedBackup = renderBackupStatus({ ...backupSettings, enabled: false, channelId: '' }, backupChannels);
+assert.ok(pausedBackup.includes('Scheduled backups paused'));
+assert.match(pausedBackup, /data-run-backup disabled/);
+assert.match(renderBackupsPage('b', { channels: [] }, { ...backupSettings, channelId: 'saved' }), /value="saved" selected>Unavailable channel/);
 console.log('Shared dashboard card component tests passed');

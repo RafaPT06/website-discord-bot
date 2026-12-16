@@ -59,13 +59,21 @@ export function renderChannelOptions(channels, value, { placeholder = 'Select ch
   return `<option value="" ${!savedValue ? 'selected' : ''}>${escapeHtml(placeholder)}</option>${unavailable}${options}`;
 }
 
+/** Shared labeled channel picker for both general and feature-specific editors. */
+export function renderChannelSelectField(channels, name, label, value, {
+  placeholder = 'Select channel', matchName = false, description = '', disabled = false, required = false, hook = '',
+} = {}) {
+  const marker = /^[a-z][a-z0-9-]*$/.test(hook) ? ` data-${hook}` : '';
+  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}"${marker}${required ? ' required' : ''}${disabled ? ' disabled' : ''}>${renderChannelOptions(channels, value, { placeholder, matchName })}</select>${description ? `<small>${escapeHtml(description)}</small>` : ''}</label>`;
+}
+
 export function channelSelectField(server, name, label, value, fallbackName = 'general') {
   const channels = textChannels(server);
   if (!channels.length) {
     const savedValue = value === undefined || value === null ? '' : String(value);
     return `<label class="dash-field"><span>${escapeHtml(label)}</span><select data-meowz-select-ignore disabled><option>Channel list unavailable</option></select><input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(savedValue)}" /><small>The saved channel is preserved, but the channel list could not be loaded.</small></label>`;
   }
-  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}">${renderChannelOptions(channels, value, { matchName: true })}</select></label>`;
+  return renderChannelSelectField(channels, name, label, value, { matchName: true });
 }
 
 export function guildRoles(server) {

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { textChannels, renderChannelOptions, channelSelectField } from '../public/js/components/forms.js';
+import { textChannels, renderChannelOptions, renderChannelSelectField, channelSelectField } from '../public/js/components/forms.js';
 
 const server = { channels: [
   { id: '2', name: '#news', type: 5 },
@@ -30,4 +30,14 @@ const safe = renderChannelOptions([{ id: '"<script>', name: '<img>' }], '"<scrip
 assert.ok(!safe.includes('<script>') && !safe.includes('<img>'));
 assert.match(safe, /value="&quot;&lt;script&gt;" selected>#&lt;img&gt;/);
 assert.equal((safe.match(/ selected/g) || []).length, 1);
+const field = renderChannelSelectField(textChannels(server, { includeAnnouncements: false }), 'channelId', '<Channel>', 'missing', {
+  placeholder: 'Choose a channel', description: '<Help>', required: true, disabled: true, hook: 'avatar-channel',
+});
+assert.match(field, /<select name="channelId" data-avatar-channel required disabled>/);
+assert.match(field, /value="missing" selected>Unavailable channel/);
+assert.match(field, /<small>&lt;Help&gt;<\/small>/);
+assert.ok(field.includes('&lt;Channel&gt;'));
+assert.ok(!field.includes('value="2"'));
+assert.ok(!renderChannelSelectField(channels, 'channelId', 'Channel', '', { hook: 'x onfocus="evil"' }).includes('onfocus'));
+assert.match(renderChannelSelectField([], 'channelId', 'Channel', 'saved'), /value="saved" selected/);
 console.log('Shared channel option tests passed');
