@@ -105,6 +105,7 @@ function renderPage(host, id, data) {
 
 const feature = mountFeaturePage({
   section: SECTION,
+  pageSelector: '[data-avatar-page]',
   loadingTitle: 'Loading Avatar Tracker…',
   loadingMessage: 'Fetching tracked users and notification channels.',
   errorTitle: 'Could not load Avatar Tracker',
