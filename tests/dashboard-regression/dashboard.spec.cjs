@@ -1450,3 +1450,86 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Music and Voice keeps unavailable controls disabled and ignores superseded playlist details', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const id = '111111111111111111';
+  const channelId = '222222222222222222';
+  const server = { id, name: 'Fixture Server', manageable: true, memberCount: 2, channels: [] };
+  const playlistA = 'AAAAAAAAAAAAAAAAAAAAAA', playlistB = 'BBBBBBBBBBBBBBBBBBBBBB';
+  let releaseJoin, releaseFirstPlaylist, joinRequests = 0, firstPlaylistRequests = 0;
+  const joinGate = new Promise(resolve => { releaseJoin = resolve; });
+  const firstPlaylistGate = new Promise(resolve => { releaseFirstPlaylist = resolve; });
+  await page.route('**/dashboard/server/' + id, route => route.fulfill({ path: require('node:path').resolve(__dirname, '../../public/dashboard.html'), contentType: 'text/html' }));
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: '999999999999999999', username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, route => route.fulfill({ json: { ok: true, installed: [server], available: [] } }));
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route('**/api/dashboard/servers/' + id + '/music/voice', route => route.fulfill({ json: {
+    channels: [{ id: channelId, name: 'General', joinable: true, full: false }, { id: 'unavailable', name: 'Full channel', joinable: true, full: true }],
+    voice: { connected: false, channelId: null },
+  } }));
+  await page.route('**/api/dashboard/servers/' + id + '/music/player', route => route.fulfill({ json: {
+    music: { status: 'idle', current: null, queue: [], tracks: [{ id: 'track-id', title: 'Fixture track' }] },
+  } }));
+  await page.route('**/api/dashboard/servers/' + id + '/music/voice/join', async route => {
+    joinRequests++;
+    await joinGate;
+    return route.fulfill({ status: 403, json: { ok: false, error: 'Missing voice permissions' } });
+  });
+  await page.route('**/api/music/spotify/playlists/search?*', route => route.fulfill({ json: { playlists: [
+    { id: playlistA, name: 'First playlist', owner: 'Tester', totalTracks: 1 },
+    { id: playlistB, name: 'Second playlist', owner: 'Tester', totalTracks: 1 },
+  ] } }));
+  await page.route('**/api/music/spotify/playlists/' + playlistA + '/tracks', async route => {
+    firstPlaylistRequests++;
+    await firstPlaylistGate;
+    return route.fulfill({ json: { tracks: [{ title: 'Old result', artists: ['Artist'] }], total: 1 } });
+  });
+  await page.route('**/api/music/spotify/playlists/' + playlistB + '/tracks', route => route.fulfill({
+    json: { tracks: [{ title: 'Current result', artists: ['Artist'] }], total: 1 },
+  }));
+
+  try {
+    await page.goto('/dashboard/server/' + id + '#music-voice');
+    const root = page.locator('[data-music-voice-page]');
+    await expect(root).toBeVisible();
+    await expect(root.locator('[data-player-track] option[value="track-id"]')).toHaveCount(1);
+    const join = root.locator('[data-music-voice-join]');
+    const leave = root.locator('[data-music-voice-leave]');
+    const queue = root.locator('[data-player-queue]');
+    const search = root.locator('[data-spotify-playlist-form] button[type="submit"]');
+    await expect(leave).toBeDisabled();
+    await expect(root.locator('[data-music-voice-select] option[value="unavailable"]')).toBeDisabled();
+    await root.locator('[data-music-voice-select]').evaluate((select, value) => {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }, channelId);
+    await join.click();
+    await expect.poll(() => joinRequests).toBe(1);
+    await expect(queue).toBeDisabled();
+    await expect(search).toBeEnabled();
+    releaseJoin();
+    await expect(root.locator('[data-music-voice-message]')).toContainText('Missing voice permissions');
+    await expect(join).toBeEnabled();
+    await expect(leave).toBeDisabled();
+    await expect(queue).toBeEnabled();
+    await root.locator('[data-spotify-playlist-query]').fill('Fixture playlists');
+    await search.click();
+    const first = root.locator('[data-spotify-playlist-id="' + playlistA + '"]');
+    const second = root.locator('[data-spotify-playlist-id="' + playlistB + '"]');
+    const details = root.locator('[data-spotify-playlist-tracks]');
+    await first.click();
+    await expect.poll(() => firstPlaylistRequests).toBe(1);
+    await second.click();
+    await expect(details).toContainText('Current result');
+    releaseFirstPlaylist();
+    await expect(first).toBeEnabled();
+    await expect(details).toContainText('Current result');
+    await expect(details).not.toContainText('Old result');
+    expect(errors).toEqual([]);
+    expect(writes).toEqual([]);
+  } finally {
+    releaseJoin();
+    releaseFirstPlaylist();
+  }
+});
