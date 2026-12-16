@@ -70,6 +70,7 @@ jobs:
           node --input-type=module --check < public/js/puzzle-library.js
           node --check scripts/build-pages.js
           node --input-type=module --check < public/js/components/dashboardCards.js
+          node --input-type=module --check < public/js/components/dashboardPreviews.js
           node --input-type=module --check < public/js/dashboard.js
           node --input-type=module --check < public/js/dashboard-server-layout.js
           node --input-type=module --check < public/js/pages/dashboard/Welcome.js

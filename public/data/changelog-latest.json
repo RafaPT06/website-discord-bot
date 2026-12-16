@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-16",
+    "title": "Welcome and leveling editor refresh",
+    "items": [
+      "Paired each welcome and goodbye editor with its own responsive live preview, reducing the distance between settings and feedback on mobile.",
+      "Preserved message line breaks, used the same preview identity and server member count as the card, and retained an existing image preview while editing message text.",
+      "Separated XP settings, level-up preview, reward-role management and simulations into shared responsive card pairs without changing save, role or demo permissions."
+    ]
+  },
+  {
     "date": "2026-12-15",
     "title": "Dashboard server directory and overview refresh",
     "items": [

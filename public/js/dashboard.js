@@ -362,7 +362,7 @@ function buildWelcomePreviewPayload(server, settings, kind = 'welcome') {
     guildName: String(server?.name || '').trim() || 'PERSONAL',
     userName: activeName(),
     avatarUrl: userAvatarUrl(activeUser(), 256),
-    memberCount: Number(server?.memberCount || 11),
+    memberCount: Number(server?.memberCount ?? 11),
     showMember: settings.showMember !== false,
     showAvatar: settings.showAvatar !== false,
     message: kind === 'goodbye'
@@ -659,14 +659,24 @@ function welcomePage(server) {
   return renderWelcomePage(server, s, { welcomePreview, simulationPanel });
 }
 
-function welcomePreview(server, settings) {
-  return renderWelcomePreview(server, settings, { livePreviewShell });
+function welcomePreview(server, settings, kind) {
+  return renderWelcomePreview(server, settings, kind, { livePreviewShell, previewName: activeName() });
 }
 function updateWelcomePreview(server, form) {
-  const preview = document.querySelector('[data-welcome-preview]');
-  if (!preview) return;
   const settings = getFormValues(form);
-  preview.outerHTML = welcomePreview(server, settings);
+  for (const kind of ['welcome', 'goodbye']) {
+    const preview = form.querySelector(`[data-welcome-preview="${kind}"]`);
+    if (!preview) continue;
+    const template = document.createElement('template');
+    template.innerHTML = welcomePreview(server, settings, kind);
+    const next = template.content.firstElementChild;
+    // Keep an existing PNG host while changing message text or channel. Switching
+    // between text and image mode still adds/removes the correct host.
+    const host = preview.querySelector('[data-live-preview]');
+    const nextHost = next.querySelector('[data-live-preview]');
+    if (host && nextHost) nextHost.replaceWith(host);
+    preview.replaceWith(next);
+  }
   hydrateWelcomePreview(server, settings);
 }
 

@@ -56,33 +56,6 @@ body.dashboard-app-body .dash-current-server small {
   white-space: nowrap;
 }
 
-/* Welcome/Goodbye previews must participate in normal document flow. */
-body.dashboard-app-body .dash-welcome-preview-column {
-  position: static !important;
-  inset: auto !important;
-  min-width: 0;
-  display: grid !important;
-  align-content: start;
-  gap: clamp(1.35rem, 1.5vw, 1.35rem);
-}
-
-body.dashboard-app-body .dash-welcome-preview-column > * {
-  min-width: 0;
-  width: 100%;
-  margin: 0 !important;
-}
-
-body.dashboard-app-body .dash-welcome-preview-column .dash-preview,
-body.dashboard-app-body .dash-welcome-preview-column .dash-simulation-card {
-  position: relative !important;
-  inset: auto !important;
-  height: auto !important;
-  min-height: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-  isolation: isolate;
-}
-
 body.dashboard-app-body .dash-preview .dash-discord-stack {
   min-width: 0;
   min-height: 0;
@@ -180,37 +153,6 @@ body.dashboard-app-body .dash-simulation-actions > button {
   margin: 0 !important;
 }
 
-/* Place the long Leveling preview beside the form, then use the full width for simulation. */
-@container (min-width: 52rem) {
-  body.dashboard-app-body [data-settings-form="leveling"] {
-    grid-template-columns: minmax(0, .96fr) minmax(0, 1.04fr) !important;
-    grid-auto-flow: row;
-    gap: clamp(1.1rem, 1.8vw, 1.6rem) !important;
-  }
-
-  body.dashboard-app-body [data-settings-form="leveling"] > .dash-form-card {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  body.dashboard-app-body [data-settings-form="leveling"] > .dash-section-stack {
-    display: contents !important;
-  }
-
-  body.dashboard-app-body [data-settings-form="leveling"] > .dash-section-stack > .dash-card:not(.dash-simulation-card) {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: start;
-  }
-
-  body.dashboard-app-body [data-settings-form="leveling"] > .dash-section-stack > .dash-simulation-card {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    width: 100%;
-    align-self: start;
-  }
-}
-
 :root[data-theme="light"] body.dashboard-app-body .dash-simulation-card :is(p, .preview-note) {
   color: #6a6a6a !important;
   text-shadow: none !important;
@@ -272,13 +214,6 @@ body.dashboard-app-body .dash-simulation-actions > button {
 
 :root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status span, .dash-role-row span) {
   color: rgba(240,240,240, .78) !important;
-}
-
-@container (width < 52rem) {
-  body.dashboard-app-body [data-settings-form="leveling"] > .dash-section-stack {
-    display: grid !important;
-    gap: 1.35rem;
-  }
 }
 
 @media (max-width: 720px) {

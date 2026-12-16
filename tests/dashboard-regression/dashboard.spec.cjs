@@ -1174,3 +1174,68 @@ test('Dashboard badges have consistent geometry and initial or updated semantic 
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Message editors stay paired with independent previews and preserve formatting', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  // Preview generation is a read-only POST; return a local fixture without reaching the bot.
+  await page.route('**/api/dashboard/preview/**', route => route.fulfill({
+    contentType: 'image/png',
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAAFklEQVR4nGMMCAhgIAUwkaR6VAORAAB7dwEAzm0RCwAAAABJRU5ErkJggg==', 'base64')
+  }));
+  await page.goto(base + '#welcome');
+  const form = page.locator('[data-settings-form="welcome"]');
+  await expect(form.locator('.dash-editor-pair')).toHaveCount(2);
+  for (const kind of ['welcome', 'goodbye']) {
+    const pair = form.locator('.dash-editor-pair').filter({ has: page.locator(`[data-message-editor="${kind}"]`) });
+    await expect(pair.locator(`[data-welcome-preview="${kind}"]`)).toBeVisible();
+    const [editor, preview] = await Promise.all([pair.locator('[data-message-editor]').boundingBox(), pair.locator('[data-welcome-preview]').boundingBox()]);
+    const wide = await form.evaluate(el => el.closest('.dash-tab-content').clientWidth >= 52 * 16);
+    if (wide) expect(editor.x + editor.width).toBeLessThanOrEqual(preview.x + 1);
+    else expect(editor.y + editor.height).toBeLessThanOrEqual(preview.y + 1);
+  }
+  const welcome = form.locator('[data-welcome-preview="welcome"]');
+  const goodbye = form.locator('[data-welcome-preview="goodbye"]');
+  const image = welcome.locator('[data-live-preview="welcome"] img');
+  await expect.poll(() => image.evaluate(el => !el.hidden && el.complete && el.naturalWidth === 16)).toBe(true);
+  await welcome.locator('[data-live-preview="welcome"]').evaluate(el => el.dataset.retained = 'yes');
+  await form.locator('textarea[name="welcomeMessage"]').fill('Hi {user}\n{server}\nCount: {memberCount}');
+  await expect.poll(() => welcome.locator('[data-preview-message]').textContent()).toBe('Hi Demo User\n#Souless\nCount: 69');
+  await expect(welcome.locator('[data-preview-message]')).toHaveCSS('white-space', 'pre-wrap');
+  await expect(welcome.locator('[data-live-preview="welcome"]')).toHaveAttribute('data-retained', 'yes');
+  await expect.poll(() => image.evaluate(el => !el.hidden && el.complete && el.naturalWidth === 16)).toBe(true);
+  await form.locator('textarea[name="goodbyeMessage"]').fill('Bye {user}');
+  await expect(goodbye.locator('[data-preview-message]')).toHaveText('Bye Demo User');
+  const style = form.locator('select[name="welcomeStyle"]');
+  await style.evaluate(el => { el.value = 'Text only'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(welcome.locator('[data-live-preview]')).toHaveCount(0);
+  await style.evaluate(el => { el.value = 'Custom Card (Modern)'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(welcome.locator('[data-live-preview="welcome"]')).toBeAttached();
+  await expect(page.locator('[data-global-save-bar]')).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Leveling uses separate preview and reward cards without changing demo controls', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.route('**/api/dashboard/preview/**', route => route.fulfill({ status: 503, json: { error: 'Offline preview fixture' } }));
+  await page.goto(base + '#leveling');
+  const form = page.locator('[data-settings-form="leveling"]');
+  await expect(form.locator('.dash-editor-pair')).toHaveCount(2);
+  const preview = form.locator('[data-level-preview-card]');
+  const reward = form.locator('.dash-reward-card');
+  await expect(preview.locator('[data-level-preview-meta]')).toBeVisible();
+  await expect(preview.locator('[data-level-rewards]')).toHaveCount(0);
+  await expect(reward.locator('[data-level-reward-count]')).toHaveText('3 configured');
+  await expect(reward.locator('[data-create-guild-role]')).toBeDisabled();
+  await expect(reward.locator('[data-level-reward-list] .dash-role-row')).toHaveCount(3);
+  await form.locator('input[name="xpPerMessage"]').fill('23');
+  await expect(page.locator('[data-global-save-bar]')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'logs'; });
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'leveling'; });
+  await expect(form.locator('input[name="xpPerMessage"]')).toHaveValue('23');
+  await expect(reward.locator('[data-level-reward-count]')).toHaveText('3 configured');
+  await reward.locator('[data-add-level-reward]').evaluate(el => el.click());
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

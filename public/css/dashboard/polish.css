@@ -23,24 +23,6 @@ body.dashboard-app-body .dashboard-app-root {
   }
 }
 
-@media (min-width: 1280px) {
-  body.dashboard-app-body .dash-welcome-layout {
-    grid-template-columns: minmax(0, 1.12fr) minmax(23rem, .88fr) !important;
-    gap: clamp(1.25rem, 2vw, 2rem) !important;
-    align-items: start;
-  }
-
-  body.dashboard-app-body .dash-welcome-preview-column,
-  body.dashboard-app-body .dash-sticky-column {
-    min-width: 0;
-  }
-
-  body.dashboard-app-body .dash-welcome-preview-column .dash-card,
-  body.dashboard-app-body .dash-sticky-column .dash-card {
-    width: 100%;
-  }
-}
-
 @media (max-width: 1179px) {
   body.dashboard-app-body .dashboard-app-root {
     min-height: calc(100svh - 8rem) !important;
