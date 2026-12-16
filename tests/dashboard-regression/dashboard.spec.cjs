@@ -1180,7 +1180,7 @@ test('Message editors stay paired with independent previews and preserve formatt
   // Preview generation is a read-only POST; return a local fixture without reaching the bot.
   await page.route('**/api/dashboard/preview/**', route => route.fulfill({
     contentType: 'image/png',
-    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6Zt0AAAAASUVORK5CYII=', 'base64')
+    body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAAFklEQVR4nGMMCAhgIAUwkaR6VAORAAB7dwEAzm0RCwAAAABJRU5ErkJggg==', 'base64')
   }));
   await page.goto(base + '#welcome');
   const form = page.locator('[data-settings-form="welcome"]');
@@ -1195,11 +1195,14 @@ test('Message editors stay paired with independent previews and preserve formatt
   }
   const welcome = form.locator('[data-welcome-preview="welcome"]');
   const goodbye = form.locator('[data-welcome-preview="goodbye"]');
+  const image = welcome.locator('[data-live-preview="welcome"] img');
+  await expect.poll(() => image.evaluate(el => !el.hidden && el.complete && el.naturalWidth === 16)).toBe(true);
   await welcome.locator('[data-live-preview="welcome"]').evaluate(el => el.dataset.retained = 'yes');
   await form.locator('textarea[name="welcomeMessage"]').fill('Hi {user}\n{server}\nCount: {memberCount}');
   await expect.poll(() => welcome.locator('[data-preview-message]').textContent()).toBe('Hi Demo User\n#Souless\nCount: 69');
   await expect(welcome.locator('[data-preview-message]')).toHaveCSS('white-space', 'pre-wrap');
   await expect(welcome.locator('[data-live-preview="welcome"]')).toHaveAttribute('data-retained', 'yes');
+  await expect.poll(() => image.evaluate(el => !el.hidden && el.complete && el.naturalWidth === 16)).toBe(true);
   await form.locator('textarea[name="goodbyeMessage"]').fill('Bye {user}');
   await expect(goodbye.locator('[data-preview-message]')).toHaveText('Bye Demo User');
   const style = form.locator('select[name="welcomeStyle"]');
