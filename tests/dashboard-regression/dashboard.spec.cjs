@@ -67,7 +67,12 @@ test('Avatar Tracker demo controls are disabled', async ({ page }) => {
   const root = page.locator('[data-avatar-page]');
   await expect(root).toBeVisible();
   await expect(root.locator('input[name="user"]')).toBeDisabled();
-  await expect(root.locator('select[name="channelId"]')).toBeDisabled();
+  const channels = root.locator('select[name="channelId"]');
+  await expect(channels).toHaveCount(2);
+  for (const select of await channels.all()) await expect(select).toBeDisabled();
+  const triggers = root.locator('[data-meowz-select-trigger]');
+  await expect(triggers).toHaveCount(2);
+  for (const trigger of await triggers.all()) await expect(trigger).toBeDisabled();
   await expect(root.locator('[data-avatar-save]').first()).toBeDisabled();
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
@@ -1416,6 +1421,7 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   const first = root.locator('[data-avatar-user="1234"]');
   const second = root.locator('[data-avatar-user="5678"]');
   await expect(first).toBeVisible();
+  const pageInstance = await root.elementHandle();
   await expect(first.locator('[data-avatar-save]')).toBeDisabled();
   await expect(root.locator('option[value="444444444444444444"]')).toHaveCount(0);
   const initialLoads = loads;
@@ -1424,6 +1430,7 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   await toggle(second);
   await root.locator('input[name="user"]').fill('PendingUser');
   await expect(first.locator('[data-avatar-dirty]')).toBeVisible();
+  expect(await pageInstance.evaluate(el => el.isConnected)).toBe(true);
   await page.evaluate(() => { location.hash = 'overview'; });
   await expect(root).toHaveCount(0);
   await page.evaluate(() => { location.hash = 'avatar-tracker'; });
