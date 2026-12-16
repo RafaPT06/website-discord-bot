@@ -1,9 +1,9 @@
 import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
-import { switchField, textChannels, renderChannelOptions } from './components/forms.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
-import { fetchJson } from './api.js';
-import { cardHeader, statusBadge, updateStatusBadge } from './components/dashboardCards.js';
+import { fetchJson, getDashboardServer } from './api.js';
+import { updateStatusBadge } from './components/dashboardCards.js';
+import { renderBackupsPage, renderBackupStatus } from './pages/dashboard/Backups.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
 const BACKUPS_SECTION = 'backups';
 const loadedByGuild = new Map();
@@ -58,75 +58,12 @@ async function loadBackups(guildId) {
 
   const [settingsResult, serverResult] = await Promise.all([
     getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/backups`),
-    getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}`),
+    getDashboardServer(guildId),
   ]);
   const channels = Array.isArray(serverResult?.server?.channels) ? serverResult.server.channels : [];
   const data = { settings: normalizeSettings(settingsResult?.settings), channels };
   loadedByGuild.set(guildId, data);
   return data;
-}
-
-function formatDate(value, fallback = 'Not yet') {
-  if (!value) return fallback;
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return fallback;
-  return new Intl.DateTimeFormat(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date);
-}
-
-function relativeDate(value) {
-  if (!value) return 'Not scheduled';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'Not scheduled';
-  const diff = date.getTime() - Date.now();
-  const abs = Math.abs(diff);
-  const units = [
-    ['day', 86400000],
-    ['hour', 3600000],
-    ['minute', 60000],
-  ];
-  for (const [unit, size] of units) {
-    if (abs >= size || unit === 'minute') {
-      const amount = Math.round(diff / size);
-      return new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(amount, unit);
-    }
-  }
-  return 'soon';
-}
-
-function statusPanel(settings, channels) {
-  const channel = channels.find((item) => String(item.id) === String(settings.channelId));
-  const channelName = channel?.name ? `#${String(channel.name).replace(/^#\s*/, '')}` : 'Not configured';
-  return `<article class="dash-card backup-status-card">
-    <span>Backup Status</span>
-    <div class="backup-status-head"><div><h2>${settings.enabled ? 'Scheduled backups active' : 'Scheduled backups paused'}</h2><p>Meowz exports the PostgreSQL tables into a JSON backup file and sends it to Discord.</p></div>${statusBadge(settings.enabled)}</div>
-    <div class="backup-timeline">
-      <div><small>Destination</small><strong>${esc(channelName)}</strong></div>
-      <div><small>Last backup</small><strong>${esc(formatDate(settings.lastSentAt))}</strong><span>${settings.lastSentAt ? esc(relativeDate(settings.lastSentAt)) : 'No backup has been sent yet.'}</span></div>
-      <div><small>Next scheduled</small><strong>${settings.enabled ? esc(formatDate(settings.nextDueAt, 'Due now')) : 'Paused'}</strong><span>${settings.enabled ? esc(relativeDate(settings.nextDueAt)) : 'Enable scheduled backups to resume.'}</span></div>
-      <div><small>Schedule</small><strong>Every ${esc(settings.intervalDays)} days</strong><span>The scheduler checks hourly.</span></div>
-    </div>
-    <button type="button" class="dash-save-btn backup-run-button" data-run-backup ${settings.channelId ? '' : 'disabled'}>Run Backup Now</button>
-    <small class="preview-note">Manual backups update the last-backup time and restart the weekly schedule.</small>
-  </article>`;
-}
-
-function pageMarkup(guildId, data, state) {
-  const settings = state.current;
-  return `<section class="dash-designer backups-layout" data-backups-page data-guild-id="${esc(guildId)}">
-    ${isDemo() ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>This is fake backup data. Demo mode never creates or sends database exports.</span></div>' : ''}
-    <form class="dash-card dash-form-card" data-backups-form>
-      ${cardHeader("Database Backups", "Weekly backup delivery", "Keep a recent export of Meowz database tables in a private Discord channel.", statusBadge(settings.enabled))}
-      ${switchField('enabled', settings.enabled, 'Enable scheduled backups', 'Send a new backup when the previous one is at least seven days old.')}
-      <hr>
-      <label class="dash-field"><span>Backup Channel</span><select name="channelId">${renderChannelOptions(textChannels({ channels: data.channels }, { includeAnnouncements: false, sort: false }), settings.channelId, { placeholder: 'Choose a channel' })}</select><small>Use a private text channel that Meowz can view and send files in.</small></label>
-      <div class="dash-note"><strong>What gets backed up?</strong><span>The bot exports its PostgreSQL tables to JSON. Backups are sent only to the channel selected above.</span></div>
-      <div class="dash-note backup-security-note"><strong>Keep this channel private</strong><span>Database exports can contain server configuration and bot data. Restrict channel access to trusted administrators.</span></div>
-    </form>
-    <div class="dash-section-stack dash-sticky-column" data-backups-status>${statusPanel(settings, data.channels)}</div>
-  </section>`;
 }
 
 function readForm(form) {
@@ -136,15 +73,16 @@ function readForm(form) {
   };
 }
 
-function bindPage(guildId, data) {
-  const form = document.querySelector('[data-backups-form]');
+function bindPage(host, guildId, data) {
+  const form = host.querySelector('[data-backups-form]');
   if (!form) return;
   const refresh = () => {
     const state = drafts.update(guildId, readForm(form));
     updateStatusBadge(form.querySelector('.status'), state.current.enabled);
-    const statusHost = document.querySelector('[data-backups-status]');
-    if (statusHost) statusHost.innerHTML = statusPanel(state.current, data.channels);
+    const statusHost = host.querySelector('[data-backups-status]');
+    if (statusHost) statusHost.innerHTML = renderBackupStatus(state.current, data.channels);
   };
+  form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
 }
@@ -246,8 +184,8 @@ const page = mountFeaturePage({
   invalidate: guildId => loadedByGuild.delete(guildId),
   render(host, guildId, data) {
     const state = drafts.ensure(guildId, data.settings);
-    host.innerHTML = pageMarkup(guildId, data, state);
-    bindPage(guildId, data);
+    host.innerHTML = renderBackupsPage(guildId, data, state.current, { demo: isDemo() });
+    bindPage(host, guildId, data);
   },
 });
 
