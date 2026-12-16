@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Avatar Tracker and Starboard editor refresh",
+    "items": [
+      "Rebuilt both editors on the shared responsive card layout and status indicators, with explicit tracked-user counts, saved tracking states and Roblox profile links.",
+      "Retained pending tracker edits independently across tab switches, prevented overlapping mutations, and redirected the old standalone tracker URL to the canonical dashboard tab.",
+      "Updated the Starboard preview to mirror the bot's embed fields, restricted notification destinations to supported text channels, and prevented settings changes from being silently dropped when Starboard is disabled."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "title": "Moderation, logs and access editor refresh",
     "items": [
       "Paired moderation and logging settings with responsive, configuration-based summaries that distinguish selected rules from effective enabled rules and account for missing log channels and blocked words.",

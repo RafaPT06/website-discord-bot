@@ -1354,3 +1354,92 @@ test('Access controller retries a failed load and completes asynchronous add and
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Starboard preview reflects the real embed and available destination', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#starboard');
+  const form = page.locator('[data-starboard-form]');
+  const preview = page.locator('[data-starboard-preview]');
+  const status = preview.locator('[data-setting-status="starboardPosting"] > strong');
+  await expect(status).toHaveText('Enabled');
+  await form.locator('input[name="emoji"]').fill('<a:party:123456789012345678>');
+  await form.locator('input[name="threshold"]').fill('7');
+  await expect(preview.locator('.starboard-preview-title')).toContainText('party Starboard');
+  await expect(preview.locator('.starboard-preview-meta')).toContainText('Jump to message');
+  await expect(preview.locator('.starboard-preview-meta')).toContainText('7');
+  await form.locator('select[name="channelId"]').evaluate(el => {
+    el.value = '';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(status).toHaveText('Disabled');
+  await form.locator('input[name="enabled"]').evaluate(el => {
+    el.checked = false;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(form.locator('input[name="emoji"]')).toBeDisabled();
+  await expect(form.locator('[data-starboard-disabled-note]')).toBeVisible();
+  await page.locator('[data-discard-drafts]').evaluate(el => el.click());
+  await expect(status).toHaveText('Enabled');
+  await expect(form.locator('input[name="emoji"]')).toHaveValue('⭐');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Avatar Tracker preserves independent drafts and prevents overlapping fake mutations', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const id = '111111111111111111';
+  const channelId = '222222222222222222';
+  const server = { id, name: 'Fixture Server', memberCount: 2, manageable: true, channels: [{ id: channelId, name: 'avatar-updates', type: 0 }, { id: '333333333333333333', name: 'other', type: 0 }, { id: '444444444444444444', name: 'news', type: 5 }] };
+  let trackers = [{ userId: '1234', username: 'FirstUser', channelId, enabled: true }, { userId: '5678', username: 'SecondUser', channelId, enabled: true }];
+  let requests = 0;
+  let loads = 0;
+  let releaseMutation;
+  const mutationGate = new Promise(resolve => { releaseMutation = resolve; });
+  await page.route('**/dashboard/server/' + id, route => route.fulfill({ path: require('node:path').resolve(__dirname, '../../public/dashboard.html'), contentType: 'text/html' }));
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: '999999999999999999', username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, route => route.fulfill({ json: { ok: true, installed: [server], available: [] } }));
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route('**/api/dashboard/servers/' + id + '/avatar-trackers**', async route => {
+    if (route.request().method() === 'GET') {
+      loads++;
+      return route.fulfill({ json: { ok: true, trackers } });
+    }
+    requests++;
+    const userId = new URL(route.request().url()).pathname.split('/').pop();
+    const update = route.request().postDataJSON();
+    await mutationGate;
+    trackers = trackers.map(t => t.userId === userId ? { ...t, ...update } : t);
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.goto('/dashboard/server/' + id + '#avatar-tracker');
+  const root = page.locator('[data-avatar-page]');
+  const first = root.locator('[data-avatar-user="1234"]');
+  const second = root.locator('[data-avatar-user="5678"]');
+  await expect(first).toBeVisible();
+  await expect(first.locator('[data-avatar-save]')).toBeDisabled();
+  await expect(root.locator('option[value="444444444444444444"]')).toHaveCount(0);
+  const initialLoads = loads;
+  const toggle = row => row.locator('input[name="enabled"]').evaluate(el => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await toggle(first);
+  await toggle(second);
+  await root.locator('input[name="user"]').fill('PendingUser');
+  await expect(first.locator('[data-avatar-dirty]')).toBeVisible();
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await expect(root).toHaveCount(0);
+  await page.evaluate(() => { location.hash = 'avatar-tracker'; });
+  await expect(first.locator('input[name="enabled"]')).not.toBeChecked();
+  await expect(second.locator('input[name="enabled"]')).not.toBeChecked();
+  await expect(root.locator('input[name="user"]')).toHaveValue('PendingUser');
+  expect(loads).toBe(initialLoads);
+  await first.locator('[data-avatar-save]').click();
+  await expect.poll(() => requests).toBe(1);
+  await expect(second.locator('[data-avatar-save]')).toBeDisabled();
+  releaseMutation();
+  await expect(first.locator('.status')).toHaveText('Disabled');
+  await expect(second.locator('[data-avatar-dirty]')).toBeVisible();
+  await expect(second.locator('[data-avatar-save]')).toBeEnabled();
+  await expect(root.locator('input[name="user"]')).toHaveValue('PendingUser');
+  expect(requests).toBe(1);
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

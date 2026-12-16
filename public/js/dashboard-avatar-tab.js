@@ -1,66 +1,114 @@
-import { textChannels, renderChannelOptions } from './components/forms.js';
-import { escapeHtml as esc, getServerGuildId as guildId } from './utils.js';
+import { getServerGuildId } from './utils.js';
 import { isDemoRoute } from './demoData.js';
 import { getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from './api.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
+import { showStatusToast } from './toast.js';
+import { trackerValues, sameTrackerValues, trackerChannels, createTrackerDrafts, renderAvatarTrackerPage } from './pages/dashboard/AvatarTracker.js';
+
+const drafts = createTrackerDrafts();
 const SECTION = 'avatar-tracker';
-function renderPage(host, id, { trackers, server }) {
-  const channels = textChannels(server?.server, { sort: false });
-  const options = value => renderChannelOptions(channels, value, { placeholder: 'Choose channel', prefix: '# ' });
-  const rows = (trackers.trackers || []).map(t => `<div class="avatar-tracker-row" data-avatar-user="${esc(t.userId)}">
-    <h3>${esc(t.username)}</h3><p>Roblox ID: ${esc(t.userId)}</p>
-    <label class="dash-field"><span>Notification channel</span><select data-avatar-channel>${options(t.channelId)}</select></label>
-    <label class="dash-switch"><input data-avatar-enabled type="checkbox" ${t.enabled ? 'checked' : ''}><i></i><span><strong>Enabled</strong></span></label>
-    <div class="avatar-tracker-actions"><button type="button" class="dash-save-btn" data-avatar-save>Save</button>
-    <button type="button" class="dash-secondary-btn" data-avatar-remove>Remove</button></div>
-  </div>`).join('');
-  host.innerHTML = `<section class="avatar-tracker-page" data-avatar-page>
-    <article class="dash-card"><span>Roblox Avatar Tracker</span><h2>Track Roblox avatar changes</h2><p>Meowz checks every five minutes and notifies your selected Discord channel.</p></article>
-    <form class="dash-card avatar-tracker-form" data-avatar-add><h2>Add Roblox user</h2>
-    <label class="dash-field"><span>Roblox user</span><input name="user" required maxlength="150" placeholder="Username, user ID or profile link"></label>
-    <label class="dash-field"><span>Notification channel</span><select name="channelId" required>${options('')}</select></label>
-    <button class="dash-save-btn" type="submit">Add tracker</button></form>
-    <article class="dash-card avatar-tracker-list"><h2>Tracked users</h2>${rows || '<p>No users tracked yet.</p>'}</article>
-    <p data-avatar-message role="status"></p>
-  </section>`;
-  if (isDemoRoute()) host.querySelectorAll('input, select, button').forEach(control => { control.disabled = true; });
+const rowValues = row => ({
+  channelId: row.querySelector('[data-avatar-channel]').value,
+  enabled: row.querySelector('input[name="enabled"]').checked,
+});
+const savedValues = row => ({ channelId: row.dataset.savedChannel, enabled: row.dataset.savedEnabled === 'true' });
+function activeRoot(id) {
+  const root = document.querySelector('[data-avatar-page]');
+  return location.hash.toLowerCase() === '#avatar-tracker' && getServerGuildId() === id && root?.dataset.guildId === id ? root : null;
+}
+
+function renderPage(host, id, data) {
+  const draft = drafts.forGuild(id);
+  const users = new Map((data.trackers?.trackers || []).map(t => [String(t.userId), trackerValues(t)]));
+  for (const [user, values] of draft.rows) {
+    if (!users.has(user) || sameTrackerValues(users.get(user), values)) draft.rows.delete(user);
+  }
+  const readOnly = isDemoRoute();
+  host.innerHTML = renderAvatarTrackerPage(id, data, draft, { demo: readOnly });
+  const root = host.querySelector('[data-avatar-page]');
+  const form = root.querySelector('[data-avatar-add]');
+  const validChannels = new Set(trackerChannels(data).map(channel => channel.id));
+  function sync() {
+    const locked = draft.busy || readOnly;
+    root.querySelector('[data-avatar-pending]').hidden = !draft.busy;
+    root.setAttribute('aria-busy', String(draft.busy));
+    const setDisabled = (control, value) => { if (control.disabled !== value) control.disabled = value; };
+    for (const control of root.querySelectorAll('input[name="user"], select, input[name="enabled"], [data-avatar-refresh], [data-avatar-remove]')) {
+      setDisabled(control, locked);
+    }
+    setDisabled(form.querySelector('button[type="submit"]'), locked || !form.elements.user.value.trim() || !validChannels.has(form.elements.channelId.value));
+    for (const row of root.querySelectorAll('[data-avatar-user]')) {
+      const current = rowValues(row);
+      const dirty = !sameTrackerValues(savedValues(row), current);
+      row.querySelector('[data-avatar-dirty]').hidden = !dirty;
+      setDisabled(row.querySelector('[data-avatar-save]'), locked || !dirty || !validChannels.has(current.channelId));
+    }
+  }
+  root.addEventListener('input', capture);
+  root.addEventListener('change', capture);
+  function capture(event) {
+    if (readOnly || draft.busy || !event.target.matches('input[name="user"], select, input[name="enabled"]')) return;
+    const row = event.target.closest('[data-avatar-user]');
+    if (row) {
+      const current = rowValues(row);
+      if (sameTrackerValues(savedValues(row), current)) draft.rows.delete(row.dataset.avatarUser);
+      else draft.rows.set(row.dataset.avatarUser, current);
+    } else if (form.contains(event.target)) {
+      draft.add = { user: form.elements.user.value, channelId: form.elements.channelId.value };
+    }
+    sync();
+  }
+  async function mutate(action, operation, commit) {
+    if (readOnly || draft.busy || !root.isConnected) return;
+    draft.busy = true;
+    sync();
+    try {
+      await operation();
+      commit();
+      showStatusToast('success', 'Avatar Tracker', action);
+    } catch (error) {
+      showStatusToast('error', 'Avatar Tracker', error.message || 'Try again later.');
+      return;
+    } finally {
+      draft.busy = false;
+      // A different mount can have rendered while this request was pending.
+      activeRoot(id)?.dispatchEvent(new Event('avatar-busy-change'));
+    }
+    await feature.reload(id);
+  }
+  root.addEventListener('avatar-busy-change', sync);
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (readOnly || draft.busy) return;
+    const user = form.elements.user.value.trim();
+    const channelId = form.elements.channelId.value;
+    if (!user || !validChannels.has(channelId)) return;
+    void mutate('Tracker added.', () => addAvatarTracker(id, user, channelId), () => { draft.add = { user: '', channelId: '' }; });
+  });
+  root.addEventListener('click', event => {
+    if (readOnly || draft.busy) return;
+    if (event.target.closest('[data-avatar-refresh]')) { void feature.reload(id); return; }
+    const row = event.target.closest('[data-avatar-user]');
+    if (!row) return;
+    const userId = row.dataset.avatarUser;
+    if (event.target.closest('[data-avatar-remove]')) {
+      if (!window.confirm('Remove this tracked user?')) return;
+      void mutate('Tracker removed.', () => removeAvatarTracker(id, userId), () => draft.rows.delete(userId));
+    } else if (event.target.closest('[data-avatar-save]')) {
+      const { channelId, enabled } = rowValues(row);
+      if (!validChannels.has(channelId) || sameTrackerValues(savedValues(row), { channelId, enabled })) return;
+      void mutate('Tracker saved.', () => updateAvatarTracker(id, userId, channelId, enabled), () => draft.rows.delete(userId));
+    }
+  });
+  sync();
 }
 
 const feature = mountFeaturePage({
   section: SECTION,
-  pageSelector: '[data-avatar-page]',
-  retrySelector: '[data-avatar-retry]',
-  loadingMarkup: () => '<article class="dash-card"><h2>Loading Avatar Tracker…</h2></article>',
-  errorMarkup: error => '<article class="dash-card"><h2>Could not load Avatar Tracker</h2><p>' + esc(error?.message || 'Try again later.') + '</p><button data-avatar-retry>Try again</button></article>',
+  loadingTitle: 'Loading Avatar Tracker…',
+  loadingMessage: 'Fetching tracked users and notification channels.',
+  errorTitle: 'Could not load Avatar Tracker',
   load: getAvatarTrackerData,
+  cacheData: true,
   render: renderPage,
 });
-
-document.addEventListener('click', async event => {
-  const row = event.target.closest('[data-avatar-user]');
-  const action = event.target.closest('[data-avatar-save],[data-avatar-remove]');
-  if (!row || !action) return;
-  const id = guildId();if (!id || isDemoRoute()) return;
-  const msg = document.querySelector('[data-avatar-message]');
-  try {
-    if (action.hasAttribute('data-avatar-remove')) {
-      if (!confirm('Remove this tracked user?')) return;
-      await removeAvatarTracker(id, row.dataset.avatarUser);
-    } else {
-      await updateAvatarTracker(id, row.dataset.avatarUser, row.querySelector('[data-avatar-channel]').value, row.querySelector('[data-avatar-enabled]').checked);
-    }
-    await feature.reload(id);
-  } catch(err) { if(msg) msg.textContent = err.message; }
-}, true);
-document.addEventListener('submit',async event => {
-  if (!event.target.matches('[data-avatar-add]')) return;
-  event.preventDefault();event.stopImmediatePropagation();
-  const id = guildId();
-  if (!id || isDemoRoute()) return;
-  const form = event.target;
-  const msg = document.querySelector('[data-avatar-message]');
-  try {
-    await addAvatarTracker(id, form.elements.user.value, form.elements.channelId.value);
-    await feature.reload(id);
-  } catch(err) { if(msg) msg.textContent = err.message; }
-},true);
