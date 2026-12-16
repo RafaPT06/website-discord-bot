@@ -802,6 +802,76 @@ test('Starboard and Backups share one draft bar across dashboard tabs', async ({
 });
 
 
+test('Global settings save does not submit detached forms or lose edits made during save', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const id = '111111111111111111';
+  const channelId = '222222222222222222';
+  const server = { id, name: 'Fixture Server', memberCount: 2, manageable: true, channels: [{ id: channelId, name: 'logs', type: 0 }] };
+  let saved = { enabled: true, channelId, messageEvents: true, memberEvents: true, moderationEvents: true, voiceEvents: true };
+  const requests = [];
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/dashboard/server/' + id, route => route.fulfill({ path: require('node:path').resolve(__dirname, '../../public/dashboard.html'), contentType: 'text/html' }));
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: '999999999999999999', username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, route => route.fulfill({ json: { ok: true, installed: [server], available: [] } }));
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route('**/api/dashboard/servers/' + id + '/logs', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { ok: true, settings: saved } });
+    const data = route.request().postDataJSON();
+    requests.push(data);
+    if (requests.length === 1) await gate;
+    saved = data;
+    return route.fulfill({ json: { ok: true, settings: saved } });
+  });
+  const form = page.locator('[data-settings-form="logs"]');
+  const bar = page.locator('[data-global-save-bar]');
+  const change = (name, checked) => form.locator('input[name="' + name + '"]').evaluate((el, value) => {
+    el.checked = value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, checked);
+  try {
+    await page.goto('/dashboard/server/' + id + '#logs');
+    await expect(form).toBeVisible();
+    await expect(bar).toHaveCount(0);
+    await form.evaluate(el => {
+      window.__coreSubmitCount = 0;
+      el.addEventListener('submit', () => window.__coreSubmitCount++);
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'meowzServerSettings') throw new DOMException('Storage quota reached', 'QuotaExceededError');
+        return set.call(this, key, value);
+      };
+    });
+    await change('messageEvents', false);
+    await expect(bar).toContainText('1 section changed: Logs');
+    await page.evaluate(() => { location.hash = 'overview'; });
+    await expect(page.locator('.dash-overview-page')).toBeVisible();
+    await expect(form).toHaveCount(0);
+    await bar.locator('[data-save-drafts]').click();
+    await expect.poll(() => requests.length).toBe(1);
+    expect(await page.evaluate(() => window.__coreSubmitCount)).toBe(0);
+    await expect(bar.locator('[data-save-drafts]')).toBeDisabled();
+    await page.evaluate(() => { location.hash = 'logs'; });
+    await expect(form).toBeVisible();
+    await expect(form.locator('input[name="messageEvents"]')).not.toBeChecked();
+    await change('memberEvents', false);
+    release();
+    await expect(bar.locator('[data-save-drafts]')).toBeEnabled();
+    expect(requests[0]).toMatchObject({ messageEvents: false, memberEvents: true });
+    await bar.locator('[data-save-drafts]').click();
+    await expect(bar).toHaveCount(0);
+    expect(requests).toHaveLength(2);
+    expect(requests[1]).toMatchObject({ messageEvents: false, memberEvents: false });
+    await page.evaluate(() => { location.hash = 'overview'; });
+    await expect(page.locator('.dash-overview-page')).toBeVisible();
+    await page.evaluate(() => { location.hash = 'logs'; });
+    await expect(form.locator('input[name="memberEvents"]')).not.toBeChecked();
+    await expect(bar).toHaveCount(0);
+    expect(errors).toEqual([]);
+    expect(writes).toEqual([]);
+  } finally { release(); }
+});
+
 test('Shared feature navigation retains drafts through clicks and history', async ({ page }) => {
   const { errors, writes } = await isolate(page);
   await page.goto(base + '#starboard');

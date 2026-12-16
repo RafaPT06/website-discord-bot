@@ -7,7 +7,6 @@ import {
 import { showStatusToast } from '../toast.js';
 import { escapeHtml } from '../utils.js';
 
-const rememberedForms = new Map();
 let observer = null;
 let scanFrame = 0;
 let initialized = false;
@@ -18,21 +17,6 @@ function isDemoMode() {
 
 function guildIdFromForm(form) {
   return String(form?.dataset?.guildId || '').trim();
-}
-
-function rememberSettingsForms(root = document) {
-  const forms = [];
-  if (root instanceof HTMLFormElement && root.matches('[data-settings-form][data-guild-id]')) forms.push(root);
-  root.querySelectorAll?.('[data-settings-form][data-guild-id]').forEach((form) => forms.push(form));
-  forms.forEach((form) => {
-    const guildId = guildIdFromForm(form);
-    if (guildId) rememberedForms.set(guildId, form);
-  });
-}
-
-function activeSettingsForm(guildId) {
-  const selector = `[data-settings-form][data-guild-id="${CSS.escape(String(guildId || ''))}"]`;
-  return document.querySelector(selector) || rememberedForms.get(String(guildId || '')) || null;
 }
 
 function resetNativeSelect(select, options, selectedValue = '') {
@@ -202,7 +186,6 @@ async function removeLevelReward(button) {
 }
 
 function scanDashboard(root = document) {
-  rememberSettingsForms(root);
   const levelingForms = [];
   if (root instanceof HTMLFormElement && root.matches('[data-settings-form="leveling"]')) levelingForms.push(root);
   root.querySelectorAll?.('[data-settings-form="leveling"]').forEach((form) => levelingForms.push(form));
@@ -226,18 +209,6 @@ function scheduleScan() {
 }
 
 function handleCapturedClick(event) {
-  const save = event.target.closest?.('[data-save-drafts]');
-  if (save) {
-    const bar = save.closest('[data-global-save-bar]');
-    const guildId = String(bar?.dataset?.guildId || '').trim();
-    const form = activeSettingsForm(guildId);
-    if (!guildId || !form || save.disabled) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    form.dispatchEvent(new Event('submit', { bubbles: false, cancelable: true }));
-    return;
-  }
-
   const addReward = event.target.closest?.('[data-add-level-reward]');
   if (addReward) {
     event.preventDefault();
