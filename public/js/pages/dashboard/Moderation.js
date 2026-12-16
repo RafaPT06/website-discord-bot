@@ -1,28 +1,47 @@
-import { cardHeader, statusBadge } from '../../components/dashboardCards.js';
+import { cardHeader, editorPair, infoRow, statusBadge } from '../../components/dashboardCards.js';
+import { configuredChannelLabel, configurationStatusRow } from '../../components/configurationStatus.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, channelSelectField, textareaField, saveBtn } from '../../components/forms.js';
-import { userAccessForm } from '../../components/accessList.js';
-import { emptyState } from '../../components/feedback.js';
+import { renderAccessCard } from '../../components/accessList.js';
 
-/** Moderation settings and trusted-user view, without API state ownership. */
+const RULES = [
+  { key: 'warningsEnabled', alias: 'warnings', title: 'Warning system', label: 'Warning system', description: 'Allow moderators to warn users.' },
+  { key: 'automodEnabled', title: 'Blocked words', label: 'Blocked words', description: 'Enable blocked word checks.' },
+  { key: 'antiSpam', title: 'Anti-spam', label: 'Anti-spam', description: 'Detect repeated messages automatically.' },
+  { key: 'linkFilter', alias: 'antiLinks', title: 'Link filter', label: 'Link filter', description: 'Block links from non-trusted users.' },
+  { key: 'inviteFilter', alias: 'antiInvites', title: 'Invite filter', label: 'Invite filter', description: 'Block Discord invite links.' },
+];
+
+export function renderModerationStatus(server, settings) {
+  const enabled = Boolean(settings.enabled);
+  const wordCount = String(settings.blockedWords || '').split(/[\n,]/).map(word => word.trim()).filter(Boolean).length;
+  const rows = RULES.map(rule => {
+    const selected = Boolean(settings[rule.key] ?? settings[rule.alias]);
+    const needsWords = rule.key === 'automodEnabled';
+    const detail = selected && !enabled ? 'Selected; moderation is off.' : selected && needsWords && !wordCount ? 'No blocked words configured.' : needsWords && wordCount ? `${wordCount} configured` : '';
+    return configurationStatusRow(rule.title, enabled && selected && (!needsWords || wordCount > 0), { key: rule.key, detail });
+  }).join('');
+  return `<div class="dash-config-destination">${infoRow('Mod log destination', configuredChannelLabel(server, settings.modLogChannelId ?? settings.channel))}</div>
+    <div class="dash-config-status-grid">${rows}</div>`;
+}
+
+/** Moderation settings and access management stay separate forms. */
 export function renderModerationPage(server, s, { simulationPanel }) {
-  return `<section class="dash-designer dash-moderation-layout" data-moderation-page>
-    <form class="dash-card dash-form-card dash-moderation-settings" data-settings-form="moderation" data-guild-id="${escapeHtml(server.id)}">
-      ${cardHeader("Moderation", "Moderation Tools", "Configure warnings, filters and moderation controls used by the bot.", statusBadge(s.enabled))}
-      ${switchField('enabled',s.enabled,'Enable moderation tools','Turn on configurable moderation features.')}<hr/>
-      ${channelSelectField(server,'modLogChannelId','Mod log channel',s.modLogChannelId ?? s.channel,'mod-logs')}
-      ${switchField('warningsEnabled',s.warningsEnabled ?? s.warnings,'Warning system','Allow moderators to warn users.')}
-      ${switchField('automodEnabled',s.automodEnabled,'Blocked words','Enable blocked word checks.')}
-      ${switchField('antiSpam',s.antiSpam,'Anti-spam','Detect repeated messages automatically.')}
-      ${switchField('linkFilter',s.linkFilter ?? s.antiLinks,'Link filter','Block links from non-trusted users.')}
-      ${switchField('inviteFilter',s.inviteFilter ?? s.antiInvites,'Invite filter','Block Discord invite links.')}
-      ${textareaField('blockedWords','Blocked words',s.blockedWords || '',500)}
-      ${saveBtn()}
-    </form>
-    <article class="dash-card dash-form-card dash-moderation-access-card" data-moderation-access>
-      <span>Bypass Access</span><h2>Trusted users</h2><p>Bot owner and users with Manage Server bypass moderation filters by default. Add extra trusted users by username search or Discord ID.</p>
-      ${userAccessForm('moderation', 'Search user or paste ID')}
-      <div data-moderation-access-list aria-live="polite">${emptyState('Loading bypass list...', 'Please wait.')}</div>
-    </article>
-    <div class="dash-section-stack"><article class="dash-card dash-automation-card"><span>Rules</span><h2>Automation</h2><div class="dash-feature-grid compact">${['Warnings','Anti-spam','Link filter','Invite filter','Mod logs'].map(x => `<div class="dash-feature-card"><strong>${x}</strong><span>Connected to bot API.</span></div>`).join('')}</div></article>${simulationPanel('Simulate automod', 'Send a safe automod test embed. It does not delete a message or punish a member.', [{ event: 'moderation', label: 'Simulate Automod', primary: true }])}</div>
-  </section>`;}
+  const settings = `<form class="dash-card dash-form-card" data-settings-form="moderation" data-guild-id="${escapeHtml(server.id)}">
+    ${cardHeader('', 'Moderation settings', 'Configure warnings and message filters.', statusBadge(s.enabled))}
+    ${switchField('enabled', s.enabled, 'Enable moderation tools', 'Turn on configurable moderation features.')}<hr/>
+    ${channelSelectField(server, 'modLogChannelId', 'Mod log channel', s.modLogChannelId ?? s.channel, 'mod-logs')}
+    ${RULES.map(rule => switchField(rule.key, s[rule.key] ?? s[rule.alias], rule.label, rule.description)).join('')}
+    ${textareaField('blockedWords', 'Blocked words', s.blockedWords || '', 500)}
+    <small class="preview-note">Separate blocked words with commas or line breaks.</small>
+    ${saveBtn()}
+  </form>`;
+  const status = `<article class="dash-card dash-editor-preview">
+    ${cardHeader('', 'Rule status', 'Based on the current settings. Save changes to apply them.')}
+    <div data-moderation-status aria-live="polite">${renderModerationStatus(server, s)}</div>
+  </article>`;
+  return `<section class="dash-feature-editor" data-moderation-page>
+    ${editorPair(settings, status)}
+    ${editorPair(renderAccessCard('moderation', { title: 'Trusted users', description: 'Manage additional users who can bypass moderation filters.', loading: 'Loading bypass list...' }), simulationPanel('Simulate automod', 'Send a safe automod test embed. It does not delete a message or punish a member.', [{ event: 'moderation', label: 'Simulate Automod', primary: true }]))}
+  </section>`;
+}

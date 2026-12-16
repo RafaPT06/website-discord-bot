@@ -1239,3 +1239,118 @@ test('Leveling uses separate preview and reward cards without changing demo cont
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
+
+test('Configuration summaries follow draft master switches, destinations and blocked words', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const setSwitch = (form, name, checked) => form.locator('input[name="' + name + '"]').evaluate((el, state) => {
+    el.checked = state;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, checked);
+  const status = name => page.locator('[data-setting-status="' + name + '"] > strong');
+  await page.goto(base + '#logs');
+  const logs = page.locator('[data-settings-form="logs"]');
+  await expect(logs).toBeVisible();
+  await setSwitch(logs, 'enabled', true);
+  await setSwitch(logs, 'messageEvents', true);
+  const channel = logs.locator('select[name="channelId"]');
+  await channel.evaluate(el => {
+    el.value = '';
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(status('messageEvents')).toHaveText('Disabled');
+  await channel.evaluate(el => {
+    el.value = Array.from(el.options).find(option => option.value).value;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(status('messageEvents')).toHaveText('Enabled');
+  await setSwitch(logs, 'enabled', false);
+  await expect(status('messageEvents')).toHaveText('Disabled');
+  await page.evaluate(() => { location.hash = 'moderation'; });
+  const mod = page.locator('[data-settings-form="moderation"]');
+  await expect(mod).toBeVisible();
+  await setSwitch(mod, 'enabled', true);
+  await setSwitch(mod, 'automodEnabled', true);
+  await mod.locator('[name="blockedWords"]').fill('');
+  await expect(status('automodEnabled')).toHaveText('Disabled');
+  await mod.locator('[name="blockedWords"]').fill('one, two');
+  await expect(status('automodEnabled')).toHaveText('Enabled');
+  await setSwitch(mod, 'enabled', false);
+  await expect(status('automodEnabled')).toHaveText('Disabled');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Both shared access editors show protected defaults and keep demo actions read-only', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  for (const [tab, kind] of [['ai-image-access', 'ai'], ['moderation', 'moderation']]) {
+    await page.goto(base + '#' + tab);
+    const card = page.locator('[data-access-card="' + kind + '"]');
+    await expect(card).toBeVisible();
+    await expect(card.locator('.dash-access-tag')).toHaveCount(2);
+    await expect(card.locator('[data-remove-ai-user]')).toHaveCount(1);
+    await card.locator('[data-user-search]').fill('Trusted');
+    await expect(card.locator('[data-user-suggestion]').first()).toBeVisible();
+    await card.locator('[data-user-suggestion]').first().click();
+    await card.locator('button[type="submit"]').click();
+    await expect(card.locator('[data-remove-ai-user]')).toHaveCount(1);
+    await card.locator('[data-remove-ai-user]').click();
+    await expect(card.locator('[data-remove-ai-user]')).toHaveCount(1);
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Access controller retries a failed load and completes asynchronous add and remove', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#ai-image-access');
+  await expect(page.locator('[data-ai-page]')).toBeVisible();
+  await page.evaluate(async () => {
+    const { renderAccessCard } = await import('/js/components/accessList.js');
+    const { mountAccessManager } = await import('/js/components/accessController.js');
+    const root = document.createElement('section');
+    root.dataset.testAccessFixture = '';
+    root.innerHTML = renderAccessCard('ai', { title: 'Test fixture' });
+    document.body.append(root);
+    let users = [], loads = 0;
+    const searchCalls = [];
+    window.__accessSearchCalls = searchCalls;
+    mountAccessManager(root, {
+      kind: 'ai', guildId: 'fixture', 
+      loadUsers: async (id, { force }) => (++loads === 1 || !force) ? { fallback: true } : { users },
+      addUser: async (id, userId) => {
+        await new Promise(resolve => setTimeout(resolve, 30));
+        users = [{ userId, displayName: 'Added fixture' }];
+      },
+      removeUser: async () => {
+        await new Promise(resolve => setTimeout(resolve, 30));
+        users = [];
+      },
+      searchUsers: async (id, query) => {
+        searchCalls.push(query);
+        await new Promise(resolve => setTimeout(resolve, query === 'old' ? 600 : 20));
+        return { users: [{ userId: '222222222222222222', displayName: query }] };
+      },
+      notify: () => {}, confirmRemoval: () => true,
+    });
+  });
+  const root = page.locator('[data-test-access-fixture]');
+  await expect(root.locator('[data-retry-access]')).toBeVisible();
+  await root.locator('[data-retry-access]').click();
+  await expect(root.locator('[data-retry-access]')).toHaveCount(0);
+  const search = root.locator('[data-user-search]');
+  await search.fill('old');
+  await expect.poll(() => page.evaluate(() => window.__accessSearchCalls.includes('old'))).toBe(true);
+  await search.fill('new');
+  await expect(root.locator('[data-user-suggestion]')).toContainText('new');
+  await page.waitForTimeout(650);
+  await expect(root.locator('[data-user-suggestion]')).toContainText('new');
+  await root.locator('[data-user-suggestion]').click();
+  await root.locator('button[type="submit"]').click();
+  await expect(root.locator('[data-remove-ai-user]')).toHaveCount(1);
+  await expect(search).toHaveValue('');
+  await root.locator('[data-remove-ai-user]').click();
+  await expect(root.locator('[data-remove-ai-user]')).toHaveCount(0);
+  await expect(root).toContainText('No manually added users.');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});

@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Moderation, logs and access editor refresh",
+    "items": [
+      "Paired moderation and logging settings with responsive, configuration-based summaries that distinguish selected rules from effective enabled rules and account for missing log channels and blocked words.",
+      "Unified moderation bypass and AI image access cards and their search, add, remove and retry behavior; fixed asynchronous form resets and prevented outdated searches from replacing current results.",
+      "Maintained read-only demo access and non-removable default users, and clearly identified incomplete access lists when the live API is unavailable."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "title": "Welcome and leveling editor refresh",
     "items": [
       "Paired each welcome and goodbye editor with its own responsive live preview, reducing the distance between settings and feedback on mobile.",

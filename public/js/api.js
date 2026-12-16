@@ -127,9 +127,11 @@ export function searchGuildUsers(guildId, query, limit = 8) {
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/users/search?q=${encodeURIComponent(q)}&limit=${encodeURIComponent(limit)}`);
 }
 
-export function getImageAccess(guildId) {
+export function getImageAccess(guildId, { force = false } = {}) {
   if (isDemoRoute()) return Promise.resolve({ ...DEMO_IMAGE_ACCESS });
-  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/image-access`, { cacheKey: `image-access:${guildId}`, cacheMs: 15000 });
+  const cacheKey = `image-access:${guildId}`;
+  if (force) memoryCache.delete(cacheKey);
+  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/image-access`, { cacheKey, cacheMs: 15000 });
 }
 
 export async function addImageAccessUser(guildId, userId) {
@@ -151,10 +153,12 @@ export async function removeImageAccessUser(guildId, userId) {
   return data;
 }
 
-export function getModerationAccess(guildId) {
+export function getModerationAccess(guildId, { force = false } = {}) {
   if (isDemoRoute()) return Promise.resolve({ ...DEMO_MODERATION_ACCESS });
+  const cacheKey = `moderation-access:${guildId}`;
+  if (force) memoryCache.delete(cacheKey);
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/moderation-access`, {
-    cacheKey: `moderation-access:${guildId}`,
+    cacheKey,
     cacheMs: 15000,
     timeoutMs: 9000,
   });

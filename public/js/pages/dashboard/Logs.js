@@ -1,11 +1,47 @@
-import { cardHeader, statusBadge } from '../../components/dashboardCards.js';
+import { cardHeader, editorPair, infoRow, statusBadge } from '../../components/dashboardCards.js';
+import { configuredChannelLabel, configurationStatusRow } from '../../components/configurationStatus.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, channelSelectField, saveBtn } from '../../components/forms.js';
 
-/** Logs page markup; settings and event handling belong to the controller. */
-export function renderLogsPage(server, s, { simulationPanel }) {
-  return `<form class="dash-designer" data-settings-form="logs" data-guild-id="${escapeHtml(server.id)}"><article class="dash-card dash-form-card">${cardHeader("Logs", "Logs", `Configure real bot log channels and event tracking for ${server.name}.`, statusBadge(s.enabled))}${switchField('enabled',s.enabled,'Enable logs','Send selected events to a log channel.')}<hr/>${channelSelectField(server,'channelId','Log channel',s.channelId ?? s.channel,'logs')}${switchField('messageEvents',s.messageEvents ?? s.messages,'Message logs','Track message delete and edit events.')}${switchField('memberEvents',s.memberEvents ?? s.members,'Member logs','Track joins and leaves.')}${switchField('moderationEvents',s.moderationEvents ?? s.moderation,'Moderation logs','Track warnings, bans and automod actions.')}${switchField('voiceEvents',s.voiceEvents ?? s.voice,'Voice logs','Track voice channel joins and leaves.')}${saveBtn()}</article><div class="dash-section-stack"><article class="dash-card"><span>Live examples</span><h2>Tracked activity</h2><div class="dash-log-status-grid">${logStatus('Message Logs', s.messageEvents ?? s.messages)}${logStatus('Member Logs', s.memberEvents ?? s.members)}${logStatus('Voice Logs', s.voiceEvents ?? s.voice)}${logStatus('Moderation Logs', s.moderationEvents ?? s.moderation)}</div>${logExample('Member joined','A real member join event can be logged by the bot.','success')}${logExample('Message deleted','Deleted and edited messages are logged when enabled.','warn')}${logExample('Moderation action','Automod actions are sent to logs when enabled.','mod')}</article>${simulationPanel('Send log examples', 'Send safe sample embeds for each saved log category.', [{ event: 'log-member', label: 'Member Join' }, { event: 'log-message', label: 'Message Delete' }, { event: 'log-moderation', label: 'Moderation' }, { event: 'log-voice', label: 'Voice Activity' }])}</div></form>`;
+const LOG_EVENTS = [
+  { key: 'messageEvents', alias: 'messages', title: 'Message Logs', label: 'Message logs', description: 'Track message edits and deletions.' },
+  { key: 'memberEvents', alias: 'members', title: 'Member Logs', label: 'Member logs', description: 'Track joins and leaves.' },
+  { key: 'moderationEvents', alias: 'moderation', title: 'Moderation Logs', label: 'Moderation logs', description: 'Track warnings, bans and automod actions.' },
+  { key: 'voiceEvents', alias: 'voice', title: 'Voice Logs', label: 'Voice logs', description: 'Track voice channel joins and leaves.' },
+];
 
+export function logStatus(label, enabled, options = {}) {
+  return configurationStatusRow(label, enabled, { ...options, log: true });
 }
-export function logStatus(label, enabled) { return `<div class="dash-log-status ${enabled ? 'on' : 'off'}"><span>${escapeHtml(label)}</span><strong>${enabled ? 'Enabled' : 'Disabled'}</strong></div>`; }
-function logExample(title, text, type) { return `<div class="dash-log-example ${type}"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(text)}</span></div>`; }
+
+export function renderLogsStatus(server, settings) {
+  const channel = settings.channelId ?? settings.channel;
+  const enabled = Boolean(settings.enabled);
+  const channelSet = Boolean(String(channel ?? '').trim());
+  const rows = LOG_EVENTS.map(event => {
+    const selected = Boolean(settings[event.key] ?? settings[event.alias]);
+    const detail = selected && !enabled ? 'Selected; logging is off.' : selected && !channelSet ? 'Selected; no log channel.' : '';
+    return logStatus(event.title, enabled && channelSet && selected, { key: event.key, detail });
+  }).join('');
+  return `<div class="dash-config-destination">${infoRow('Log destination', configuredChannelLabel(server, channel))}</div>
+    <div class="dash-config-status-grid dash-log-status-grid">${rows}</div>`;
+}
+
+/** Logs settings and their effective configured state. */
+export function renderLogsPage(server, s, { simulationPanel }) {
+  const settings = `<article class="dash-card dash-form-card">
+    ${cardHeader('', 'Logging settings', 'Choose the events Meowz sends to the configured channel.', statusBadge(s.enabled))}
+    ${switchField('enabled', s.enabled, 'Enable logs', 'Send selected events to a log channel.')}<hr/>
+    ${channelSelectField(server, 'channelId', 'Log channel', s.channelId ?? s.channel, 'logs')}
+    ${LOG_EVENTS.map(event => switchField(event.key, s[event.key] ?? s[event.alias], event.label, event.description)).join('')}
+    ${saveBtn()}
+  </article>`;
+  const status = `<article class="dash-card dash-editor-preview">
+    ${cardHeader('', 'Logging status', 'Based on the current settings. Delivery and channel permissions are not tested.')}
+    <div data-logs-status aria-live="polite">${renderLogsStatus(server, s)}</div>
+  </article>`;
+  return `<form class="dash-feature-editor" data-settings-form="logs" data-guild-id="${escapeHtml(server.id)}">
+    ${editorPair(settings, status)}
+    ${simulationPanel('Send log examples', 'Send safe sample embeds for each saved log category.', [{ event: 'log-member', label: 'Member Join' }, { event: 'log-message', label: 'Message Delete' }, { event: 'log-moderation', label: 'Moderation' }, { event: 'log-voice', label: 'Voice Activity' }])}
+  </form>`;
+}

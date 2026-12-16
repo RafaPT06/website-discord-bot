@@ -1,15 +1,27 @@
 import { escapeHtml } from '../utils.js';
+import { cardHeader } from './dashboardCards.js';
 import { emptyState } from './feedback.js';
 
 export function userAccessForm(kind, title = 'Add user access') {
   return `<form class="dash-inline-form dash-user-search-form" data-access-form="${escapeHtml(kind)}" autocomplete="off"><label class="dash-field dash-user-search-field"><span>${escapeHtml(title)}</span><input name="userSearch" placeholder="Search username or paste Discord ID" data-user-search="${escapeHtml(kind)}" /><input type="hidden" name="userId" data-user-id="${escapeHtml(kind)}"/><div class="dash-user-search-results" data-user-search-results="${escapeHtml(kind)}" hidden></div></label><button class="dash-save-btn" type="submit">Add user</button></form>`;
 }
 
-export function accessUserRow(user, removable = false, type = 'Manual') {
-  const name = user.displayName || user.name || user.label || user.username || user.id || user.userId || 'Unknown user';
-  const id = user.userId || user.id || '';
+export function renderAccessCard(kind, { title, description, loading = 'Loading access list...' }) {
+  const marker = kind === 'moderation' ? 'data-moderation-access-list' : 'data-ai-access-list';
+  return `<article class="dash-card dash-access-card" data-access-card="${escapeHtml(kind)}">
+    ${cardHeader('', title, description)}
+    ${userAccessForm(kind, 'Search user or paste ID')}
+    <div ${marker} data-access-list="${escapeHtml(kind)}" aria-live="polite">${emptyState(loading, 'Please wait.')}</div>
+  </article>`;
+}
+
+export function accessUserRow(user, removable = false, type = 'Manual', tag = 'Default') {
+  const name = String(user.displayName || user.name || user.label || user.username || user.id || user.userId || 'Unknown user');
+  const id = String(user.userId || user.id || '');
   const img = user.avatarUrl ? `<img src="${escapeHtml(user.avatarUrl)}" alt=""/>` : escapeHtml(name.slice(0,1).toUpperCase());
-  return `<div class="dash-access-row"><span class="dash-access-avatar">${img}</span><span><strong>${escapeHtml(name)}</strong><small>${escapeHtml(type)}${user.username ? ` · ${escapeHtml(user.username)}` : (id ? ` · ${escapeHtml(id)}` : '')}</small></span><button type="button" ${removable ? `data-remove-ai-user="${escapeHtml(id)}" data-remove-ai-label="${escapeHtml(name)}"` : 'disabled'}>${removable ? 'Remove' : 'Default'}</button></div>`;
+  const canRemove = removable && user.removable !== false && /^\d{15,25}$/.test(id);
+  const action = canRemove ? `<button type="button" data-remove-ai-user="${escapeHtml(id)}" data-remove-ai-label="${escapeHtml(name)}">Remove</button>` : `<span class="dash-access-tag">${escapeHtml(tag)}</span>`;
+  return `<div class="dash-access-row"><span class="dash-access-avatar">${img}</span><span class="dash-access-copy"><strong>${escapeHtml(name)}</strong><small>${escapeHtml(type)}${user.username ? ` · ${escapeHtml(user.username)}` : (id ? ` · ${escapeHtml(id)}` : '')}</small></span>${action}</div>`;
 }
 
 export function normalizeAccessPayload(data = {}) {
@@ -24,17 +36,21 @@ export function normalizeAccessPayload(data = {}) {
     : Array.isArray(data.bypassUsers) ? data.bypassUsers
     : Array.isArray(data.members) ? data.members
     : [];
-  return { defaultUsers, manual };
+  return { defaultUsers: defaultUsers.filter(Boolean), manual: manual.filter(Boolean) };
 }
 
 export function renderAccessList(data = {}, manualEmpty = 'No manually added users.') {
   const { defaultUsers, manual } = normalizeAccessPayload(data);
-  const owner = defaultUsers.filter((user) => ['bot_owner', 'owner'].includes(String(user.source || user.type || '').toLowerCase()));
-  const managers = defaultUsers.filter((user) => !owner.includes(user));
-  const fallbackNote = data?.fallback
-    ? '<div class="dash-note dash-note-warning"><strong>Limited access data</strong><span>The live moderation access API is unavailable, so safe defaults are shown for now.</span></div>'
-    : '';
-  return `<div class="dash-access-list">${fallbackNote}<div class="dash-note"><strong>Default access</strong><span>Bot owner and users with Manage Server are included automatically and cannot be removed.</span></div>${owner.map(u => accessUserRow(u, false, 'Bot Owner')).join('')}${managers.map(u => accessUserRow(u, false, 'Manage Server')).join('')}${manual.length ? `<h3>Manual access</h3>${manual.map(u => accessUserRow(u, true, 'Manual')).join('')}` : emptyState(manualEmpty, 'Search by username or paste a Discord ID to add someone.')}</div>`;
+  const owner = defaultUsers.filter(user => ['bot_owner', 'owner'].includes(String(user.source || user.type || '').toLowerCase()));
+  const managers = defaultUsers.filter(user => !owner.includes(user));
+  const limited = Boolean(data?.fallback);
+  const fallbackNote = limited ? '<div class="dash-note dash-note-warning"><strong>Access list unavailable</strong><span>Displayed entries may be incomplete. Retry to verify the current users.</span></div>' : '';
+  return `<div class="dash-access-list">${fallbackNote}
+    <div class="dash-note"><strong>Default access</strong><span>Bot owner and users with Manage Server are included automatically and cannot be removed.</span></div>
+    ${owner.map(user => accessUserRow(user, false, 'Bot Owner')).join('')}${managers.map(user => accessUserRow(user, false, 'Manage Server')).join('')}
+    <h3>Manual access${limited ? '' : ` <span class="dash-access-count">${manual.length}</span>`}</h3>
+    ${manual.length ? manual.map(user => accessUserRow(user, !limited, 'Manual', limited ? 'Unverified' : 'Protected')).join('') : limited ? emptyState('Manual access could not be verified.', 'Retry the access list.') : emptyState(manualEmpty, 'Search by username or paste a Discord ID to add someone.')}
+  </div>`;
 }
 
 export function userSuggestionRow(user) {

@@ -124,6 +124,9 @@ jobs:
           node --input-type=module --check < public/js/dashboard-backups.js
           node --input-type=module --check < public/js/components/customSelect.js
           node --input-type=module --check < public/js/components/dashboardReliability.js
+          node --input-type=module --check < public/js/components/accessController.js
+          node --input-type=module --check < public/js/components/accessList.js
+          node --input-type=module --check < public/js/components/configurationStatus.js
           node --input-type=module --check < public/js/components/forms.js
           node --input-type=module --check < public/js/components/levelingRoleManager.js
           node --input-type=module --check < public/js/components/dashboardDialogMarkup.js

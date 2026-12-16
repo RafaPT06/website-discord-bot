@@ -2,12 +2,10 @@ import {
   deleteLevelReward,
   getGuildRoles,
   getLevelRewards,
-  getModerationAccess,
   saveLevelReward,
 } from '../api.js';
 import { showStatusToast } from '../toast.js';
 import { escapeHtml } from '../utils.js';
-import { renderAccessList } from './accessList.js';
 
 const rememberedForms = new Map();
 let observer = null;
@@ -203,57 +201,6 @@ async function removeLevelReward(button) {
   }
 }
 
-function moderationFallbackActions(holder, data) {
-  if (!data?.fallback || holder.querySelector('[data-retry-moderation-access]')) return;
-  holder.insertAdjacentHTML('beforeend', '<button type="button" class="dash-secondary-btn" data-retry-moderation-access>Retry trusted users</button>');
-}
-
-async function refreshModerationAccess(page, { announce = false } = {}) {
-  const holder = page?.querySelector('[data-moderation-access-list]');
-  const form = page?.querySelector('[data-access-form="moderation"]');
-  const guildId = guildIdFromForm(page?.querySelector('[data-settings-form="moderation"]'));
-  if (!holder || !guildId || holder.dataset.reliabilityLoading === 'true') return;
-
-  holder.dataset.reliabilityLoading = 'true';
-  const retry = holder.querySelector('[data-retry-moderation-access]');
-  if (retry) {
-    retry.disabled = true;
-    retry.textContent = 'Loading...';
-  }
-  try {
-    const data = await getModerationAccess(guildId);
-    if (!holder.isConnected) return;
-    holder.innerHTML = renderAccessList(data || {}, 'No manual moderation bypass users.');
-    moderationFallbackActions(holder, data);
-    if (data?.fallback && announce) {
-      showStatusToast('error', 'Trusted users loaded with safe defaults', data.errors?.[0] || 'The live bypass list is temporarily unavailable.');
-    } else if (announce) {
-      showStatusToast('success', 'Trusted users refreshed', 'The moderation bypass list is up to date.');
-    }
-    if (form) form.querySelector('button[type="submit"]')?.removeAttribute('disabled');
-  } catch (err) {
-    if (!holder.isConnected) return;
-    holder.innerHTML = renderAccessList({ fallback: true, defaultUsers: [], users: [] }, 'No manual moderation bypass users.');
-    moderationFallbackActions(holder, { fallback: true });
-    if (announce) showStatusToast('error', 'Could not load trusted users', err.message || 'Try again later.');
-  } finally {
-    delete holder.dataset.reliabilityLoading;
-  }
-}
-
-function startModerationWatchdog(page) {
-  if (!page || page.dataset.reliabilityWatchdog === 'true') return;
-  page.dataset.reliabilityWatchdog = 'true';
-  setTimeout(() => {
-    if (!page.isConnected) return;
-    const holder = page.querySelector('[data-moderation-access-list]');
-    const text = String(holder?.textContent || '').toLowerCase();
-    if (text.includes('loading bypass') || text.includes('please wait')) {
-      void refreshModerationAccess(page);
-    }
-  }, 6500);
-}
-
 function scanDashboard(root = document) {
   rememberSettingsForms(root);
   const levelingForms = [];
@@ -267,10 +214,7 @@ function scanDashboard(root = document) {
     }, 80);
   });
 
-  const moderationPages = [];
-  if (root instanceof HTMLElement && root.matches('[data-moderation-page]')) moderationPages.push(root);
-  root.querySelectorAll?.('[data-moderation-page]').forEach((page) => moderationPages.push(page));
-  moderationPages.forEach(startModerationWatchdog);
+
 }
 
 function scheduleScan() {
@@ -318,12 +262,7 @@ function handleCapturedClick(event) {
     return;
   }
 
-  const retryModeration = event.target.closest?.('[data-retry-moderation-access]');
-  if (retryModeration) {
-    event.preventDefault();
-    const page = retryModeration.closest('[data-moderation-page]');
-    void refreshModerationAccess(page, { announce: true });
-  }
+
 }
 
 export function initDashboardReliability() {
