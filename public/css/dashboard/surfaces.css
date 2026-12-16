@@ -126,7 +126,7 @@ body.dashboard-app-body :is(
   color: var(--mz-muted);
 }
 /* One compact badge geometry for counts, metadata and semantic statuses. */
-body.dashboard-app-body :is(.dash-pills > span, .dash-card-head > b, .status, .dash-log-status > strong, .music-voice-status) {
+body.dashboard-app-body :is(.dash-pills > span, .dash-card-head > b, .status, .dash-config-status > strong, .music-voice-status) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -149,12 +149,12 @@ body.dashboard-app-body .dash-card-head > b {
   align-self: start;
   justify-self: end;
 }
-body.dashboard-app-body :is(.status.enabled, .dash-log-status.on > strong) {
+body.dashboard-app-body :is(.status.enabled, .dash-config-status.on > strong) {
   color: var(--mz-status-on-text);
   border-color: var(--mz-status-on-border);
   background: var(--mz-status-on-bg);
 }
-body.dashboard-app-body :is(.status.disabled, .dash-log-status.off > strong) {
+body.dashboard-app-body :is(.status.disabled, .dash-config-status.off > strong) {
   color: var(--mz-status-off-text);
   border-color: var(--mz-status-off-border);
   background: var(--mz-status-off-bg);
@@ -206,28 +206,84 @@ body.dashboard-app-body :is(.starboard-layout, .backups-layout, .layout-main-gri
 }
 
 /* Core tab layout follows usable dashboard width rather than screen width. */
-body.dashboard-app-body .dash-tab-content :is(.dash-designer, .dash-moderation-layout) {
+body.dashboard-app-body .dash-tab-content .dash-designer {
   grid-template-columns: minmax(0, 1fr) !important;
   align-items: start;
 }
 @container (min-width: 52rem) {
-  body.dashboard-app-body .dash-tab-content :is(.dash-designer, .dash-moderation-layout) {
+  body.dashboard-app-body .dash-tab-content .dash-designer {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
   }
-  body.dashboard-app-body .dash-tab-content .dash-moderation-settings { grid-row: span 2; }
 }
 @container (width < 52rem) {
-  body.dashboard-app-body .dash-tab-content .dash-moderation-settings { grid-row: auto; }
   body.dashboard-app-body .dash-tab-content .dash-grid.two { grid-template-columns: minmax(0, 1fr) !important; }
 }
 body.dashboard-app-body .dash-tab-content :is(.dash-info-row strong, .dash-role-row strong, .dash-card-head p) { min-width: 0; overflow-wrap: anywhere; }
 body.dashboard-app-body .dash-tab-content .dash-feature-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--dash-feature-min-width, 12rem)), 1fr)) !important; }
 body.dashboard-app-body .dash-tab-content .dash-feature-card { min-width: 0; min-height: 0 !important; padding: 1rem !important; }
-body.dashboard-app-body .dash-tab-content .dash-log-status-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)) !important; }
+/* Configuration summaries share semantic badges, responsive rows and neutral surfaces. */
+body.dashboard-app-body .dash-config-status-grid {
+  display: grid;
+  gap: .5rem;
+}
+body.dashboard-app-body .dash-config-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .75rem;
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-card-radius);
+  background: var(--mz-raised);
+}
+body.dashboard-app-body .dash-config-status-copy {
+  display: grid;
+  flex: 1 1 7rem;
+  min-width: 0;
+  gap: .25rem;
+  overflow-wrap: anywhere;
+}
+body.dashboard-app-body .dash-config-status-copy span { color: var(--mz-text); font-weight: 650; }
+body.dashboard-app-body .dash-config-status-copy small { color: var(--mz-muted); line-height: 1.4; }
+body.dashboard-app-body .dash-config-destination { margin-bottom: .75rem; }
+body.dashboard-app-body .dash-config-destination .dash-info-row { flex-wrap: wrap; }
 
-body.dashboard-app-body .dash-tab-content .dash-log-status { display: flex; flex-wrap: wrap; gap: .5rem; }
-body.dashboard-app-body .dash-tab-content .dash-log-status span { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; overflow-wrap: anywhere; flex: 1 1 6rem; }
-body.dashboard-app-body .dash-tab-content .dash-log-status strong { flex: 0 0 auto; }
+body.dashboard-app-body .dash-access-card {
+  container: access-card / inline-size;
+}
+body.dashboard-app-body .dash-access-card .dash-user-search-form { margin: .75rem 0 1rem; }
+body.dashboard-app-body .dash-access-card [data-access-list] { display: grid; gap: .75rem; }
+body.dashboard-app-body .dash-access-card .dash-access-list { gap: .5rem; }
+body.dashboard-app-body .dash-access-card .dash-access-row {
+  margin: 0;
+  border-color: var(--mz-border);
+  background: var(--mz-raised);
+}
+body.dashboard-app-body .dash-access-copy { min-width: 0; }
+body.dashboard-app-body .dash-access-card .dash-access-copy :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body.dashboard-app-body .dash-access-tag {
+  color: var(--mz-muted);
+  font-size: .75rem;
+  font-weight: 650;
+}
+body.dashboard-app-body .dash-access-list h3 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin: .75rem 0 .25rem;
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--mz-text);
+}
+body.dashboard-app-body .dash-access-count { color: var(--mz-muted); font-weight: 600; }
+@container access-card (max-width: 28rem) {
+  body.dashboard-app-body .dash-access-card .dash-user-search-form { grid-template-columns: minmax(0, 1fr) !important; }
+  body.dashboard-app-body .dash-access-card .dash-user-search-form .dash-save-btn { width: 100%; }
+}
 
 /* Shared settings / preview rows. The DOM follows the edit-then-preview reading
    order on small screens; a wide content area presents the related cards side by side. */

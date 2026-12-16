@@ -193,7 +193,6 @@
   .dash-level-meta span,
   .dash-role-row span,
   .dash-role-row strong,
-  .dash-log-status span,
   .dash-log-example span,
   .dash-simulation-result,
   .dash-discord-message p,
@@ -209,7 +208,6 @@
 
 :root[data-theme="light"] body.dashboard-app-body :is(
   .dash-role-table-head strong,
-  .dash-log-status strong,
   .dash-info-row strong,
   .dash-discord-message .msg-head strong,
   .dash-access-user strong,
@@ -217,7 +215,7 @@
   .empty-card strong
 ) { color: #181818 !important; }
 
-:root[data-theme="light"] body.dashboard-app-body :is(.dash-role-row,.dash-log-status,.dash-info-row,.dash-access-user) {
+:root[data-theme="light"] body.dashboard-app-body :is(.dash-role-row,.dash-info-row,.dash-access-user) {
   border-color: rgba(23,23,23,.1) !important;
   background: rgba(255,255,255,.74) !important;
 }

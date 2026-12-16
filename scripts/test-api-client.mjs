@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fetchJson, getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from '../public/js/api.js';
+import { fetchJson, getImageAccess, getModerationAccess, getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from '../public/js/api.js';
 
 const originalFetch = globalThis.fetch;
 let calls = 0;
@@ -58,6 +58,14 @@ try {
     ]);
     assert.deepEqual(seen[4].body, { user: 'Roblox user', channelId: 'channel' });
     assert.deepEqual(seen[5].body, { channelId: 'channel', enabled: false });
+    for (const load of [getImageAccess, getModerationAccess]) {
+      const initialCalls = seen.length;
+      await load('access-test');
+      await load('access-test');
+      assert.equal(seen.length, initialCalls + 1);
+      await load('access-test', { force: true });
+      assert.equal(seen.length, initialCalls + 2);
+    }
     globalThis.window.location.pathname = '/demo/server/demo-souless';
     const fixture = await getAvatarTrackerData('demo-souless');
     assert.equal(fixture.trackers.trackers[0].username, 'DemoRobloxUser');
@@ -65,7 +73,7 @@ try {
     await assert.rejects(addAvatarTracker('demo-souless', 'user', 'channel'), /read-only/);
     await assert.rejects(updateAvatarTracker('demo-souless', 'user', 'channel', true), /read-only/);
     await assert.rejects(removeAvatarTracker('demo-souless', 'user'), /read-only/);
-    assert.equal(seen.length, 7);
+    assert.equal(seen.length, 11);
   } finally {
     if (originalWindow === undefined) delete globalThis.window;
     else globalThis.window = originalWindow;

@@ -4,8 +4,8 @@ import { syncServerNavigation, normalizeCoreServerSection as normalizeSection, c
 import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
 import { renderSettingsView } from './pages/dashboard/Settings.js';
-import { renderLogsPage, logStatus } from './pages/dashboard/Logs.js';
-import { renderModerationPage } from './pages/dashboard/Moderation.js';
+import { renderLogsPage, renderLogsStatus } from './pages/dashboard/Logs.js';
+import { renderModerationPage, renderModerationStatus } from './pages/dashboard/Moderation.js';
 import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
 import { renderOverviewPage } from './pages/dashboard/Overview.js';
@@ -36,7 +36,7 @@ import { escapeHtml, formatNumber } from './utils.js';
 import { showStatusToast } from './toast.js';
 import { emptyState, errorCard, loadingCard } from './components/feedback.js';
 import { switchField, textField, numberField, textareaField, variableButtons, saveBtn, channelSelectField, roleSelectField, textChannels, guildRoles, normalizeChannelValue } from './components/forms.js';
-import { userAccessForm, renderAccessList, userSuggestionRow } from './components/accessList.js';
+import { mountAccessManager } from './components/accessController.js';
 import { getActiveUser } from './auth.js';
 import { DEMO_LEVELING, isDemoRoute } from './demoData.js';
 import { applyTheme as applyStoredTheme, setStoredTheme } from './components/theme.js';
@@ -713,128 +713,17 @@ function moderationPage(server) {
 function aiPage(server) {
   return renderAiPage(server, { simulationPanel });
 }
-async function loadAiAccess(guildId) {
-  const holder = document.querySelector('[data-ai-access-list]');
-  if (!holder) return;
-  holder.innerHTML = emptyState('Loading access list...', 'Please wait.');
-  try {
-    const data = await getImageAccess(guildId);
-    holder.innerHTML = renderAccessList(data, 'No manually added users.');
-  } catch (err) {
-    holder.innerHTML = errorCard('Could not load access list.', err.message || 'Try again later.');
-  }
-}
-async function loadModerationAccess(guildId, holder = document.querySelector('[data-moderation-access-list]')) {
-  if (!holder) return;
-  const requestId = `${guildId}:${Date.now()}:${Math.random()}`;
-  holder.dataset.moderationRequestId = requestId;
-  holder.innerHTML = emptyState('Loading bypass list...', 'Fetching trusted users from the bot API.');
-  try {
-    const data = await getModerationAccess(guildId);
-    if (!holder.isConnected || holder.dataset.moderationRequestId !== requestId) return;
-    holder.innerHTML = renderAccessList(data || {}, 'No manual moderation bypass users.');
-  } catch (err) {
-    if (!holder.isConnected || holder.dataset.moderationRequestId !== requestId) return;
-    holder.innerHTML = renderAccessList({ ok: true, defaultUsers: [], users: [], fallback: true, error: err.message }, 'No manual moderation bypass users.');
-    showStatusToast('error', 'Moderation bypass loaded with fallback', err.message || 'The bot API did not respond in time.');
-  }
-}
-function attachUserSearch(form, server) {
-  const input = form.querySelector('[data-user-search]');
-  const hidden = form.querySelector('[data-user-id]');
-  const results = form.querySelector('[data-user-search-results]');
-  if (!input || !hidden || !results) return;
-  let timer = null;
-  input.addEventListener('input', () => {
-    const value = String(input.value || '').trim();
-    hidden.value = /^\d{15,25}$/.test(value) ? value : '';
-    clearTimeout(timer);
-    if (value.length < 2) { results.hidden = true; results.innerHTML = ''; return; }
-    timer = setTimeout(async () => {
-      try {
-        const data = await searchGuildUsers(server.id, value, 8);
-        const users = Array.isArray(data.users) ? data.users : [];
-        results.innerHTML = users.length ? users.map(userSuggestionRow).join('') : '<div class="dash-user-search-empty">No users found. You can paste a Discord ID manually.</div>';
-        results.hidden = false;
-      } catch (err) {
-        results.innerHTML = `<div class="dash-user-search-empty">${escapeHtml(err.message || 'Search failed.')}</div>`;
-        results.hidden = false;
-      }
-    }, 220);
-  });
-  results.addEventListener('click', (event) => {
-    const btn = event.target.closest('[data-user-suggestion]');
-    if (!btn) return;
-    hidden.value = btn.dataset.userId || '';
-    input.value = btn.dataset.userLabel ? `${btn.dataset.userLabel} (${hidden.value})` : hidden.value;
-    results.hidden = true;
-  });
-  document.addEventListener('click', (event) => {
-    if (!form.contains(event.target)) results.hidden = true;
-  });
-}
-function readUserIdFromAccessForm(form) {
-  const hidden = form.querySelector('input[name="userId"]');
-  const raw = String(hidden?.value || form.querySelector('input[name="userSearch"]')?.value || '').trim();
-  const match = raw.match(/\d{15,25}/);
-  return match ? match[0] : raw;
-}
 function attachAiPage(server) {
-  const page = document.querySelector('[data-ai-page]');
-  if (!page) return;
-  loadAiAccess(server.id);
-  const form = page.querySelector('[data-access-form="ai"]');
-  if (form) attachUserSearch(form, server);
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const userId = readUserIdFromAccessForm(e.currentTarget);
-    if (!/^\d{15,25}$/.test(userId)) return showStatusToast('error', 'Invalid user ID', 'Search a user or paste a valid Discord user ID.');
-    const btn = e.currentTarget.querySelector('button[type="submit"]');
-    btn.disabled = true; btn.textContent = 'Adding...';
-    try { await addImageAccessUser(server.id, userId); e.currentTarget.reset(); e.currentTarget.querySelector('input[name="userId"]').value = ''; showStatusToast('success', 'Access updated', 'User was added.'); await loadAiAccess(server.id); }
-    catch (err) { showStatusToast('error', 'Could not add user', err.message || 'Try again later.'); }
-    finally { btn.disabled = false; btn.textContent = 'Add user'; }
-  });
-  page.addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-remove-ai-user]');
-    if (!btn) return;
-    const userId = btn.dataset.removeAiUser;
-    if (!confirm(`Remove access from ${btn.dataset.removeAiLabel || userId}?`)) return;
-    btn.disabled = true; btn.textContent = 'Removing...';
-    try { await removeImageAccessUser(server.id, userId); showStatusToast('success', 'Access updated', 'User was removed.'); await loadAiAccess(server.id); }
-    catch (err) { showStatusToast('error', 'Could not remove user', err.message || 'Try again later.'); btn.disabled = false; btn.textContent = 'Remove'; }
+  mountAccessManager(document.querySelector('[data-ai-page]'), {
+    kind: 'ai', guildId: server.id, loadUsers: getImageAccess, addUser: addImageAccessUser,
+    removeUser: removeImageAccessUser, searchUsers: searchGuildUsers, readOnly: isDemoMode(),
   });
 }
 function attachModerationAccess(server) {
-  const page = document.querySelector('[data-moderation-page]');
-  const holder = page?.querySelector('[data-moderation-access-list]');
-  if (!page || !holder) return;
-  loadModerationAccess(server.id, holder);
-  const form = page.querySelector('[data-access-form="moderation"]');
-  if (!form) {
-    holder.innerHTML = errorCard('Could not initialize trusted users.', 'The moderation access form is unavailable.');
-    return;
-  }
-  attachUserSearch(form, server);
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (isDemoMode()) { readOnlyDemoToast(); return; }
-    const userId = readUserIdFromAccessForm(e.currentTarget);
-    if (!/^\d{15,25}$/.test(userId)) return showStatusToast('error', 'Invalid user ID', 'Search a user or paste a valid Discord user ID.');
-    const btn = e.currentTarget.querySelector('button[type="submit"]');
-    btn.disabled = true; btn.textContent = 'Adding...';
-    try { await addModerationAccessUser(server.id, userId); e.currentTarget.reset(); e.currentTarget.querySelector('input[name="userId"]').value = ''; showStatusToast('success', 'Moderation bypass updated', 'User was added.'); await loadModerationAccess(server.id, holder); }
-    catch (err) { showStatusToast('error', 'Could not add user', err.message || 'Try again later.'); }
-    finally { btn.disabled = false; btn.textContent = 'Add user'; }
-  });
-  holder.addEventListener('click', async (e) => {
-    const btn = e.target.closest('[data-remove-ai-user]');
-    if (!btn) return;
-    const userId = btn.dataset.removeAiUser;
-    if (!confirm(`Remove moderation bypass from ${btn.dataset.removeAiLabel || userId}?`)) return;
-    btn.disabled = true; btn.textContent = 'Removing...';
-    try { await removeModerationAccessUser(server.id, userId); showStatusToast('success', 'Moderation bypass updated', 'User was removed.'); await loadModerationAccess(server.id, holder); }
-    catch (err) { showStatusToast('error', 'Could not remove user', err.message || 'Try again later.'); btn.disabled = false; btn.textContent = 'Remove'; }
+  mountAccessManager(document.querySelector('[data-moderation-page]'), {
+    kind: 'moderation', guildId: server.id, loadUsers: getModerationAccess, addUser: addModerationAccessUser,
+    removeUser: removeModerationAccessUser, searchUsers: searchGuildUsers, readOnly: isDemoMode(),
+    manualEmpty: 'No manual moderation bypass users.',
   });
 }
 function getFormValues(form) {
@@ -844,12 +733,6 @@ function getFormValues(form) {
   return values;
 }
 
-function updateLogsPreview(form) {
-  const grid = form?.querySelector('.dash-log-status-grid');
-  if (!grid) return;
-  const isOn = (name) => Boolean(form.querySelector(`[name="${CSS.escape(name)}"]`)?.checked);
-  grid.innerHTML = `${logStatus('Message Logs', isOn('messageEvents'))}${logStatus('Member Logs', isOn('memberEvents'))}${logStatus('Voice Logs', isOn('voiceEvents'))}${logStatus('Moderation Logs', isOn('moderationEvents'))}`;
-}
 function payloadForSection(section, values) {
   if (section === 'welcome') {
     return {
@@ -911,7 +794,14 @@ function attachSettingsForm(server, section) {
     syncSectionStatus(form, section);
     if (section === 'welcome') updateWelcomePreview(server, form);
     if (section === 'leveling') updateLevelingPreview(server, form);
-    if (section === 'logs') updateLogsPreview(form);
+    if (section === 'logs') {
+      const host = form.querySelector('[data-logs-status]');
+      if (host) host.innerHTML = renderLogsStatus(server, values);
+    }
+    if (section === 'moderation') {
+      const host = form.closest('[data-moderation-page]')?.querySelector('[data-moderation-status]');
+      if (host) host.innerHTML = renderModerationStatus(server, values);
+    }
   };
   syncSectionStatus(form, section);
   form.addEventListener('input', refreshFormPreview);

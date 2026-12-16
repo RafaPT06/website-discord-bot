@@ -208,11 +208,11 @@ body.dashboard-app-body .dash-simulation-actions > button {
 }
 
 /* Dark cards need enough opacity for secondary copy without losing the glass look. */
-:root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status, .dash-role-row, .dash-info-row) {
+:root[data-theme="dark"] body.dashboard-app-body :is(.dash-role-row, .dash-info-row) {
   background: var(--dash-info-row-bg, rgba(10,10,10, .58)) !important;
 }
 
-:root[data-theme="dark"] body.dashboard-app-body :is(.dash-log-status span, .dash-role-row span) {
+:root[data-theme="dark"] body.dashboard-app-body .dash-role-row span {
   color: rgba(240,240,240, .78) !important;
 }
 
