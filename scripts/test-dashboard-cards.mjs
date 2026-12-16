@@ -10,6 +10,11 @@ import { configuredChannelLabel } from '../public/js/components/configurationSta
 import { renderAccessCard, renderAccessList } from '../public/js/components/accessList.js';
 
 import { createTrackerDrafts, renderAvatarTrackerPage, trackerChannels, trackerValues, sameTrackerValues } from '../public/js/pages/dashboard/AvatarTracker.js';
+import { createButtonLock } from '../public/js/components/actionLock.js';
+import {
+  renderMusicVoicePage, renderMusicVoiceError, renderVoiceOptions, renderPlayerOptions, renderPlayerQueue,
+  renderSpotifyTracks, renderSpotifyPlaylists, renderSpotifyPlaylistTracks,
+} from '../public/js/pages/dashboard/MusicVoice.js';
 import { renderBackupsPage, renderBackupStatus } from '../public/js/pages/dashboard/Backups.js';
 import { renderStarboardPreview, renderStarboardPage, starboardEmoji, starboardChannels, normalizeStarboardSettings } from '../public/js/pages/dashboard/Starboard.js';
 
@@ -149,4 +154,58 @@ const pausedBackup = renderBackupStatus({ ...backupSettings, enabled: false, cha
 assert.ok(pausedBackup.includes('Scheduled backups paused'));
 assert.match(pausedBackup, /data-run-backup disabled/);
 assert.match(renderBackupsPage('b', { channels: [] }, { ...backupSettings, channelId: 'saved' }), /value="saved" selected>Unavailable channel/);
+const voiceFixture = {
+  channels: [
+    { id: 'good', name: 'General', joinable: true, full: false },
+    { id: 'full', name: 'Full Voice', joinable: true, full: true },
+    { id: 'blocked', name: malicious, joinable: false, full: false },
+  ],
+  voice: { connected: false, channelId: null },
+};
+const voiceOptions = renderVoiceOptions(voiceFixture.channels, 'good');
+assert.match(voiceOptions, /value="good" selected>General/);
+assert.match(voiceOptions, /value="full" disabled>Full Voice \(Full\)/);
+assert.match(voiceOptions, /value="blocked" disabled>/);
+assert.ok(!voiceOptions.includes('<img src=x'));
+const demoMusic = renderMusicVoicePage(voiceFixture, { demo: true });
+assert.equal((demoMusic.match(/class="dash-card-head"/g) || []).length, 3);
+assert.match(demoMusic, /data-player-queue disabled>/);
+assert.match(demoMusic, /data-player-action="pause" disabled>/);
+assert.match(demoMusic, /data-music-voice-join disabled>/);
+assert.match(demoMusic, /data-music-voice-leave disabled>/);
+assert.match(demoMusic, /data-music-voice-refresh>Refresh/);
+assert.match(demoMusic, /data-spotify-query[^>]+ required disabled>/);
+assert.match(demoMusic, /data-spotify-playlist-query[^>]+ required disabled>/);
+const realMusic = renderMusicVoicePage({ ...voiceFixture, voice: { connected: true, channelId: 'good' } });
+assert.match(realMusic, /data-music-voice-leave>Disconnect/);
+assert.match(realMusic, /value="good" selected/);
+assert.ok(!renderMusicVoiceError({ message: malicious }).includes('<img src=x'));
+assert.match(renderPlayerOptions([]), /No tracks available/);
+assert.match(renderPlayerOptions([{ id: malicious, title: malicious }]), /&lt;img/);
+assert.equal(renderPlayerQueue([]), '<li>Queue is empty</li>');
+assert.ok(!renderPlayerQueue([{ title: malicious }]).includes('<img src=x'));
+const track = { title: malicious, artists: ['Artist'], album: 'Album', image: 'https://i.scdn.co/image/test', url: 'https://open.spotify.com/track/test' };
+const trackResult = renderSpotifyTracks([track]);
+assert.ok(trackResult.includes('Artist · Album'));
+assert.ok(trackResult.includes('href="https://open.spotify.com/track/test"'));
+assert.ok(!trackResult.includes('<img src=x'));
+assert.ok(!renderSpotifyTracks([{ ...track, image: 'javascript:alert(1)', url: 'https://evil.example/track/test' }]).includes('href='));
+assert.equal(renderSpotifyTracks([]), 'No tracks found.');
+assert.equal(renderSpotifyPlaylists([]), 'No public playlists found.');
+assert.match(renderSpotifyPlaylists([{ id: 'abc', name: 'Playlist', owner: 'Owner', totalTracks: 5 }]), /data-spotify-playlist-id="abc"/);
+assert.match(renderSpotifyPlaylistTracks({ tracks: [track], total: 4 }), /Showing the first 1 of 4 tracks/);
+assert.match(renderSpotifyPlaylistTracks({}), /No accessible tracks/);
+const activeButton = { disabled: false }, unavailableButton = { disabled: true };
+const acquire = createButtonLock([activeButton, unavailableButton]);
+const release = acquire();
+assert.ok(activeButton.disabled && unavailableButton.disabled);
+assert.equal(acquire(), null);
+release();
+assert.equal(activeButton.disabled, false);
+assert.equal(unavailableButton.disabled, true);
+const nextRelease = acquire();
+release(); // A stale release cannot unlock a later operation.
+assert.equal(activeButton.disabled, true);
+nextRelease();
+assert.equal(activeButton.disabled, false);
 console.log('Shared dashboard card component tests passed');

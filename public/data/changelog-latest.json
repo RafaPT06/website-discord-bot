@@ -1,6 +1,16 @@
 [
   {
     "date": "2026-12-16",
+    "title": "Music & Voice component refresh",
+    "items": [
+      "Separated Music & Voice into a dedicated dashboard page renderer, shared card headers, reusable catalog search forms and one Spotify result-row layout.",
+      "Preserved fake demo data, custom dropdowns, player controls and unavailable voice-channel states.",
+      "Serialized playback and voice actions while preserving disabled controls after failures, and kept delayed playlist responses from overwriting newer results.",
+      "Stabilized read-only dashboard regression checks by distinguishing image preview requests from settings mutations."
+    ]
+  },
+  {
+    "date": "2026-12-16",
     "title": "Shared channel fields and Backups page structure",
     "items": [
       "Moved the Backups view into a dedicated dashboard page renderer, retaining the schedule, status, draft and read-only demo behavior.",

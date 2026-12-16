@@ -1,8 +1,11 @@
-import { escapeHtml } from './utils.js';
 import { isDemoRoute as demo } from './demoData.js';
 import { fetchJson } from './api.js';
-import { headingCopy } from './components/dashboardCards.js';
+import {
+  renderMusicVoicePage, renderMusicVoiceError, renderPlayerOptions, renderPlayerQueue,
+  renderSpotifyTracks, renderSpotifyPlaylists, renderSpotifyPlaylistTracks,
+} from './pages/dashboard/MusicVoice.js';
 import { mountFeaturePage } from './components/featureLifecycle.js';
+import { createButtonLock } from './components/actionLock.js';
 const SECTION = 'music-voice';
 const endpoint = id => '/api/dashboard/servers/' + encodeURIComponent(id) + '/music/voice';
 const demoState = () => ({ channels: [
@@ -13,36 +16,6 @@ const demoState = () => ({ channels: [
 
 const request = (url, options = {}) => fetchJson(url, { timeoutMs: 40000, ...options });
 
-function page(data) {
-  const selected = data.voice?.channelId || '';
-  const channels = data.channels || [];
-  const options = channels.map(c => '<option value="' + escapeHtml(c.id) + '"' +
-    (c.id === selected ? ' selected' : '') + (c.joinable && !c.full ? '' : ' disabled') +
-    '>' + escapeHtml(c.name) + (c.full ? ' (Full)' : !c.joinable ? ' (Unavailable)' : '') + '</option>').join('');
-  return '<section class="music-voice-page" data-music-voice-page>' +
-    `<header class="music-voice-header dash-heading-copy dash-heading-feature">${headingCopy("Server Utilities", "Music & Voice", "Connect Meowz to a voice channel without joining it yourself.", { feature: true })}</header>` +
-    '<div class="music-voice-grid"><div class="dash-card music-voice-card music-player-card" data-music-player><div class="music-voice-heading"><h2>Music player</h2><span class="music-voice-status" data-player-status>Idle</span></div>' +
-    '<div class="music-player-now"><span class="music-player-cover">♫</span><div><small>NOW PLAYING</small><strong data-player-current>Nothing playing</strong></div></div>' +
-    '<label for="music-player-track">Available tracks</label><select id="music-player-track" data-player-track><option value="">Loading music catalog…</option></select>' +
-    '<div class="music-voice-actions"><button type="button" class="dash-primary-btn" data-player-queue' + (demo() ? ' disabled' : '') + '>Add to queue</button><button type="button" class="dash-secondary-btn" data-player-refresh>Refresh</button></div>' +
-    '<div class="music-voice-actions"><button type="button" class="dash-secondary-btn" data-player-action="pause"' + (demo() ? ' disabled' : '') + '>Pause</button><button type="button" class="dash-secondary-btn" data-player-action="resume"' + (demo() ? ' disabled' : '') + '>Resume</button><button type="button" class="dash-secondary-btn" data-player-action="skip"' + (demo() ? ' disabled' : '') + '>Skip</button><button type="button" class="dash-secondary-btn" data-player-action="stop"' + (demo() ? ' disabled' : '') + '>Stop</button></div>' +
-    '<div class="music-player-queue"><h3>Up next</h3><ol data-player-queue-list></ol></div><p class="music-voice-message" data-player-message role="status">' + (demo() ? 'Demo player is read-only.' : 'Only tracks configured on the bot are playable.') + '</p></div>' +
-    '<div class="dash-card music-voice-card"><div class="music-voice-heading"><h2>Voice connection</h2><span class="music-voice-status">' +
-    (data.voice?.connected ? 'Connected' : 'Disconnected') + '</span></div>' +
-    '<label for="music-voice-channel">Voice channel</label><select id="music-voice-channel" data-music-voice-select><option value="">Select a voice channel</option>' + options + '</select>' +
-    '<div class="music-voice-actions"><button type="button" class="dash-primary-btn" data-music-voice-join' + (demo() ? ' disabled' : '') + '>Join channel</button>' +
-    '<button type="button" class="dash-secondary-btn" data-music-voice-leave' + (demo() || !data.voice?.connected ? ' disabled' : '') + '>Disconnect</button>' +
-    '<button type="button" class="dash-secondary-btn" data-music-voice-refresh>Refresh</button></div>' +
-    '<p class="music-voice-message" data-music-voice-message role="status">' +
-    (demo() ? 'Demo mode is read-only. These are sample voice channels.' : 'Meowz needs View Channel and Connect permissions.') + '</p></div>' +
-    '<div class="dash-card music-voice-card"><h2>Spotify catalog</h2><p>Find tracks and open them in Spotify. Personal playlists and account linking are planned next.</p>' +
-    '<form data-spotify-search-form class="music-spotify-search"><label for="music-spotify-query">Search tracks</label><div class="music-spotify-search-row"><input id="music-spotify-query" data-spotify-query type="search" minlength="2" maxlength="100" placeholder="Artist or track name" required' + (demo() ? ' disabled' : '') + '><button type="submit" class="dash-secondary-btn"' + (demo() ? ' disabled' : '') + '>Search</button></div></form>' +
-    '<div class="music-spotify-results" data-spotify-results role="status">' + (demo() ? 'Demo mode is read-only.' : 'Search Spotify tracks to see titles, artists and albums.') + '</div>' +
-    '<form data-spotify-playlist-form class="music-spotify-search"><label for="music-spotify-playlist-query">Search public playlists</label><div class="music-spotify-search-row"><input id="music-spotify-playlist-query" data-spotify-playlist-query type="search" minlength="2" maxlength="100" placeholder="Playlist name or genre" required' + (demo() ? ' disabled' : '') + '><button type="submit" class="dash-secondary-btn"' + (demo() ? ' disabled' : '') + '>Find playlists</button></div></form>' +
-    '<div class="music-spotify-results" data-spotify-playlists role="status">' + (demo() ? 'Sample mode — searching is disabled.' : 'Search public Spotify playlists.') + '</div>' +
-    '<div class="music-spotify-results" data-spotify-playlist-tracks role="status"></div>' +
-    '<div class="music-voice-spotify-note">Spotify tracks open in Spotify. Meowz cannot stream Spotify audio into Discord voice.</div></div></div></section>';
-}
 const playerCache = new Map();
 const playerLoads = new WeakMap();
 async function loadPlayer(id, root, force = false) {
@@ -60,33 +33,35 @@ async function loadPlayer(id, root, force = false) {
     root.querySelector('[data-player-current]').textContent = data.current?.title || 'Nothing playing';
     const selector = root.querySelector('[data-player-track]');
     const previous = selector.value;
-    selector.innerHTML = '<option value="">' + (data.tracks?.length ? 'Select a track' : 'No tracks available') + '</option>' + (data.tracks || []).map(track =>
-      '<option value="' + escapeHtml(track.id) + '">' + escapeHtml(track.title) + '</option>').join('');
+    selector.innerHTML = renderPlayerOptions(data.tracks);
     if ([...selector.options].some(option => option.value === previous)) selector.value = previous;
-    root.querySelector('[data-player-queue-list]').innerHTML = (data.queue || []).map(track => '<li>' + escapeHtml(track.title) + '</li>').join('') || '<li>Queue is empty</li>';
+    root.querySelector('[data-player-queue-list]').innerHTML = renderPlayerQueue(data.queue);
     if (!demo() && !data.tracks?.length) message.textContent = 'No tracks configured. Set MEOWZ_MUSIC_DIR on the bot Railway service and provide permitted audio files.';
   } catch (error) {
     if (current()) { message.textContent = error.message; root.querySelector('[data-player-track]').innerHTML = '<option value="">Catalog unavailable</option>'; }
   }
 }
-function bindPlayer(id, host) {
+function bindPlayer(id, host, acquireAction) {
   const root = host.querySelector('[data-music-player]');
   if (!root) return;
   const path = '/api/dashboard/servers/' + encodeURIComponent(id) + '/music/player';
   const message = root.querySelector('[data-player-message]');
   root.querySelector('[data-player-refresh]')?.addEventListener('click', () => { playerCache.delete(id); loadPlayer(id, root, true); });
   async function mutate(url, body) {
-    if (demo()) return;
-    const buttons = [...root.querySelectorAll('button')];
-    buttons.forEach(button => button.disabled = true);
+    if (demo() || !root.isConnected) return;
+    const release = acquireAction();
+    if (!release) return;
     message.textContent = 'Updating player…';
     try {
       await request(url, { method: 'POST', body: JSON.stringify(body) });
       playerCache.delete(id);
-      message.textContent = 'Player updated.';
-      await loadPlayer(id, root, true);
-    } catch (error) { message.textContent = error.message; }
-    finally { buttons.forEach(button => button.disabled = demo()); }
+      if (root.isConnected) {
+        message.textContent = 'Player updated.';
+        await loadPlayer(id, root, true);
+      }
+    } catch (error) {
+      if (root.isConnected) message.textContent = error.message || 'Player action failed.';
+    } finally { release(); }
   }
   root.querySelector('[data-player-queue]')?.addEventListener('click', () => {
     const trackId = root.querySelector('[data-player-track]').value;
@@ -97,100 +72,107 @@ function bindPlayer(id, host) {
     button.addEventListener('click', () => mutate(path + '/control', { action: button.dataset.playerAction })));
   void loadPlayer(id, root);
 }
-function bind(id, host) {
-  bindPlayer(id, host);
-  const select = host.querySelector('[data-music-voice-select]');
-  const message = host.querySelector('[data-music-voice-message]');
-  host.querySelector('[data-music-voice-refresh]')?.addEventListener('click', () => { void feature.reload(id); });
-
-  host.querySelector('[data-spotify-playlist-form]')?.addEventListener('submit', async event => {
+/** One search lifecycle for both catalog forms, scoped to this page mount. */
+function bindCatalogSearch(root, { formHook, queryHook, resultHook, path, loading, render, beforeSearch }) {
+  const form = root.querySelector(formHook);
+  const results = root.querySelector(resultHook);
+  if (!form || !results) return;
+  const input = form.querySelector(queryHook);
+  const button = form.querySelector('button[type="submit"]');
+  form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (demo()) return;
-    const query = host.querySelector('[data-spotify-playlist-query]')?.value.trim() || '';
-    if (query.length < 2) return;
-    const results = host.querySelector('[data-spotify-playlists]');
-    const details = host.querySelector('[data-spotify-playlist-tracks]');
-    const button = event.currentTarget.querySelector('button');
+    if (demo() || !root.isConnected || button.disabled) return;
+    const query = input.value.trim();
+    if (query.length < 2 || query.length > 100) return;
     button.disabled = true;
-    results.textContent = 'Searching playlists…';
-    details.textContent = '';
+    results.textContent = loading;
+    beforeSearch?.();
     try {
-      const data = await request('/api/music/spotify/playlists/search?q=' + encodeURIComponent(query));
-      if (!data.playlists?.length) { results.textContent = 'No public playlists found.'; return; }
-      results.innerHTML = data.playlists.map(playlist => '<article class="music-spotify-track">' +
-        (playlist.image ? '<img loading="lazy" alt="" src="' + escapeHtml(playlist.image) + '">' : '') +
-        '<div><strong>' + escapeHtml(playlist.name) + '</strong><small>' + escapeHtml(playlist.owner) + ' · ' + escapeHtml(playlist.totalTracks) + ' tracks</small><small>' + escapeHtml(playlist.description) + '</small></div>' +
-        '<button type="button" class="dash-secondary-btn" data-spotify-playlist-id="' + escapeHtml(playlist.id) + '">View tracks</button>' +
-        (playlist.url ? '<a href="' + escapeHtml(playlist.url) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '') + '</article>').join('');
-    } catch (error) { results.textContent = error.message; }
-    finally { button.disabled = false; }
+      const data = await request(path + encodeURIComponent(query));
+      if (root.isConnected) results.innerHTML = render(data);
+    } catch (error) {
+      if (root.isConnected) results.textContent = error.message || 'Search failed.';
+    } finally { button.disabled = false; }
   });
-  host.querySelector('[data-spotify-playlists]')?.addEventListener('click', async event => {
+}
+
+function bindSpotifyCatalog(root) {
+  const details = root.querySelector('[data-spotify-playlist-tracks]');
+  let playlistVersion = 0;
+  bindCatalogSearch(root, {
+    formHook: '[data-spotify-search-form]', queryHook: '[data-spotify-query]',
+    resultHook: '[data-spotify-results]', path: '/api/music/spotify/search?q=',
+    loading: 'Searching Spotify…', render: data => renderSpotifyTracks(data?.tracks),
+  });
+  bindCatalogSearch(root, {
+    formHook: '[data-spotify-playlist-form]', queryHook: '[data-spotify-playlist-query]',
+    resultHook: '[data-spotify-playlists]', path: '/api/music/spotify/playlists/search?q=',
+    loading: 'Searching playlists…', render: data => renderSpotifyPlaylists(data?.playlists),
+    beforeSearch: () => { playlistVersion++; details.textContent = ''; },
+  });
+  root.querySelector('[data-spotify-playlists]')?.addEventListener('click', async event => {
     const button = event.target.closest('[data-spotify-playlist-id]');
-    if (!button || demo()) return;
+    if (!button || button.disabled || demo() || !root.isConnected) return;
+    const version = ++playlistVersion;
+    const current = () => root.isConnected && playlistVersion === version;
     const playlistId = button.dataset.spotifyPlaylistId;
-    const details = host.querySelector('[data-spotify-playlist-tracks]');
     button.disabled = true;
     details.textContent = 'Loading playlist tracks…';
     try {
       const data = await request('/api/music/spotify/playlists/' + encodeURIComponent(playlistId) + '/tracks');
-      details.innerHTML = '<h3>Playlist tracks</h3>' + (data.tracks?.length ? data.tracks.map(track =>
-        '<article class="music-spotify-track">' +
-        (track.image ? '<img loading="lazy" alt="" src="' + escapeHtml(track.image) + '">' : '') +
-        '<div><strong>' + escapeHtml(track.title) + '</strong><small>' + escapeHtml(track.artists.join(', ')) + '</small></div>' +
-        (track.url ? '<a href="' + escapeHtml(track.url) + '" target="_blank" rel="noopener noreferrer">Open</a>' : '') +
-        '</article>').join('') : '<p>No accessible tracks in this playlist.</p>') +
-        (data.total > data.tracks.length ? '<p>Showing the first ' + escapeHtml(data.tracks.length) + ' of ' + escapeHtml(data.total) + ' tracks.</p>' : '');
-    } catch (error) { details.textContent = error.message; }
-    finally { button.disabled = false; }
+      if (current()) details.innerHTML = renderSpotifyPlaylistTracks(data);
+    } catch (error) {
+      if (current()) details.textContent = error.message || 'Could not load playlist tracks.';
+    } finally { button.disabled = false; }
   });
-  host.querySelector('[data-spotify-search-form]')?.addEventListener('submit', async event => {
-    event.preventDefault();
-    if (demo()) return;
-    const query = host.querySelector('[data-spotify-query]')?.value.trim() || '';
-    if (query.length < 2) return;
-    const results = host.querySelector('[data-spotify-results]');
-    const button = event.currentTarget.querySelector('button');
-    button.disabled = true;
-    results.textContent = 'Searching Spotify…';
-    try {
-      const data = await request('/api/music/spotify/search?q=' + encodeURIComponent(query));
-      if (!data.tracks?.length) { results.textContent = 'No tracks found.'; return; }
-      results.innerHTML = data.tracks.map(track => '<article class="music-spotify-track">' +
-        (track.image ? '<img loading="lazy" alt="" src="' + escapeHtml(track.image) + '">' : '') +
-        '<div><strong>' + escapeHtml(track.title) + '</strong><small>' + escapeHtml(track.artists.join(', ')) + ' · ' + escapeHtml(track.album) + '</small></div>' +
-        (track.url ? '<a href="' + escapeHtml(track.url) + '" target="_blank" rel="noopener noreferrer">Open Spotify</a>' : '') + '</article>').join('');
-    } catch (error) { results.textContent = error.message; }
-    finally { button.disabled = false; }
-  });
+}
+
+function bind(id, root) {
+  // Voice and playback operations affect the same bot connection. Serialize
+  // those actions without disabling the independent Spotify search forms.
+  const acquireAction = createButtonLock(root.querySelectorAll(
+    '[data-player-queue], [data-player-action], [data-player-refresh], [data-music-voice-join], [data-music-voice-leave], [data-music-voice-refresh]'
+  ));
+  bindPlayer(id, root, acquireAction);
+  bindSpotifyCatalog(root);
+  const connection = root.querySelector('[data-music-voice-connection]');
+  const select = connection.querySelector('[data-music-voice-select]');
+  const message = connection.querySelector('[data-music-voice-message]');
+  const join = connection.querySelector('[data-music-voice-join]');
+  const leave = connection.querySelector('[data-music-voice-leave]');
+  const refresh = connection.querySelector('[data-music-voice-refresh]');
+  refresh.addEventListener('click', () => { void feature.reload(id); });
 
   async function action(kind) {
-    if (demo()) return;
+    if (demo() || !root.isConnected) return;
     const channelId = select.value;
-    if (kind === 'join' && !channelId) { message.textContent = 'Select a voice channel first.'; return; }
-    const buttons = [...host.querySelectorAll('button')];
-    buttons.forEach(button => button.disabled = true);
+    if (kind === 'join' && (!channelId || select.selectedOptions[0]?.disabled)) {
+      message.textContent = 'Select an available voice channel first.';
+      return;
+    }
+    const release = acquireAction();
+    if (!release) return;
     message.textContent = kind === 'join' ? 'Connecting Meowz…' : 'Disconnecting Meowz…';
     try {
-      await request(endpoint(id) + '/' + kind, { method:'POST', body:JSON.stringify(kind === 'join' ? { channelId } : {}) });
+      await request(endpoint(id) + '/' + kind, { method: 'POST', body: JSON.stringify(kind === 'join' ? { channelId } : {}) });
       playerCache.delete(id);
       await feature.reload(id);
-    } catch (err) {
-      message.textContent = err.message;
-      buttons.forEach(button => button.disabled = false);
-    }
+    } catch (error) {
+      if (root.isConnected) message.textContent = error.message || 'Voice action failed.';
+    } finally { release(); }
   }
-  host.querySelector('[data-music-voice-join]')?.addEventListener('click', () => action('join'));
-  host.querySelector('[data-music-voice-leave]')?.addEventListener('click', () => action('leave'));
+  join.addEventListener('click', () => action('join'));
+  leave.addEventListener('click', () => action('leave'));
 }
+
 const feature = mountFeaturePage({
   section: SECTION,
   cacheData: true,
   loadingMarkup: () => '<div class="music-voice-loading">Loading voice channels…</div>',
-  errorMarkup: error => '<div class="dash-card music-voice-card"><h2>Could not load voice channels</h2><p>' + escapeHtml(error?.message || 'Try again later.') + '</p><button class="dash-secondary-btn" data-music-voice-retry>Retry</button></div>',
+  errorMarkup: renderMusicVoiceError,
   load: id => demo() ? demoState() : request(endpoint(id)),
   render(host, id, data) {
-    host.innerHTML = page(data);
-    bind(id, host);
+    host.innerHTML = renderMusicVoicePage(data, { demo: demo() });
+    bind(id, host.querySelector('[data-music-voice-page]'));
   },
 });
