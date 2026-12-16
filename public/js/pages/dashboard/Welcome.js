@@ -10,10 +10,10 @@ function messageSettings(server, settings, kind) {
     ${cardHeader('', `${label} messages`, joining ? 'Send a message when a member joins.' : 'Send a message when a member leaves.', statusBadge(settings[`${kind}Enabled`]))}
     ${switchField(`${kind}Enabled`, settings[`${kind}Enabled`], `Enable ${kind} messages`, joining ? 'Notify the selected channel about new members.' : 'Notify the selected channel about departing members.')}
     <hr/>
-    ${channelSelectField(server, `${kind}ChannelId`, `${label} channel`, settings[`${kind}ChannelId`], joining ? 'welcome' : 'bye')}
-    <label class="dash-field"><span>${label} style</span><select name="${kind}Style">${(joining ? ['Custom Card (Modern)', 'Text only'] : ['Text only', 'Custom Card (Modern)']).map(option => `<option ${style === option ? 'selected' : ''}>${option}</option>`).join('')}</select></label>
+    ${channelSelectField(server, `${kind}ChannelId`, `${label} Channel`, settings[`${kind}ChannelId`], joining ? 'welcome' : 'bye')}
+    <label class="dash-field"><span>${label} Style</span><select name="${kind}Style">${(joining ? ['Custom Card (Modern)', 'Text only'] : ['Text only', 'Custom Card (Modern)']).map(option => `<option ${style === option ? 'selected' : ''}>${option}</option>`).join('')}</select></label>
     ${variableButtons(`${kind}Message`)}
-    ${textareaField(`${kind}Message`, `${label} message`, settings[`${kind}Message`], 200)}
+    ${textareaField(`${kind}Message`, `${label} Message`, settings[`${kind}Message`], 200)}
     ${joining ? `<div class="dash-option-list">${switchField('showMember', settings.showMember, 'Show member number on the card', 'Display the member position in the server.')}${switchField('showAvatar', settings.showAvatar, 'Show avatar on the card', 'Display the member avatar on the profile card.')}</div>` : ''}
   </article>`;
 }
