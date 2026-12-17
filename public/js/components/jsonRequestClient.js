@@ -23,7 +23,7 @@ function remember(cache, key, value) {
 export function createJsonRequestClient({
   request = (...args) => globalThis.fetch(...args),
   origin = () => globalThis.location?.origin || 'http://localhost',
-  now = Date.now,
+  now = () => Date.now(),
 } = {}) {
   const cached = new Map(), pending = new Map(), cooldowns = new Map();
   let sequence = 0;
@@ -114,7 +114,8 @@ export function createJsonRequestClient({
     if (limited && limited.until > now()) throw limited.error;
     if (limited) cooldowns.delete(key);
     const saved = cached.get(key);
-    if (saved && now() - saved.at < ttl) return saved.data;
+    const age = saved ? now() - saved.at : Infinity;
+    if (age >= 0 && age < ttl) return saved.data;
     if (pending.has(inFlightKey)) return pending.get(inFlightKey).promise;
 
     const entry = { url: address, invalidated: false, sequence: ++sequence };

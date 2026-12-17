@@ -211,3 +211,18 @@ try {
   globalThis.fetch = originalFetch;
 }
 console.log('Shared request cache, mutation invalidation and cooldown tests passed');
+
+const dynamicClockOriginal = Date.now;
+let dynamicReads = 0;
+const dynamicClockClient = createJsonRequestClient({
+  request: async () => jsonResponse({ read: ++dynamicReads }),
+});
+try {
+  let clock = dynamicClockOriginal();
+  Date.now = () => clock;
+  assert.equal((await dynamicClockClient.fetchJson('/clock-test', { cacheMs: 100 })).read, 1);
+  clock += 101;
+  assert.equal((await dynamicClockClient.fetchJson('/clock-test', { cacheMs: 100 })).read, 2);
+  clock -= 1000;
+  assert.equal((await dynamicClockClient.fetchJson('/clock-test', { cacheMs: 100 })).read, 3);
+} finally { Date.now = dynamicClockOriginal; }
