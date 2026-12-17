@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Shared dashboard API request client",
+    "items": [
+      "Replaced the global fetch override and separate API caches with one JSON request client; retained read deduplication, timeout and rate-limit handling.",
+      "Invalidated cached and pending reads for the affected server before and after writes, stopped outdated responses from restoring old cache entries, and made forced retries bypass cached successes.",
+      "Kept fallback responses retryable, preserved role deletion warnings, and removed mutation of cached reward arrays."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Shared dashboard directory and server data cache",
     "items": [
       "Separated the server directory from server detail and per-tab settings data, so viewing one server no longer replaces the complete switcher list.",

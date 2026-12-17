@@ -74,7 +74,6 @@
         "/js/dashboard-simulation-guard.js",
         "/js/owner-server-controls.js",
         "/js/owner-puzzle-nav.js",
-        "/js/dashboard-request-dedupe.js",
         "/js/dashboard-server-switcher.js",
         "/js/dashboard-starboard.js",
         "/js/dashboard-avatar-tab.js",
@@ -96,7 +95,6 @@
       "scripts": [
         "/js/language.js",
         "/js/dashboard-simulation-guard.js",
-        "/js/dashboard-request-dedupe.js",
         "/js/dashboard-server-switcher.js",
         "/js/dashboard-avatar-tab.js",
         "/js/dashboard-starboard.js",

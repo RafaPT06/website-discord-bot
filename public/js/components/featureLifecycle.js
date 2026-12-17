@@ -1,3 +1,4 @@
+import { invalidateDashboardReads } from '../api.js';
 import { escapeHtml, getServerGuildId } from '../utils.js';
 import { mountFeatureNavigation, syncServerNavigation, getServerSection } from './serverNavigation.js';
 
@@ -157,7 +158,11 @@ export function mountFeaturePage({
   }
   const controller = createFeatureRenderController({
     getTarget,
-    load, cacheData, invalidate,
+    load, cacheData,
+    invalidate(guildId) {
+      invalidateDashboardReads(guildId);
+      invalidate?.(guildId);
+    },
     isRendered: ({ host }) => host.dataset.activeSection === section && Boolean(host.querySelector(pageSelector)),
     isError: ({ host }) => host.dataset.activeSection === section && Boolean(host.querySelector(retrySelector)),
     renderLoading({ host }) {
