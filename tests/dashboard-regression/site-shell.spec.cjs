@@ -51,6 +51,7 @@ test('Authenticated account layout, delayed auth and focus behavior', async ({ p
       await toggle.click();
       await expect(page.locator('body')).toHaveClass(/menu-open/);
       await expect(page.locator('[data-menu-close]')).toBeFocused();
+      await expect(page.locator('[data-mobile-nav-dialog] a[href="/dashboard/settings"]')).toBeVisible();
     }
   } finally { release(); }
   const account = page.locator(mobile ? '[data-auth-scope="mobile"]' : '[data-auth-scope="desktop"]');
@@ -64,7 +65,7 @@ test('Authenticated account layout, delayed auth and focus behavior', async ({ p
     await expect(profile).toHaveAttribute('aria-expanded', 'true');
     await expect(account.locator('[data-profile-menu]')).toBeVisible();
   }
-  await expect(account.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/dashboard/settings');
+  await expect((mobile ? page.locator('[data-mobile-nav-dialog]') : account).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/dashboard/settings');
   await expect(account.getByRole('link', { name: 'Logout' })).toHaveAttribute('href', '/auth/logout');
   await expect(page.locator('#nav-profile-panel')).toHaveCount(1);
   await page.screenshot({ path: testInfo.outputPath('signed-in-navigation.png'), animations: 'disabled' });
@@ -92,7 +93,7 @@ test('Demo account has its own routes and no real logout', async ({ page }, test
   if (mobile) await toggle.click();
   const account = page.locator(mobile ? '[data-auth-scope="mobile"]' : '[data-auth-scope="desktop"]');
   if (!mobile) await account.locator('[data-profile-toggle]').click();
-  await expect(account.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/demo/settings');
+  await expect((mobile ? page.locator('[data-mobile-nav-dialog]') : account).getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/demo/settings');
   await expect(account.getByRole('link', { name: 'Exit Demo' })).toHaveAttribute('href', '/');
   await expect(account.locator('a[href="/auth/logout"]')).toHaveCount(0);
   await expect(page.locator(mobile ? '[data-mobile-nav-dialog] [data-route="/dashboard"]' : '.desktop-nav-links [data-route="/dashboard"]')).toHaveAttribute('aria-current', 'page');

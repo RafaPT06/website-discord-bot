@@ -103,8 +103,8 @@ function renderAccountIdentity(user, demo, avatarClass) {
   return `${renderAvatar(user, avatarClass)}<div class="site-account-identity"><strong>${name}</strong><span>${subtitle}</span></div>`;
 }
 
-function renderAccountActions(demo) {
-  return `${renderMainNavLink(settingsItem, { demo, className: 'site-account-link' })}
+function renderAccountActions(demo, { settings = true } = {}) {
+  return `${settings ? renderMainNavLink(settingsItem, { demo, className: 'site-account-link' }) : ''}
     <a class="site-account-link logout-link" href="${demo ? '/' : '/auth/logout'}">${demo ? 'Exit Demo' : 'Logout'}</a>`;
 }
 
@@ -126,7 +126,7 @@ function renderDesktopAccount(user, demo) {
 function renderMobileAccount(user, demo) {
   return `<div class="site-account-panel">
     <div class="site-account-header">${renderAccountIdentity(user, demo, 'profile-dropdown-avatar')}</div>
-    ${renderAccountActions(demo)}
+    ${renderAccountActions(demo, { settings: false })}
   </div>`;
 }
 
@@ -139,7 +139,7 @@ function renderAuthAreas(user, demo = false) {
       const toggle = area.querySelector('[data-profile-toggle]');
       toggle?.addEventListener('click', () => toggleProfileMenu(toggle));
     } else {
-      area.innerHTML = `${renderMainNavLink(settingsItem, { className: mobile ? 'site-account-link' : 'nav-guest-settings' })}<a class="login-button" href="/auth/discord">Login with Discord</a>`;
+      area.innerHTML = `${mobile ? '' : renderMainNavLink(settingsItem, { className: 'nav-guest-settings' })}<a class="login-button" href="/auth/discord">Login with Discord</a>`;
     }
   });
   setActiveRoute();

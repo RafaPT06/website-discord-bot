@@ -2,6 +2,7 @@ import { MAIN_NAV_ITEMS, renderMainNavLink } from './navConfig.js';
 
 export function renderMobileNavDialog({ demo = false, initialAuthHtml = '' } = {}) {
   const primaryItems = MAIN_NAV_ITEMS.filter((item) => item.route !== '/dashboard/settings');
+  const settings = MAIN_NAV_ITEMS.find(item => item.route === '/dashboard/settings');
 
   return `
     <dialog class="mobile-nav-dialog" id="mobile-nav" data-mobile-nav-dialog aria-labelledby="mobile-nav-title">
@@ -26,6 +27,7 @@ export function renderMobileNavDialog({ demo = false, initialAuthHtml = '' } = {
 
           <section class="mobile-nav-section mobile-nav-account" aria-labelledby="mobile-nav-account-label">
             <small id="mobile-nav-account-label">Account</small>
+            ${renderMainNavLink(settings, { demo, className: 'mobile-nav-link' })}
             ${initialAuthHtml}
           </section>
         </div>
