@@ -1,8 +1,9 @@
 import { escapeHtml } from './utils.js';
+import { MAIN_NAV_ITEMS, renderMainNavLink } from './components/navConfig.js';
+import { setActiveRoute } from './navigation.js';
 import { DEMO_USER, isDemoRoute } from './demoData.js';
 
 function authAreaEls() { return Array.from(document.querySelectorAll('[data-auth-area]')); }
-function authAreaEl() { return authAreaEls()[0] || null; }
 function authOnlyEls() { return document.querySelectorAll('[data-auth-only]'); }
 function dashboardSectionEl() { return document.querySelector('[data-dashboard]'); }
 function dashboardGuestEl() { return document.querySelector('[data-dashboard-guest]'); }
@@ -31,13 +32,12 @@ function renderAvatar(user, className = 'nav-user-avatar', size = 96) {
     return `<span class="${className} ${className}-fallback" aria-hidden="true">${fallback}</span>`;
   }
 
-  return `<span class="${className}" aria-hidden="true"><img src="${image}" alt="" loading="lazy" /></span>`;
+  return `<span class="${className}" aria-hidden="true"><img src="${escapeHtml(image)}" alt="" loading="lazy" /></span>`;
 }
 
 function setAuthOnlyVisible(isVisible) {
   document.body.classList.toggle('dashboard-signed-in', Boolean(isVisible));
   document.body.classList.toggle('dashboard-signed-out', !isVisible);
-  document.body.classList.remove('menu-open', 'dash-drawer-open');
   authOnlyEls().forEach((el) => {
     el.hidden = !isVisible;
   });
@@ -95,97 +95,81 @@ function renderDashboard(user) {
   }
 }
 
+const settingsItem = MAIN_NAV_ITEMS.find(item => item.route === '/dashboard/settings');
+
+function renderAccountIdentity(user, demo, avatarClass) {
+  const name = escapeHtml(displayName(user));
+  const subtitle = escapeHtml(demo ? 'Demo Mode' : usernameText(user));
+  return `${renderAvatar(user, avatarClass)}<div class="site-account-identity"><strong>${name}</strong><span>${subtitle}</span></div>`;
+}
+
+function renderAccountActions(demo) {
+  return `${renderMainNavLink(settingsItem, { demo, className: 'site-account-link' })}
+    <a class="site-account-link logout-link" href="${demo ? '/' : '/auth/logout'}">${demo ? 'Exit Demo' : 'Logout'}</a>`;
+}
+
+function renderDesktopAccount(user, demo) {
+  return `
+    <div class="profile-menu-wrap">
+      <button class="nav-user-button" type="button" data-profile-toggle aria-expanded="false" aria-controls="nav-profile-panel">
+        ${renderAvatar(user)}
+        <span class="nav-user-text"><span class="nav-user-name">${escapeHtml(displayName(user))}</span><span class="nav-user-subtitle">${escapeHtml(demo ? 'Demo Mode' : usernameText(user))}</span></span>
+        <span class="profile-chevron" aria-hidden="true">⌄</span>
+      </button>
+      <div class="profile-dropdown site-account-panel" id="nav-profile-panel" data-profile-menu hidden>
+        <div class="site-account-header">${renderAccountIdentity(user, demo, 'profile-dropdown-avatar')}</div>
+        ${renderAccountActions(demo)}
+      </div>
+    </div>`;
+}
+
+function renderMobileAccount(user, demo) {
+  return `<div class="site-account-panel">
+    <div class="site-account-header">${renderAccountIdentity(user, demo, 'profile-dropdown-avatar')}</div>
+    ${renderAccountActions(demo)}
+  </div>`;
+}
+
+function renderAuthAreas(user, demo = false) {
+  authAreaEls().forEach((area) => {
+    const mobile = area.dataset.authScope === 'mobile';
+    area.className = 'auth-area' + (user ? ' is-authenticated' : '') + (demo ? ' is-demo' : '');
+    if (user) {
+      area.innerHTML = mobile ? renderMobileAccount(user, demo) : renderDesktopAccount(user, demo);
+      const toggle = area.querySelector('[data-profile-toggle]');
+      toggle?.addEventListener('click', () => toggleProfileMenu(toggle));
+    } else {
+      area.innerHTML = `${renderMainNavLink(settingsItem, { className: mobile ? 'site-account-link' : 'nav-guest-settings' })}<a class="login-button" href="/auth/discord">Login with Discord</a>`;
+    }
+  });
+  setActiveRoute();
+}
+
 function renderDemoUser() {
   activeUser = { ...DEMO_USER };
   setAuthOnlyVisible(true);
   document.body.classList.add('demo-mode');
   document.querySelectorAll('[data-route="/dashboard"]').forEach((link) => { link.href = '/demo/dashboard'; link.hidden = false; });
-  document.querySelectorAll('[data-route="/dashboard/settings"]').forEach((link) => { link.href = '/demo/settings'; });
   renderDashboard(activeUser);
   const dashboardGuest = dashboardGuestEl();
   if (dashboardGuest) {
     dashboardGuest.hidden = true;
     dashboardGuest.setAttribute('aria-hidden', 'true');
   }
-
-  const markup = `
-    <div class="profile-menu-wrap">
-      <a class="nav-user-button" href="/demo/settings" aria-label="Demo settings">
-        ${renderAvatar(activeUser)}
-        <span class="nav-user-text"><span class="nav-user-name">Demo User</span><span class="nav-user-subtitle">Demo Mode</span></span>
-      </a>
-    </div>
-    <div class="mobile-account-panel"><a class="logout-link" href="/">Exit Demo</a></div>
-  `;
-  authAreaEls().forEach((authArea) => {
-    authArea.className = 'auth-area is-authenticated is-demo';
-    authArea.innerHTML = markup;
-  });
+  renderAuthAreas(activeUser, true);
 }
 
 function renderLoggedOut() {
   activeUser = null;
   setAuthOnlyVisible(false);
-
-  authAreaEls().forEach((authArea) => {
-    authArea.className = 'auth-area';
-    authArea.innerHTML = '<a class="login-button" href="/auth/discord">Login with Discord</a>';
-  });
+  renderAuthAreas(null);
 }
 
 function renderLoggedIn(user) {
   activeUser = user;
   setAuthOnlyVisible(true);
   renderDashboard(user);
-
-  const name = escapeHtml(displayName(user));
-  const username = escapeHtml(usernameText(user));
-
-  const markup = `
-    <div class="profile-menu-wrap">
-      <button class="nav-user-button" type="button" data-profile-toggle aria-haspopup="menu" aria-expanded="false">
-        ${renderAvatar(user)}
-        <span class="nav-user-text">
-          <span class="nav-user-name">${name}</span>
-          <span class="nav-user-subtitle">${username}</span>
-        </span>
-        <span class="profile-chevron" aria-hidden="true">⌄</span>
-      </button>
-
-      <div class="profile-dropdown" data-profile-menu role="menu" hidden>
-        <div class="profile-dropdown-header">
-          ${renderAvatar(user, 'profile-dropdown-avatar')}
-          <div>
-            <strong>${name}</strong>
-            <span>${username}</span>
-          </div>
-        </div>
-        <a href="/dashboard/settings" role="menuitem">Settings</a>
-        <a class="logout-link" href="/auth/logout" role="menuitem">Logout</a>
-      </div>
-    </div>
-
-    <div class="mobile-account-panel">
-      <div class="mobile-account-header">
-        ${renderAvatar(user, 'mobile-account-avatar')}
-        <div>
-          <strong>${name}</strong>
-          <span>${username}</span>
-        </div>
-      </div>
-      <a class="logout-link" href="/auth/logout">Logout</a>
-    </div>
-  `;
-
-  authAreaEls().forEach((authArea) => {
-    authArea.className = 'auth-area is-authenticated';
-    authArea.innerHTML = markup;
-    const toggle = authArea.querySelector('[data-profile-toggle]');
-    toggle?.addEventListener('click', (event) => {
-      event.stopPropagation();
-      toggleProfileMenu(toggle);
-    });
-  });
+  renderAuthAreas(user);
 }
 
 export async function initAuth() {
@@ -223,7 +207,16 @@ document.addEventListener('click', (event) => {
 });
 
 document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape') closeProfileMenus();
+  if (event.key !== 'Escape') return;
+  const openMenu = document.querySelector('[data-profile-menu]:not([hidden])');
+  if (!openMenu) return;
+  const toggle = openMenu.closest('.profile-menu-wrap')?.querySelector('[data-profile-toggle]');
+  closeProfileMenus();
+  toggle?.focus({ preventScroll: true });
+});
+
+document.addEventListener('focusin', (event) => {
+  if (!event.target.closest?.('.profile-menu-wrap')) closeProfileMenus();
 });
 
 export function getActiveUser() {

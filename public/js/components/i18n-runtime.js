@@ -4,6 +4,8 @@ const LOCALES = { en: 'en-GB', pt: 'pt-PT', es: 'es-ES', de: 'de-DE', fr: 'fr-FR
 
 const TRANSLATIONS = {
   pt: {
+    'Demo dashboard': 'Painel de demonstração',
+    'Explore Demo': 'Explorar demonstração', 'Footer navigation': 'Navegação do rodapé',
     'Home': 'Início', 'Dashboard': 'Painel', 'Documentation': 'Documentação', 'Changelog': 'Alterações', 'Settings': 'Definições',
     'Menu': 'Menu', 'Navigation': 'Navegação', 'Account': 'Conta', 'Login with Discord': 'Entrar com Discord', 'Logout': 'Terminar sessão',
     'Exit Demo': 'Sair da demonstração', 'Demo User': 'Utilizador de demonstração', 'Demo Mode': 'Modo de demonstração',
@@ -71,6 +73,8 @@ const TRANSLATIONS = {
     'Remove': 'Remover', 'Close': 'Fechar', 'Copy': 'Copiar', 'Copied': 'Copiado', 'Add user': 'Adicionar utilizador',
   },
   es: {
+    'Demo dashboard': 'Panel de demostración',
+    'Explore Demo': 'Explorar demostración', 'Footer navigation': 'Navegación del pie de página',
     'Home': 'Inicio', 'Dashboard': 'Panel', 'Documentation': 'Documentación', 'Changelog': 'Cambios', 'Settings': 'Ajustes',
     'Menu': 'Menú', 'Navigation': 'Navegación', 'Account': 'Cuenta', 'Login with Discord': 'Iniciar sesión con Discord', 'Logout': 'Cerrar sesión',
     'Open navigation': 'Abrir navegación', 'Close navigation': 'Cerrar navegación', 'Invite Bot': 'Añadir bot', 'View Documentation': 'Ver documentación',
@@ -92,6 +96,8 @@ const TRANSLATIONS = {
     'Close': 'Cerrar', 'Copy': 'Copiar', 'Copied': 'Copiado',
   },
   de: {
+    'Demo dashboard': 'Demo-Dashboard',
+    'Explore Demo': 'Demo erkunden', 'Footer navigation': 'Fußzeilennavigation',
     'Home': 'Startseite', 'Dashboard': 'Dashboard', 'Documentation': 'Dokumentation', 'Changelog': 'Änderungen', 'Settings': 'Einstellungen',
     'Menu': 'Menü', 'Navigation': 'Navigation', 'Account': 'Konto', 'Login with Discord': 'Mit Discord anmelden', 'Logout': 'Abmelden',
     'Open navigation': 'Navigation öffnen', 'Close navigation': 'Navigation schließen', 'Invite Bot': 'Bot hinzufügen', 'View Documentation': 'Dokumentation anzeigen',
@@ -113,6 +119,8 @@ const TRANSLATIONS = {
     'Close': 'Schließen', 'Copy': 'Kopieren', 'Copied': 'Kopiert',
   },
   fr: {
+    'Demo dashboard': 'Tableau de bord de démo',
+    'Explore Demo': 'Explorer la démo', 'Footer navigation': 'Navigation de pied de page',
     'Home': 'Accueil', 'Dashboard': 'Tableau de bord', 'Documentation': 'Documentation', 'Changelog': 'Modifications', 'Settings': 'Paramètres',
     'Menu': 'Menu', 'Navigation': 'Navigation', 'Account': 'Compte', 'Login with Discord': 'Se connecter avec Discord', 'Logout': 'Se déconnecter',
     'Open navigation': 'Ouvrir la navigation', 'Close navigation': 'Fermer la navigation', 'Invite Bot': 'Ajouter le bot', 'View Documentation': 'Voir la documentation',

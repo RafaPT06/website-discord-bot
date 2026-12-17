@@ -8,6 +8,7 @@ function getNavEls() {
 
 function normalizeRoute(pathname = window.location.pathname) {
   if (pathname === '/' || pathname === '') return '/';
+  if (pathname === '/demo') return '/dashboard';
   if (pathname.startsWith('/demo/server/') || pathname.startsWith('/demo/dashboard')) return '/dashboard';
   if (pathname.startsWith('/dashboard/server/')) return '/dashboard';
   if (pathname === '/demo/settings') return '/dashboard/settings';
@@ -33,7 +34,7 @@ function closeMobileMenu() {
   dialog.classList.remove('is-open');
   setDialogOpenState(false);
   dialog.close();
-  lastFocusedMenuTrigger?.focus?.({ preventScroll: true });
+  if (lastFocusedMenuTrigger?.getClientRects().length) lastFocusedMenuTrigger.focus({ preventScroll: true });
 }
 
 function openMobileMenu() {
@@ -41,15 +42,18 @@ function openMobileMenu() {
   if (!dialog) return;
   lastFocusedMenuTrigger = toggle || document.activeElement;
   if (!dialog.open) dialog.showModal();
-  requestAnimationFrame(() => dialog.classList.add('is-open'));
+  dialog.classList.add('is-open');
   setDialogOpenState(true);
-  dialog.querySelector('[data-menu-close], a, button')?.focus?.({ preventScroll: true });
+  dialog.querySelector('[data-menu-close]')?.focus?.({ preventScroll: true });
 }
 
-function setActiveRoute() {
+export function setActiveRoute() {
   const path = normalizeRoute();
   document.querySelectorAll('[data-route]').forEach((link) => {
-    link.classList.toggle('active', link.dataset.route === path);
+    const active = link.dataset.route === path;
+    link.classList.toggle('active', active);
+    if (active) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
   });
 }
 
@@ -63,12 +67,14 @@ export function initNavigation() {
   });
 
   dialog?.addEventListener('click', (event) => {
-    if (surface?.contains(event.target)) return;
-    closeMobileMenu();
+    if (!surface?.contains(event.target) || event.target.closest('a[href], [data-menu-close]')) closeMobileMenu();
   });
 
-  dialog?.addEventListener('close', () => setDialogOpenState(false));
-  document.querySelectorAll('[data-menu-close]').forEach((btn) => btn.addEventListener('click', closeMobileMenu));
-  document.querySelectorAll('[data-nav-link]').forEach((link) => link.addEventListener('click', closeMobileMenu));
-  document.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeMobileMenu(); });
+  dialog?.addEventListener('cancel', (event) => { event.preventDefault(); closeMobileMenu(); });
+  dialog?.addEventListener('close', () => {
+    if (!dialog.open) { dialog.classList.remove('is-open'); setDialogOpenState(false); }
+  });
+  matchMedia('(min-width: 821px)').addEventListener('change', (event) => {
+    if (event.matches && dialog?.open) closeMobileMenu();
+  });
 }

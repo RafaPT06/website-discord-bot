@@ -159,17 +159,6 @@ body.dashboard-app-body .dash-current-icon {
   font-weight: 700;
 }
 body.dashboard-app-body .dash-current-server strong { font-size: .9rem; font-weight: 700; }
-body.dashboard-app-body .desktop-nav-links > a {
-  border-radius: var(--mz-chrome-radius);
-  font-weight: 600;
-  color: #bdbdbd;
-}
-body.dashboard-app-body .desktop-nav-links > a:is(:hover, .active) {
-  background: var(--mz-raised);
-  border-color: var(--mz-chrome-line);
-  color: var(--mz-text);
-  transform: none;
-}
 body.dashboard-app-body .demo-banner {
   justify-content: flex-start;
   align-items: center;
@@ -254,14 +243,5 @@ body.dashboard-app-body :is(button, a):focus-visible {
   }
 }
 
-body.dashboard-app-body .mobile-nav-surface {
-  background: var(--mz-rail);
-  border-color: var(--mz-border);
-}
-body.dashboard-app-body .mobile-nav-link:is(:hover, :focus-visible, .active) {
-  background: var(--mz-raised);
-  border-color: var(--mz-border);
-  color: var(--mz-text);
-}
-body.dashboard-app-body .mobile-nav-link { font-weight: 600; }
+
 

@@ -19,8 +19,6 @@ body.public-site {
   margin-inline: auto !important;
 }
 .public-site > .nav[data-global-navbar] { position: relative; border-radius: var(--public-radius); }
-.public-site > .footer-card { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .65rem 1rem; padding: var(--public-padding); }
-.public-site > .footer-card p { margin: 0; overflow-wrap: anywhere; }
 .public-site .section { padding-inline: 0; min-width: 0; }
 .public-site .page-header { margin-bottom: var(--public-gap); }
 .public-site .section-heading h2 { font-size: clamp(1.65rem, 3vw, 2.5rem); line-height: 1.2; }
@@ -45,6 +43,3 @@ body.public-site {
 .public-site .public-pagination button.active { color: var(--bg); background: var(--primary-2); }
 .public-site .public-pagination button:not(:disabled):hover { border-color: var(--primary-2); }
 .public-site .public-pagination button:disabled { opacity: .46; }
-@media (max-width: 48rem) {
-  .public-site > .footer-card { flex-direction: column; align-items: center; text-align: center; }
-}
