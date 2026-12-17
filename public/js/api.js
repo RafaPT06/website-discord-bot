@@ -200,6 +200,11 @@ export function invalidateGuildRoles(guildId) {
   memoryCache.delete(`roles:${guildId}`);
 }
 
+export function invalidateLevelingResources(guildId) {
+  invalidateGuildRoles(guildId);
+  memoryCache.delete(`level-rewards:${guildId}`);
+}
+
 export function getServerSettings(guildId, section) {
   if (isDemoRoute()) return demoSettings(section);
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/${encodeURIComponent(section)}`, { cacheKey: `server-settings:${guildId}:${section}`, cacheMs: 8000 });

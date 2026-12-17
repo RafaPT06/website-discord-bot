@@ -38,18 +38,12 @@ async function bootPageModules() {
   if (document.querySelector('[data-dashboard]') || document.querySelector('[data-dashboard-guest]')) {
     jobs.push(Promise.all([
       import('./dashboard.js'),
-      import('./components/dashboardReliability.js'),
-      import('./components/levelingRoleManager.js'),
       import('./components/dashboardDialogMarkup.js'),
       import('./components/dashboardDialog.js'),
-      import('./components/levelingRoleActions.js'),
-    ]).then(([dashboard, reliability, levelingRoles, dialogMarkup, dialog, roleActions]) => {
-      dashboard.initDashboard();
-      reliability.initDashboardReliability();
-      levelingRoles.initLevelingRoleManager();
+    ]).then(([dashboard, dialogMarkup, dialog]) => {
       dialogMarkup.initDashboardDialogMarkup();
       dialog.initDashboardDialog();
-      roleActions.initLevelingRoleActions();
+      dashboard.initDashboard();
     }));
   }
 

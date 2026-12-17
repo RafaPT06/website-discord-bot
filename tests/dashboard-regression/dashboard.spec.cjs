@@ -1698,3 +1698,84 @@ test('Music and Voice keeps unavailable controls disabled and ignores superseded
     releaseFirstPlaylist();
   }
 });
+
+test('Leveling reward operations have one owner and preserve settings drafts', async ({ page }) => {
+  const { errors } = await isolate(page);
+  const id = '111111111111111111';
+  const channelId = '222222222222222222';
+  const firstRole = '333333333333333333', otherRole = '444444444444444444', newRole = '555555555555555555';
+  const server = { id, name: 'Fixture Server', memberCount: 2, manageable: true, channels: [{ id: channelId, name: 'levels', type: 0 }] };
+  let roles = [{ id: firstRole, name: 'Same' }, { id: otherRole, name: 'Same' }];
+  let rewards = [{ level: 5, roleId: firstRole, roleName: 'Same' }, { level: 10, roleId: otherRole, roleName: 'Same' }];
+  const mutations = [];
+  let failing = true;
+  await page.route('**/dashboard/server/' + id, route => route.fulfill({ path: require('node:path').resolve(__dirname, '../../public/dashboard.html'), contentType: 'text/html' }));
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: '999999999999999999', username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, route => route.fulfill({ json: { ok: true, installed: [server], available: [] } }));
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route('**/api/dashboard/servers/' + id + '/leveling', route => route.fulfill({ json: { ok: true, settings: { enabled: true, xpPerMessage: 15, cooldownSeconds: 60, channelId, stackRoles: true } } }));
+  await page.route('**/api/dashboard/servers/' + id + '/roles', async route => {
+    if (route.request().method() === 'GET') return route.fulfill({ json: { ok: true, roles } });
+    mutations.push('create');
+    const role = { id: newRole, name: route.request().postDataJSON().name };
+    roles.push(role);
+    return route.fulfill({ json: { ok: true, created: true, role } });
+  });
+  await page.route('**/api/dashboard/servers/' + id + '/roles/' + firstRole, async route => {
+    mutations.push('delete-role');
+    expect(route.request().postDataJSON()).toEqual({ expectedName: 'Same' });
+    roles = roles.filter(role => role.id !== firstRole);
+    rewards = rewards.filter(reward => reward.roleId !== firstRole);
+    return route.fulfill({ json: { ok: true, removedRewardLevels: [5] } });
+  });
+  await page.route('**/api/dashboard/servers/' + id + '/level-rewards', async route => {
+    if (route.request().method() === 'GET') return failing
+      ? route.fulfill({ status: 503, json: { error: 'Rewards temporarily offline' } })
+      : route.fulfill({ json: { ok: true, rewards } });
+    mutations.push('save');
+    const { level, roleId } = route.request().postDataJSON();
+    rewards.push({ level, roleId, roleName: roles.find(role => role.id === roleId).name });
+    return route.fulfill({ json: { ok: true } });
+  });
+  await page.route('**/api/dashboard/servers/' + id + '/level-rewards/15', async route => {
+    mutations.push('remove');
+    rewards = rewards.filter(reward => reward.level !== 15);
+    return route.fulfill({ json: { ok: true } });
+  });
+  const form = page.locator('[data-settings-form="leveling"]');
+  const dialog = page.locator('[data-dashboard-action-dialog]');
+  const rewardSelect = form.locator('select[name="rewardRoleId"]');
+  await page.goto('/dashboard/server/' + id + '#leveling');
+  await expect(form.locator('[data-level-resource-state]')).toContainText('Rewards temporarily offline');
+  await expect(form.locator('[data-add-level-reward]')).toBeDisabled();
+  failing = false;
+  await form.locator('[data-retry-level-resources]').click();
+  await expect(form.locator('[data-level-reward-count]')).toHaveText('2 configured');
+  await form.locator('input[name="xpPerMessage"]').fill('23');
+  await form.locator('input[name="rewardLevel"]').fill('15');
+  await form.locator('[data-new-role-name]').fill('New reward');
+  await form.locator('[data-create-guild-role]').click();
+  await expect(rewardSelect).toHaveValue(newRole);
+  await form.locator('[data-add-level-reward]').evaluate(button => { button.click(); button.click(); });
+  await expect(form.locator('[data-level-reward-count]')).toHaveText('3 configured');
+  await form.locator('[data-remove-level-reward="15"]').click();
+  await expect(dialog).toBeVisible();
+  expect(mutations).toEqual(['create', 'save']);
+  await dialog.locator('[data-action-submit]').click();
+  await expect(form.locator('[data-level-reward-count]')).toHaveText('2 configured');
+  await rewardSelect.evaluate((el, role) => {
+    el.value = role;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, firstRole);
+  await form.locator('[data-delete-selected-role]').click();
+  await expect(dialog.locator('[data-action-impact]')).toContainText('Level 5');
+  await expect(dialog.locator('[data-action-impact]')).not.toContainText('Level 10');
+  await expect(dialog.locator('[data-action-submit]')).toBeDisabled();
+  await dialog.locator('[data-action-confirm-input]').fill('Same');
+  await dialog.locator('[data-action-submit]').click();
+  await expect(form.locator('[data-level-reward-count]')).toHaveText('1 configured');
+  await expect(form.locator('input[name="xpPerMessage"]')).toHaveValue('23');
+  await expect(page.locator('[data-global-save-bar]')).toBeVisible();
+  expect(mutations).toEqual(['create', 'save', 'remove', 'delete-role']);
+  expect(errors).toEqual([]);
+});

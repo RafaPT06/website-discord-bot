@@ -27,10 +27,6 @@ import {
   removeImageAccessUser,
   getServerSettings,
   saveServerSettings,
-  getGuildRoles,
-  getLevelRewards,
-  saveLevelReward,
-  deleteLevelReward,
   searchGuildUsers,
   getModerationAccess,
   addModerationAccessUser,
@@ -41,7 +37,7 @@ import {
 import { escapeHtml, formatNumber } from './utils.js';
 import { showStatusToast } from './toast.js';
 import { emptyState, errorCard, loadingCard } from './components/feedback.js';
-import { guildRoles } from './components/forms.js';
+import { loadLevelingResources, mountLevelingRoleManager } from './components/levelingRoleManager.js';
 import { mountAccessManager } from './components/accessController.js';
 import { getActiveUser } from './auth.js';
 import { isDemoRoute } from './demoData.js';
@@ -505,17 +501,10 @@ function updateWelcomePreview(server, form) {
   }
 }
 
-export function refreshLevelingRewards(guildId) {
-  tabDataCache.delete(`${guildId}:leveling`);
-  const route = routeInfo();
-  if (route?.id === guildId && route.section === 'leveling') return renderServerPage(guildId, 'leveling');
-}
 function levelingPage(server) {
   const s = readSettings(server.id, 'leveling', { enabled:true, xpPerMessage:15, cooldownSeconds:60, channelId:'demo-ch-level-up', stackRoles:true }, server);
-  const rewards = Array.isArray(server?.settings?.levelRewards) ? server.settings.levelRewards : [];
-  const firstRole = guildRoles(server)[0]?.id || '';
   const previewStats = levelPreviewStats(s, { demo: isDemoMode() });
-  return renderLevelingPage(server, s, rewards, firstRole, previewStats, { livePreviewShell, simulationPanel });
+  return renderLevelingPage(server, s, server.levelingResources, previewStats, { livePreviewShell, simulationPanel, readOnly: isDemoMode() });
 }
 function updateLevelingPreview(server, form) {
   const host = form.querySelector('[data-live-preview="level-up"]');
@@ -594,30 +583,23 @@ function attachSettingsForm(server, section) {
       textarea.dispatchEvent(new Event('input', { bubbles:true }));
     });
   });
-  form.querySelector('[data-add-level-reward]')?.addEventListener('click', async () => {
-    if (isDemoMode()) { readOnlyDemoToast(); return; }
-    const level = form.querySelector('input[name="rewardLevel"]')?.value;
-    const roleId = form.querySelector('select[name="rewardRoleId"]')?.value;
-    if (!Number.isSafeInteger(Number(level)) || Number(level) < 1 || !roleId) return showStatusToast('error', 'Invalid reward data', 'Choose a positive whole level and an editable role.');
-    try {
-      await saveLevelReward(server.id, level, roleId);
-      showStatusToast('success', 'Reward role saved', 'The level reward was updated.');
-      refreshLevelingRewards(server.id);
-    } catch (err) {
-      showStatusToast('error', 'Reward save failed', err.message || 'Could not save reward role.');
-    }
-  });
-  form.querySelectorAll('[data-remove-level-reward]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
-      if (isDemoMode()) { readOnlyDemoToast(); return; }
-      try {
-        await deleteLevelReward(server.id, btn.dataset.removeLevelReward);
-        showStatusToast('success', 'Reward role removed', 'The level reward was removed.');
-        refreshLevelingRewards(server.id);
-      } catch (err) {
-        showStatusToast('error', 'Remove failed', err.message || 'Could not remove reward role.');
+  if (section === 'leveling') mountLevelingRoleManager(form, {
+    guildId: server.id,
+    initial: server.levelingResources,
+    readOnly: isDemoMode(),
+    async onResourcesChanged(resources, mountedForm) {
+      const key = `${server.id}:leveling`;
+      const cached = tabDataCache.get(key);
+      if (cached && !resources.rolesError && !resources.rewardsError) {
+        tabDataCache.set(key, { ...cached, roles: resources.roles, levelingResources: resources, settings: { ...cached.settings, levelRewards: resources.rewards } });
+      } else {
+        tabDataCache.delete(key);
       }
-    });
+      const route = routeInfo();
+      if (!mountedForm.isConnected && route?.id === server.id && route.section === 'leveling') {
+        return renderServerPage(server.id, 'leveling');
+      }
+    },
   });
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -705,7 +687,7 @@ async function renderSettingsPage() {
 }
 async function hydrateServerForSection(server, section) {
   const cacheKey = `${server.id}:${section}`;
-  if (tabDataCache.has(cacheKey)) return { ...server, ...tabDataCache.get(cacheKey), settings: { ...(server.settings || {}), ...(tabDataCache.get(cacheKey).settings || {}) } };
+  if (tabDataCache.has(cacheKey) && (section !== 'leveling' || tabDataCache.get(cacheKey).levelingResources)) return { ...server, ...tabDataCache.get(cacheKey), settings: { ...(server.settings || {}), ...(tabDataCache.get(cacheKey).settings || {}) } };
   const copy = { ...server, settings: { ...(server.settings || {}) } };
   if (['welcome', 'leveling', 'logs', 'moderation'].includes(section)) {
     try {
@@ -717,15 +699,12 @@ async function hydrateServerForSection(server, section) {
     }
   }
   if (section === 'leveling') {
-    try {
-      const [roles, rewards] = await Promise.all([getGuildRoles(server.id), getLevelRewards(server.id)]);
-      copy.roles = Array.isArray(roles.roles) ? roles.roles : [];
-      copy.settings.levelRewards = Array.isArray(rewards.rewards) ? rewards.rewards : [];
-    } catch (err) {
-      return { ...copy, settingsLoadError: err.message || 'Could not load reward roles.' };
-    }
+    copy.levelingResources = await loadLevelingResources(server.id);
+    copy.roles = copy.levelingResources.roles;
+    copy.settings.levelRewards = copy.levelingResources.rewards;
+    if (copy.levelingResources.rolesError || copy.levelingResources.rewardsError) return copy;
   }
-  tabDataCache.set(cacheKey, { roles: copy.roles, settings: copy.settings });
+  tabDataCache.set(cacheKey, { roles: copy.roles, settings: copy.settings, levelingResources: copy.levelingResources });
   return copy;
 }
 function serverSectionBody(server, section) {

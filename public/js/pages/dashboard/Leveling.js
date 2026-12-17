@@ -1,11 +1,11 @@
 import { cardHeader, editorPair, statusBadge } from '../../components/dashboardCards.js';
 import { escapeHtml } from '../../utils.js';
 import { renderLevelPreviewMeta } from '../../components/dashboardPreviews.js';
-import { switchField, numberField, channelSelectField, roleSelectField, saveBtn } from '../../components/forms.js';
-import { emptyState } from '../../components/feedback.js';
+import { switchField, numberField, channelSelectField, guildRoles, saveBtn } from '../../components/forms.js';
+import { renderLevelingRewards } from '../../components/levelingRewards.js';
 
 /** Render leveling settings and rewards without owning API or draft state. */
-export function renderLevelingPage(server, s, rewards, firstRole, previewStats, { livePreviewShell, simulationPanel }) {
+export function renderLevelingPage(server, s, resources, previewStats, { livePreviewShell, simulationPanel, readOnly }) {
   const settings = `<article class="dash-card dash-form-card">
     ${cardHeader('', 'Leveling settings', 'Configure how members earn XP and receive level-up messages.', statusBadge(s.enabled))}
     ${switchField('enabled', s.enabled, 'Enable leveling', 'Members earn XP when they chat.')}
@@ -25,9 +25,7 @@ export function renderLevelingPage(server, s, rewards, firstRole, previewStats, 
   </article>`;
   const rewardSettings = `<article class="dash-card dash-reward-card">
     <div class="dash-role-table" data-level-rewards>
-      <div class="dash-role-table-head"><h2>Reward roles</h2></div>
-      <div class="dash-inline-form dash-reward-editor">${numberField('rewardLevel', 'Reward level', 5, 1)}${roleSelectField(server, 'rewardRoleId', 'Reward role', firstRole)}<button type="button" class="dash-save-btn" data-add-level-reward>Add Role</button></div>
-      ${rewards.length ? rewards.map(r => `<div class="dash-role-row"><span>Level ${escapeHtml(r.level)}</span><strong>@${escapeHtml(r.roleName || r.role || r.roleId)}</strong><button type="button" data-remove-level-reward="${escapeHtml(r.level)}">Remove</button></div>`).join('') : emptyState('No reward roles configured.', 'Choose a level and an editable Discord role to add a reward.')}
+      ${renderLevelingRewards(resources, { roleId: guildRoles(resources)[0]?.id || '', readOnly })}
     </div>
     <small class="preview-note">Reward roles are saved separately from leveling settings.</small>
   </article>`;

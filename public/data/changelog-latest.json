@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Shared leveling reward and role controller",
+    "items": [
+      "Replaced overlapping reward listeners and page-wide observers with one form-scoped controller and a shared reward renderer.",
+      "Preserved reward removal and typed Discord role deletion confirmation, matched linked rewards by role ID, and prevented concurrent changes.",
+      "Kept leveling drafts intact during reward updates, refreshed role and reward caches, and exposed independent resource errors with Retry."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Shared live preview request controller",
     "items": [
       "Moved welcome, goodbye and level-up preview rendering, payloads and request handling into shared modules.",
