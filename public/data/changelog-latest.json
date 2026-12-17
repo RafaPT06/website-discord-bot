@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Documentation and command browser refresh",
+    "items": [
+      "Replaced repeated command cards with a compact searchable index and category counts, with a desktop category sidebar and scrollable mobile filters.",
+      "Refined command details with an always-available close action, visible access information and a clearer syntax and parameter layout.",
+      "Copying command syntax now includes every parameter rather than truncating commands with more than three options."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Homepage visual refresh",
     "items": [
       "Replaced the homepage's stats-only hero with a real, clearly labeled read-only dashboard preview and streamlined invite and demo actions.",

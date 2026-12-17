@@ -469,6 +469,17 @@ test('Documentation preserves browsing state across responsive command details',
     description: `Command ${i + 1} description`, visibility: 'public',
     options: [{ name: 'member', description: 'Choose a member', required: true }],
   }));
+  Object.assign(commands[11], {
+    description: 'Configure a member’s level, role, amount and optional notification in this server.',
+    visibility: 'admin',
+    options: [
+      { name: 'member', description: 'Choose a member', required: true },
+      { name: 'amount', description: 'Choose the amount', required: true },
+      { name: 'role', description: 'Choose a role', required: false },
+      { name: 'notification-channel', description: 'Select a destination', required: false },
+      { name: 'reason', description: 'Describe the change', required: false },
+    ],
+  });
   let available = true;
   await page.route('**/api/bot-commands', route => route.fulfill(available
     ? { json: { ok: true, commands } }
@@ -478,12 +489,34 @@ test('Documentation preserves browsing state across responsive command details',
   const detail = page.locator('[data-command-detail]');
   await expect(cards).toHaveCount(10);
   await expect(page.locator('[data-command-summary]')).toHaveText('1–10 of 12 commands · Page 1 of 2');
+  await expect(page.locator('[data-category="all"] .category-count')).toHaveText('12');
+  await expect(page.locator('[data-category="Utility"] .category-count')).toHaveText('10');
+  await expect(page.locator('[data-category="Leveling"] .category-count')).toHaveText('2');
+  const [sidebar, searchBox] = await Promise.all([
+    page.locator('.command-category-panel').boundingBox(),
+    page.locator('.search-box').boundingBox(),
+  ]);
+  if (page.viewportSize().width >= 1088) expect(sidebar.x + sidebar.width).toBeLessThanOrEqual(searchBox.x + 1);
+  else expect(searchBox.y + searchBox.height).toBeLessThanOrEqual(sidebar.y + 1);
+  const checkCatalogBounds = () => page.locator('.commands-section').evaluate(root => {
+    const width = document.documentElement.clientWidth;
+    return document.documentElement.scrollWidth <= width + 1 &&
+      [...root.querySelectorAll('.command-category-panel, .search-box, .meowz-command-grid, .meowz-command-card, .meowz-command-copy, .meowz-command-meta, .command-detail-panel:not([hidden])')].every(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.left >= -1 && rect.right <= width + 1 && node.scrollWidth <= node.clientWidth + 2;
+      });
+  });
+  await expect.poll(checkCatalogBounds).toBe(true);
   await page.screenshot({ path: test.info().outputPath('documentation-catalog.png'), fullPage: true, animations: 'disabled' });
   await page.locator('[data-page="next"]').click();
   await expect(cards).toHaveCount(2);
   await page.locator('[data-command-name="command-12"]').click();
   await expect(detail.locator('h3')).toHaveText('/command-12');
-  await expect(detail.locator('[data-copy-command]')).toHaveAttribute('data-copy-command', '/command-12 <member>');
+  await expect(detail.locator('[data-copy-command]')).toHaveAttribute('data-copy-command', '/command-12 <member> <amount> [role] [notification-channel] [reason]');
+  await expect(detail.locator('.detail-section code')).toHaveText('/command-12 <member> <amount> [role] [notification-channel] [reason]');
+  await expect(detail.locator('.detail-option')).toHaveCount(5);
+  await expect(detail.locator('.visibility-badge')).toHaveText('Admin');
+  await expect.poll(checkCatalogBounds).toBe(true);
   await expect(page).toHaveURL(/#command-command-12$/);
   if (page.viewportSize().width > 768) {
     const [list, panel] = await Promise.all([page.locator('.commands-table-panel').boundingBox(), detail.boundingBox()]);
@@ -506,6 +539,8 @@ test('Documentation preserves browsing state across responsive command details',
   await cards.click();
   await expect(detail).toBeVisible();
   await page.locator('[data-command-detail-close]').click();
+  await page.locator('[data-command-search]').fill('not-a-real-command');
+  await expect(page.locator('.meowz-command-empty')).toContainText('No commands found');
   await page.locator('[data-command-search]').fill('');
   await page.locator('[data-category="Utility"]').click();
   await expect(cards).toHaveCount(10);
@@ -523,6 +558,17 @@ test('Documentation preserves browsing state across responsive command details',
   available = true;
   await page.locator('[data-command-retry]').click();
   await expect(cards).toHaveCount(10);
+  if (page.viewportSize().width === 390) {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(checkCatalogBounds).toBe(true);
+    await page.screenshot({ path: test.info().outputPath('documentation-narrow-320.png'), fullPage: true, animations: 'disabled' });
+    await page.locator('[data-command-search]').fill('/command-12');
+    await cards.click();
+    await expect.poll(checkCatalogBounds).toBe(true);
+    await page.screenshot({ path: test.info().outputPath('documentation-narrow-detail.png'), fullPage: false, animations: 'disabled' });
+    await page.keyboard.press('Escape');
+    await expect(detail).toBeHidden();
+  }
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
