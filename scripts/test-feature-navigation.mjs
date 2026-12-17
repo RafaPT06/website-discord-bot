@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { SERVER_SECTIONS, CORE_SERVER_SECTIONS, mountFeatureNavigation, getServerSection, normalizeCoreServerSection, coreServerSectionTitle, activeServerNavigationKey, serverNavigationItems, renderNavigationLink } from '../public/js/components/serverNavigation.js';
+import { SERVER_SECTIONS, CORE_SERVER_SECTIONS, mountFeatureNavigation, getServerSection, normalizeCoreServerSection, coreServerSectionTitle, activeServerNavigationKey, serverNavigationItems, renderNavigationLink, normalizeServerSection, serverSectionTitle, parseDashboardRoute, createDashboardRouteDispatcher } from '../public/js/components/serverNavigation.js';
 import { renderDashboardSidebarNav } from '../public/js/components/dashboardSidebar.js';
 
 const keys = ['overview','welcome','leveling','ai-image-access','logs','moderation','avatar-tracker','starboard','backups','server-layout','music-voice'];
@@ -13,6 +13,35 @@ assert.equal(normalizeCoreServerSection('starboard'), 'overview');
 assert.equal(activeServerNavigationKey('overview', '#STARBOARD'), 'starboard');
 assert.equal(activeServerNavigationKey('logs', ''), 'logs');
 assert.equal(getServerSection('constructor'), undefined);
+assert.equal(normalizeServerSection('#STARBOARD'), 'starboard');
+assert.equal(serverSectionTitle('music-voice'), 'Music & Voice');
+assert.deepEqual(parseDashboardRoute({ pathname: '/demo/server/demo%20server/backups', hash: '' }), { id: 'demo server', section: 'backups', demo: true });
+assert.deepEqual(parseDashboardRoute({ pathname: '/demo/dashboard/server/demo%20server/backups', hash: '#ai' }), { id: 'demo server', section: 'ai-image-access', demo: true });
+assert.deepEqual(parseDashboardRoute({ pathname: '/dashboard/server/123', hash: '#%zz' }), { id: '123', section: 'overview', demo: false });
+assert.deepEqual(parseDashboardRoute({ pathname: '/dashboard/server/%zz', hash: '#logs' }), { home: true, demo: false });
+assert.deepEqual(parseDashboardRoute({ pathname: '/dashboard/settings' }), { settings: true, demo: false });
+let routeLocation = { pathname: '/demo/server/123', hash: '#starboard' };
+const routed = [];
+const dispatch = createDashboardRouteDispatcher({ getLocation: () => routeLocation, onRoute: route => routed.push(route) });
+dispatch();
+dispatch(); // popstate + hashchange for one route
+assert.equal(routed.length, 1);
+routeLocation = { pathname: '/demo/server/123/backups', hash: '' };
+dispatch();
+routeLocation = { pathname: '/demo/dashboard/server/123', hash: '#backups' };
+dispatch(); // canonical and legacy spelling describe the same route
+assert.equal(routed.length, 2);
+routeLocation.hash = '#logs';
+dispatch();
+routeLocation.hash = '#backups';
+dispatch();
+assert.deepEqual(routed.map(route => route.section), ['starboard','backups','logs','backups']);
+dispatch({ force: true });
+assert.equal(routed.length, 5);
+routeLocation = { pathname: '/dashboard/server/123', hash: '#backups' };
+dispatch();
+assert.equal(routed.length, 6);
+assert.equal(routed.at(-1).demo, false);
 const catalog = serverNavigationItems({ guildId: 'demo server', coreHref: key => '/demo/dashboard/server/demo%20server#' + key, path: '/demo/server/demo%20server' });
 assert.deepEqual(catalog.map(item => item.key), keys);
 assert.equal(catalog.find(item => item.key === 'avatar-tracker').href, '/demo/server/demo%20server#avatar-tracker');
