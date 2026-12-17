@@ -46,7 +46,7 @@
     },
     "index": {
       "title": "Meowz — Discord Bot",
-      "bodyAttributes": " class=\"public-site\"",
+      "bodyAttributes": " class=\"public-site public-home\"",
       "description": "Meowz is a modern Discord bot with live stats, AI image editing, leveling and utilities.",
       "themeColor": "#080808",
       "shell": true,
@@ -57,7 +57,8 @@
         "/css/responsive/tablet.css",
         "/css/responsive/mobile.css",
         "/css/meowz-premium.css",
-        "/css/pages/public-site.css"
+        "/css/pages/public-site.css",
+        "/css/pages/home.css"
       ],
       "scripts": []
     },

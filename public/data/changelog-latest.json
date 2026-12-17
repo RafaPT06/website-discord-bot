@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Homepage visual refresh",
+    "items": [
+      "Replaced the homepage's stats-only hero with a real, clearly labeled read-only dashboard preview and streamlined invite and demo actions.",
+      "Moved live bot statistics into a compact responsive strip with the existing loading, online, offline and unavailable states.",
+      "Expanded feature discovery with direct links to welcome, leveling, moderation, AI image access, avatar tracker and slash command documentation."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Monochrome card previews",
     "items": [
       "Updated welcome, goodbye and level-up preview images to use the shared black, charcoal and silver card palette by default.",

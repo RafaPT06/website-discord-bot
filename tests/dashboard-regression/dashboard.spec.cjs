@@ -363,20 +363,39 @@ test('Homepage presents real status states and responsive feature links', async 
   await expect(invite).not.toHaveAttribute('aria-disabled', 'true');
   await expect(page.locator('[data-stat="users"]')).toHaveText('1,234');
   await expect(page.locator('.stats-grid .stat-card')).toHaveCount(6);
-  await expect(page.locator('.feature-grid .feature-link')).toHaveCount(4);
+  const featureLinks = page.locator('.feature-grid .feature-link');
+  await expect(featureLinks).toHaveCount(6);
+  expect(await featureLinks.evaluateAll(links => links.map(link => link.getAttribute('href')))).toEqual([
+    base + '#welcome', base + '#leveling', base + '#moderation',
+    base + '#ai-image-access', base + '#avatar-tracker', '/docs',
+  ]);
   await expect(page.getByRole('link', { name: 'Explore Demo' })).toHaveAttribute('href', '/demo/dashboard');
   await expect(page.getByRole('link', { name: 'Browse commands' })).toHaveAttribute('href', '/docs');
+  const showcase = page.getByRole('link', { name: 'Open the read-only dashboard demo' });
+  await expect(showcase).toHaveAttribute('href', base);
+  await expect(showcase).toContainText('Read-only demo');
+  await expect.poll(() => showcase.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => showcase.locator('img').evaluate(img => new URL(img.currentSrc).pathname)).toBe(
+    page.viewportSize().width <= 544 ? '/assets/images/dashboard-demo-mobile.webp' : '/assets/images/dashboard-demo.webp'
+  );
   const hero = page.locator('.hero');
-  const [copy, card] = await Promise.all([hero.locator('.hero-content').boundingBox(), hero.locator('.bot-card').boundingBox()]);
-  if (page.viewportSize().width > 768) expect(copy.x + copy.width).toBeLessThanOrEqual(card.x + 1);
-  else expect(copy.y + copy.height).toBeLessThanOrEqual(card.y + 1);
-  expect(await page.locator('main').evaluate(el => {
+  const [copy, preview, stats] = await Promise.all([
+    hero.locator('.hero-content').boundingBox(),
+    showcase.boundingBox(),
+    page.locator('.home-stats').boundingBox(),
+  ]);
+  if (page.viewportSize().width > 896) expect(copy.x + copy.width).toBeLessThanOrEqual(preview.x + 1);
+  else expect(copy.y + copy.height).toBeLessThanOrEqual(preview.y + 1);
+  expect(Math.max(copy.y + copy.height, preview.y + preview.height)).toBeLessThanOrEqual(stats.y + 1);
+  const checkBounds = () => page.locator('main').evaluate(el => {
     const width = document.documentElement.clientWidth;
-    return [...el.querySelectorAll('.hero-content, .bot-card, .stat-card, .feature-card, .actions .btn')].every(node => {
-      const r = node.getBoundingClientRect();
-      return r.left >= -1 && r.right <= width + 1 && node.scrollWidth <= node.clientWidth + 2;
-    });
-  })).toBe(true);
+    return document.documentElement.scrollWidth <= width + 1 &&
+      [...el.querySelectorAll('.hero-content, .home-showcase, .home-showcase img, .bot-card, .stat-card, .feature-card, .actions .btn')].every(node => {
+        const r = node.getBoundingClientRect();
+        return r.left >= -1 && r.right <= width + 1 && node.scrollWidth <= node.clientWidth + 2;
+      });
+  });
+  expect(await checkBounds()).toBe(true);
   await page.screenshot({ path: test.info().outputPath('homepage-live-fixture.png'), fullPage: true, animations: 'disabled' });
   await refresh(200, { ...fixture, online: false });
   await checkState('offline', 'Bot offline', 'Offline', 'rgb(255, 92, 122)');
@@ -387,6 +406,23 @@ test('Homepage presents real status states and responsive feature links', async 
   await expect(page.locator('[data-updated]')).toHaveText('Stats unavailable. Retrying automatically.');
   await refresh(200, fixture);
   await checkState('online', 'Bot online', 'Live', 'rgb(57, 229, 140)');
+  if (page.viewportSize().width === 390) {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(checkBounds).toBe(true);
+    await expect.poll(() => page.locator('.hero .actions .btn').evaluateAll(buttons => {
+      const [first, second] = buttons.map(button => button.getBoundingClientRect());
+      return first.bottom <= second.top + 1 && Math.abs(first.width - second.width) <= 1 &&
+        buttons.every(button => {
+          const label = document.createRange();
+          label.selectNodeContents(button);
+          return label.getClientRects().length === 1;
+        });
+    })).toBe(true);
+    await page.screenshot({ path: test.info().outputPath('homepage-narrow-320.png'), fullPage: true, animations: 'disabled' });
+  }
+  await showcase.click();
+  await expect(page).toHaveURL(/\/demo\/server\/demo-souless/);
+  await expect(page.locator('[data-overview-shortcut="welcome"]')).toBeVisible();
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
