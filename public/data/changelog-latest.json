@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Monochrome card previews",
+    "items": [
+      "Updated welcome, goodbye and level-up preview images to use the shared black, charcoal and silver card palette by default.",
+      "Aligned Discord welcome and goodbye simulations with the live card palette and removed the old purple leaderboard fallback.",
+      "Preserved explicitly supplied card accents, existing custom backgrounds and semantic status colors."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Improved server switching",
     "items": [
       "Replaced the mobile server dropdown with a focused, scrollable bottom sheet and a compact desktop popover.",
