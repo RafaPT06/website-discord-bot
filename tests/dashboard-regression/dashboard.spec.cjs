@@ -903,6 +903,31 @@ test('Shared feature navigation retains drafts through clicks and history', asyn
 });
 
 
+test('One dashboard route owns the persistent host across duplicate history events', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#starboard');
+  const host = page.locator('[data-server-tab-content]');
+  await expect(page.locator('[data-starboard-page]')).toBeVisible();
+  await expect(host).toHaveAttribute('data-server-ready', 'true');
+  const initialRender = await host.getAttribute('data-server-render');
+  await page.evaluate(() => {
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  });
+  await expect(host).toHaveAttribute('data-server-render', initialRender);
+  await page.locator('.dash-tabs a[href$="#logs"]').evaluate(node => node.click());
+  await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+  await expect(host).toHaveAttribute('data-active-section', 'logs');
+  await expect(host).toHaveAttribute('data-server-render', String(Number(initialRender) + 1));
+  await page.goBack();
+  await expect(page.locator('[data-starboard-page]')).toBeVisible();
+  await expect(host).toHaveAttribute('data-server-render', String(Number(initialRender) + 2));
+  await expect(page.locator('.dash-tabs [aria-current="page"]')).toHaveCount(1);
+  await expect(page.locator('.dash-tabs [data-starboard-tab]')).toHaveAttribute('aria-current', 'page');
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('All extended dashboard tabs use shared navigation and scoped refreshes', async ({ page }) => {
   const { errors, writes } = await isolate(page);
   await page.goto(base + '#avatar-tracker');

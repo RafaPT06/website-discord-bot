@@ -2,7 +2,7 @@ import { featureDrafts } from './components/featureDrafts.js';
 import { createDashboardDrafts } from './components/dashboardDrafts.js';
 import { getFormValues, payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
 import { headingCopy, serverIcon, updateStatusBadge } from './components/dashboardCards.js';
-import { syncServerNavigation, normalizeCoreServerSection as normalizeSection, coreServerSectionTitle as sectionTitle, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
+import { syncServerNavigation, normalizeServerSection as normalizeSection, serverSectionTitle as sectionTitle, getServerSection, parseDashboardRoute, createDashboardRouteDispatcher, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
 import {
   simulationPanel, welcomePreview as renderWelcomePreview, livePreviewShell,
   buildWelcomePreviewPayload, levelPreviewStats, renderLevelPreviewMeta, buildLevelPreviewPayload,
@@ -166,31 +166,7 @@ function applyTheme(theme = readDashboardPrefs().theme) {
 }
 applyTheme();
 
-function hashSection(defaultSection = 'overview') {
-  const raw = String(window.location.hash || '').replace(/^#/, '').trim();
-  return raw ? normalizeSection(raw) : normalizeSection(defaultSection);
-}
-function routeInfo() {
-  if (isDemoMode()) {
-    const path = window.location.pathname;
-    if (/^\/demo\/settings\/?$/.test(path)) return { settings: true };
-    if (/^\/demo(?:\/dashboard)?\/?$/.test(path)) return { home: true };
-    const demoServerMatch = path.match(/^\/demo\/server\/([^/]+)(?:\/([^/]+))?\/?$/);
-    if (demoServerMatch) {
-      const fallback = decodeURIComponent(demoServerMatch[2] || 'overview');
-      return { id: decodeURIComponent(demoServerMatch[1]), section: hashSection(normalizeSection(fallback)) };
-    }
-    return { home: true };
-  }
-  const base = 'dashboard';
-  const settingsRe = new RegExp(`^/${base}/settings/?$`);
-  if (settingsRe.test(window.location.pathname)) return { settings: true };
-  const serverRe = new RegExp(`^/${base}/server/([^/]+)(?:/([^/]+))?/?$`);
-  const match = window.location.pathname.match(serverRe);
-  if (!match) return null;
-  const fallback = decodeURIComponent(match[2] || 'overview');
-  return { id: decodeURIComponent(match[1]), section: hashSection(normalizeSection(fallback)) };
-}
+function routeInfo() { return parseDashboardRoute(window.location); }
 
 function activeUser() { return getActiveUser?.() || null; }
 function isAuthenticated() { return Boolean(activeUser()) && !isDemoMode(); }
@@ -388,6 +364,7 @@ function dashboardHomeContent(data) {
 }
 async function renderDashboardHome() {
   if (!els.home) return;
+  const renderNonce = ++serverRenderNonce;
   livePreviews.cancelAll();
   document.body.classList.remove('has-dashboard-unsaved', 'has-dashboard-status');
   activeServerShellId = null;
@@ -397,10 +374,12 @@ async function renderDashboardHome() {
   els.home.innerHTML = shell({ content: loadingCard('Loading dashboard...') });
   try {
     const data = await loadDirectory();
+    if (renderNonce !== serverRenderNonce) return;
     els.home.innerHTML = shell({ active: 'Dashboard', section: 'dashboard', showOwnerToggle: true, isOwner: Boolean(data.isOwner), content: dashboardHomeContent(data) });
     wireShell(els.home);
     mountDashboardHomePage(els.home, query => { dashboardServerQuery = query; });
   } catch (err) {
+    if (renderNonce !== serverRenderNonce) return;
     showStatusToast('error', 'Dashboard failed to load', err.message || 'Could not load servers.');
     els.home.innerHTML = shell({ active: 'Dashboard', content: errorCard('Could not load dashboard.', err.message || 'Try again later.') });
     wireShell(els.home);
@@ -613,6 +592,8 @@ function attachDashboardSettings() {
 }
 async function renderSettingsPage() {
   if (!els.home) return;
+  const renderNonce = ++serverRenderNonce;
+  activeServerShellId = null;
   livePreviews.cancelAll();
   els.home.hidden = false;
   if (els.detail) els.detail.hidden = true;
@@ -620,15 +601,7 @@ async function renderSettingsPage() {
   const authenticated = isAuthenticated();
   els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: loadingCard('Loading settings...') });
 
-  if (isDemoMode()) {
-    const data = await loadDirectory();
-    els.home.innerHTML = shell({ active: 'Settings', section: 'settings', showOwnerToggle: false, isOwner: Boolean(data.isOwner), content: settingsPage({ ...data, authenticated: true }) });
-    wireShell(els.home);
-    attachDashboardSettings();
-    return;
-  }
-
-  if (!authenticated) {
+  if (!authenticated && !isDemoMode()) {
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: settingsPage({ authenticated: false, isOwner: false }) });
     wireShell(els.home);
     attachDashboardSettings();
@@ -637,10 +610,12 @@ async function renderSettingsPage() {
 
   try {
     const data = await loadDirectory();
+    if (renderNonce !== serverRenderNonce) return;
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', showOwnerToggle: false, isOwner: Boolean(data.isOwner), content: settingsPage({ ...data, authenticated: true }) });
     wireShell(els.home);
     attachDashboardSettings();
   } catch (err) {
+    if (renderNonce !== serverRenderNonce) return;
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: settingsPage({ authenticated: true, isOwner: false }) });
     wireShell(els.home);
     attachDashboardSettings();
@@ -655,12 +630,13 @@ function serverSectionBody(server, section) {
   if (active === 'ai-image-access') return aiPage(server);
   if (active === 'logs') return logsPage(server);
   if (active === 'moderation') return moderationPage(server);
+  if (getServerSection(active)?.extended) return loadingCard(`Loading ${sectionTitle(active).toLowerCase()}...`);
   return overviewPage(server);
 }
-function serverContent(server, section, { includeHeader = true } = {}) {
+function serverContent(server, section, renderNonce, { includeHeader = true } = {}) {
   const active = normalizeSection(section);
   const saveHost = `<div data-server-save-host>${globalSaveBarHtml(server.id)}</div>`;
-  return `${includeHeader ? serverHeader(server, active) : ''}<div class="dash-tab-content" data-server-tab-content data-active-section="${escapeHtml(active)}">${serverSectionBody(server, active)}</div>${saveHost}`;
+  return `${includeHeader ? serverHeader(server, active) : ''}<div class="dash-tab-content" data-server-tab-content data-active-section="${escapeHtml(active)}" data-server-ready="${!server.settingsLoadError}" data-server-render="${renderNonce}">${serverSectionBody(server, active)}</div>${saveHost}`;
 }
 function updatePersistentServerChrome(server, section) {
   const active = normalizeSection(section);
@@ -718,6 +694,10 @@ function attachActiveSection(server, active) {
     attachGlobalSaveBar(server);
     return;
   }
+  if (getServerSection(active)?.extended) {
+    attachGlobalSaveBar(server);
+    return;
+  }
   attachSettingsForm(server, active);
   attachGlobalSaveBar(server);
   attachSimulationControls(server);
@@ -745,7 +725,7 @@ async function renderServerPage(id, section = 'overview') {
       server: snapshot,
       active: sectionTitle(active),
       section: active,
-      content: `${serverHeader(snapshot, active)}<div class="dash-tab-content" data-server-tab-content data-active-section="${escapeHtml(active)}">${loadingCard(`Loading ${sectionTitle(active).toLowerCase()} settings...`)}</div><div data-server-save-host>${globalSaveBarHtml(snapshot.id)}</div>`,
+      content: `${serverHeader(snapshot, active)}<div class="dash-tab-content" data-server-tab-content data-active-section="${escapeHtml(active)}" data-server-ready="false" data-server-render="${renderNonce}">${loadingCard(`Loading ${sectionTitle(active).toLowerCase()} settings...`)}</div><div data-server-save-host>${globalSaveBarHtml(snapshot.id)}</div>`,
     });
     wireShell(els.detailContent);
     syncDashTabs(els.detailContent);
@@ -757,6 +737,8 @@ async function renderServerPage(id, section = 'overview') {
     const tabHost = els.detailContent.querySelector('[data-server-tab-content]');
     if (tabHost) {
       tabHost.dataset.activeSection = active;
+      tabHost.dataset.serverReady = 'false';
+      tabHost.dataset.serverRender = String(renderNonce);
       tabHost.innerHTML = loadingCard(`Loading ${sectionTitle(active).toLowerCase()} settings...`);
     }
   } else {
@@ -781,6 +763,8 @@ async function renderServerPage(id, section = 'overview') {
     if (sameShell) {
       updatePersistentServerChrome(server, active);
       tabHost.dataset.activeSection = active;
+      tabHost.dataset.serverReady = String(!server.settingsLoadError);
+      tabHost.dataset.serverRender = String(renderNonce);
       tabHost.innerHTML = serverSectionBody(server, active);
       renderGlobalSaveBar(server.id);
       syncDashTabs(els.detailContent);
@@ -789,7 +773,7 @@ async function renderServerPage(id, section = 'overview') {
     }
 
     activeServerShellId = server.id;
-    els.detailContent.innerHTML = shell({ server, active: sectionTitle(active), section: active, content: serverContent(server, active) });
+    els.detailContent.innerHTML = shell({ server, active: sectionTitle(active), section: active, content: serverContent(server, active, renderNonce) });
     wireShell(els.detailContent);
     syncDashTabs(els.detailContent);
     attachActiveSection(server, active);
@@ -802,34 +786,44 @@ async function renderServerPage(id, section = 'overview') {
     wireShell(els.detailContent);
   }
 }
+const dispatchRoute = createDashboardRouteDispatcher({
+  getLocation: () => window.location,
+  onRoute(route) {
+    if (route.settings) return renderSettingsPage();
+    if (!canAccessProtected()) {
+      ++serverRenderNonce;
+      activeServerShellId = null;
+      livePreviews.cancelAll();
+      if (els.home) els.home.hidden = true;
+      if (els.detail) els.detail.hidden = true;
+      return;
+    }
+    if (route.id) return renderServerPage(route.id, route.section);
+    return renderDashboardHome();
+  },
+});
+
 function handleHashTabNavigation(event) {
-  const link = event.target.closest('a[href*="/server/"][href*="#"]');
-  if (!link) return;
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest?.('a[href*="/server/"][href*="#"]');
+  if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
   const url = new URL(link.href, window.location.origin);
-  if (url.pathname !== window.location.pathname) return;
-  const next = normalizeSection(String(url.hash || '#overview').slice(1) || 'overview');
+  const current = routeInfo();
+  const next = parseDashboardRoute(url);
+  if (url.origin !== window.location.origin || !current.id || next.id !== current.id || next.demo !== current.demo) return;
   event.preventDefault();
-  if (window.location.hash !== `#${next}`) history.pushState(null, '', `#${next}`);
-  const info = routeInfo();
-  if (info?.id) renderServerPage(info.id, next);
+  if (url.href !== window.location.href) history.pushState(null, '', url.pathname + url.search + url.hash);
+  void dispatchRoute();
 }
 
+let navigationMounted = false;
 export function initDashboard() {
   if (!els.home && !els.detail) return;
-  document.removeEventListener('click', handleHashTabNavigation);
-  document.addEventListener('click', handleHashTabNavigation);
-  window.onpopstate = () => { const info = routeInfo(); if (info?.id) renderServerPage(info.id, info.section); else initDashboard(); };
-  window.onhashchange = () => { const info = routeInfo(); if (info?.id) renderServerPage(info.id, info.section); };
-  const route = routeInfo();
-  if (route?.settings) {
-    renderSettingsPage();
-    return;
+  if (!navigationMounted) {
+    navigationMounted = true;
+    document.addEventListener('click', handleHashTabNavigation);
+    window.addEventListener('popstate', () => void dispatchRoute());
+    window.addEventListener('hashchange', () => void dispatchRoute());
   }
-  if (!canAccessProtected()) {
-    if (els.home) els.home.hidden = true;
-    if (els.detail) els.detail.hidden = true;
-    return;
-  }
-  if (route?.id) renderServerPage(route.id, route.section);
-  else renderDashboardHome();
+  void dispatchRoute({ force: true });
 }

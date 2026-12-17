@@ -1,8 +1,8 @@
 import { invalidateDashboardReads } from '../api.js';
-import { escapeHtml, getServerGuildId } from '../utils.js';
-import { mountFeatureNavigation, syncServerNavigation, getServerSection } from './serverNavigation.js';
+import { escapeHtml } from '../utils.js';
+import { mountFeatureNavigation, parseDashboardRoute, getServerSection } from './serverNavigation.js';
 
-const sameTarget = (a, b) => Boolean(a && b && a.guildId === b.guildId && a.host === b.host);
+const sameTarget = (a, b) => Boolean(a && b && a.guildId === b.guildId && a.host === b.host && a.renderId === b.renderId);
 
 // Rendering is scoped to the current guild and host. A slow response from an
 // old tab or replaced dashboard shell must never overwrite the selected page.
@@ -93,8 +93,8 @@ export function createFeatureRenderController({
   return { sync, refresh, reload };
 }
 
-// All feature controllers share a single observer, navigation listener and
-// queued pass; individual modules only supply their own data and page markup.
+// All feature controllers share one queued observer pass. The dashboard owns
+// navigation; features render only into the authenticated, ready shell.
 const features = new Map();
 let observing = false;
 let scheduled = false;
@@ -104,7 +104,7 @@ function schedule() {
   scheduled = true;
   setTimeout(() => {
     scheduled = false;
-    const guildId = getServerGuildId();
+    const guildId = parseDashboardRoute(window.location).id;
     for (const [section, feature] of features) {
       mountFeatureNavigation(section, guildId);
       void feature.controller.sync();
@@ -115,22 +115,12 @@ function schedule() {
 function attachListeners() {
   if (observing) return;
   observing = true;
-  const navigate = () => {
-    for (const feature of features.values()) void feature.controller.sync({ retry: true });
-    schedule();
-  };
-  window.addEventListener('hashchange', navigate);
-  window.addEventListener('popstate', navigate);
   document.addEventListener('click', event => {
-    for (const [section, feature] of features) {
-      const link = event.target.closest('[data-' + section + '-tab]');
-      const retry = event.target.closest(feature.retrySelector);
-      if (!link && !retry) continue;
+    for (const feature of features.values()) {
+      if (!event.target.closest?.(feature.retrySelector) || !feature.isActive()) continue;
       event.preventDefault();
       event.stopImmediatePropagation();
-      if (link && !feature.isActive()) history.pushState(null, '', '#' + section);
-      if (retry && feature.isActive()) void feature.controller.reload(getServerGuildId());
-      else navigate();
+      void feature.controller.reload(parseDashboardRoute(window.location).id);
       return;
     }
   }, true);
@@ -142,20 +132,16 @@ export function mountFeaturePage({
   cacheData = false, pageSelector = '[data-' + section + '-page]',
   retrySelector = '[data-' + section + '-retry]', loadingMarkup, errorMarkup,
 }) {
-  const isActive = () => window.location.hash.toLowerCase() === '#' + section;
+  const isActive = () => parseDashboardRoute(window.location).section === section;
   const getTarget = () => {
-    if (!isActive()) return null;
-    const guildId = getServerGuildId();
+    const route = parseDashboardRoute(window.location);
+    if (!route.id || route.section !== section) return null;
     const host = document.querySelector('[data-server-tab-content]');
-    return guildId && host?.isConnected ? { guildId, host } : null;
+    const shell = host?.closest('[data-dashboard-server-shell]');
+    if (!host?.isConnected || shell?.dataset.dashboardServerShell !== route.id ||
+        host.dataset.serverReady !== 'true' || host.dataset.activeSection !== section) return null;
+    return { guildId: route.id, host, renderId: host.dataset.serverRender };
   };
-  function updateChrome(host) {
-    mountFeatureNavigation(section, getServerGuildId());
-    syncServerNavigation();
-    document.querySelectorAll('[data-dashboard-active-crumb]').forEach(crumb => { crumb.textContent = label; crumb.hidden = false; });
-    document.querySelectorAll('[data-dashboard-active-separator]').forEach(separator => { separator.hidden = false; });
-    host.dataset.activeSection = section;
-  }
   const controller = createFeatureRenderController({
     getTarget,
     load, cacheData,
@@ -166,16 +152,12 @@ export function mountFeaturePage({
     isRendered: ({ host }) => host.dataset.activeSection === section && Boolean(host.querySelector(pageSelector)),
     isError: ({ host }) => host.dataset.activeSection === section && Boolean(host.querySelector(retrySelector)),
     renderLoading({ host }) {
-      updateChrome(host);
       host.innerHTML = loadingMarkup?.() ?? '<article class="dash-card"><span>' + escapeHtml(label) + '</span><h2>' + escapeHtml(loadingTitle) + '</h2><p>' + escapeHtml(loadingMessage) + '</p></article>';
     },
     renderPage({ guildId, host }, data) {
-      updateChrome(host);
       render(host, guildId, data);
-      document.title = label + ' — Meowz';
     },
     renderError({ host }, error) {
-      updateChrome(host);
       host.innerHTML = errorMarkup?.(error) ?? '<article class="dash-card"><span>' + escapeHtml(label) + '</span><h2>' + escapeHtml(errorTitle) + '</h2><p>' + escapeHtml(error?.message || 'Try again later.') + '</p><button type="button" class="dash-save-btn" data-' + section + '-retry>Try Again</button></article>';
     },
   });

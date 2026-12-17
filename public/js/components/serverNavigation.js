@@ -1,5 +1,5 @@
 import { isDemoRoute } from '../demoData.js';
-import { escapeHtml } from '../utils.js';
+import { escapeHtml, getServerGuildId } from '../utils.js';
 
 // The catalog owns menu ordering, labels, breadcrumb titles and overview copy.
 export const SERVER_SECTIONS = Object.freeze([
@@ -19,11 +19,23 @@ export const CORE_SERVER_SECTIONS = Object.freeze(SERVER_SECTIONS.filter(section
 const sectionsByKey = new Map(SERVER_SECTIONS.map(section => [section.key, section]));
 export const getServerSection = key => sectionsByKey.get(key);
 
+function navigationHashKey(hash) {
+  const key = String(hash || '').replace(/^#/, '').trim().toLowerCase();
+  return key === 'ai' ? 'ai-image-access' : key;
+}
+
+export function normalizeServerSection(section = 'overview') {
+  return getServerSection(navigationHashKey(section))?.key || 'overview';
+}
+
+export function serverSectionTitle(section) {
+  const item = getServerSection(normalizeServerSection(section));
+  return item.title || item.label;
+}
+
 export function normalizeCoreServerSection(section = 'overview') {
-  const raw = String(section || 'overview').replace(/^#/, '').trim() || 'overview';
-  if (raw === 'ai') return 'ai-image-access';
-  const item = getServerSection(raw);
-  return item && !item.extended ? item.key : 'overview';
+  const item = getServerSection(normalizeServerSection(section));
+  return item.extended ? 'overview' : item.key;
 }
 
 export function coreServerSectionTitle(section) {
@@ -44,9 +56,31 @@ export function serverNavigationItems({ guildId, coreHref, path = location.pathn
   }));
 }
 
-function navigationHashKey(hash) {
-  const key = String(hash || '').replace(/^#/, '').toLowerCase();
-  return key === 'ai' ? 'ai-image-access' : key;
+// Accept canonical hash routes and existing section-path bookmarks.
+export function parseDashboardRoute({ pathname, hash = '' }) {
+  const demo = isDemoRoute(pathname);
+  if (/^\/(?:dashboard|demo(?:\/dashboard)?)\/settings\/?$/.test(pathname)) return { settings: true, demo };
+  const id = getServerGuildId(pathname);
+  if (id) {
+    const fallback = pathname.match(/\/server\/[^/]+(?:\/([^/]+))?\/?$/)?.[1];
+    let section = hash || fallback || 'overview';
+    try { section = decodeURIComponent(section); } catch { section = 'overview'; }
+    return { id, section: normalizeServerSection(section), demo };
+  }
+  return { home: true, demo };
+}
+
+// Both popstate and hashchange can fire for a single history traversal.
+// Deduplicate by semantic route, not browser event or URL spelling.
+export function createDashboardRouteDispatcher({ getLocation, onRoute }) {
+  let lastKey;
+  return function dispatch({ force = false } = {}) {
+    const route = parseDashboardRoute(getLocation());
+    const key = JSON.stringify([route.demo, route.id, route.section, route.settings]);
+    if (!force && key === lastKey) return;
+    lastKey = key;
+    return onRoute(route);
+  };
 }
 
 export function activeServerNavigationKey(fallback, hash = location.hash) {
@@ -64,15 +98,13 @@ export function renderNavigationLink({ href, key, active, label, description }, 
 
 // Navigation follows the URL, independently of feature content loaders.
 export function syncServerNavigation() {
-  const canonical = path => path.replace(/^\/demo\/dashboard\/server\//, '/demo/server/').replace(/\/$/, '');
-  const currentPath = canonical(location.pathname);
-  if (!/^\/(dashboard|demo)\/server\/[^/]+$/.test(currentPath)) return;
-  const section = hash => navigationHashKey(hash) || 'overview';
-  const current = section(location.hash);
+  const current = parseDashboardRoute(location);
+  if (!current.id) return;
   document.querySelectorAll('.dash-tabs a, .dash-side-nav a, .dash-mobile-drawer .dash-drawer-group a').forEach(link => {
     const url = new URL(link.href, location.origin);
-    if (url.origin !== location.origin || canonical(url.pathname) !== currentPath) return;
-    const selected = section(url.hash) === current;
+    const route = parseDashboardRoute(url);
+    if (url.origin !== location.origin || route.id !== current.id || route.demo !== current.demo) return;
+    const selected = route.section === current.section;
     link.classList.toggle('is-active', selected);
     if (selected) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
@@ -118,7 +150,7 @@ export function mountFeatureNavigation(section, guildId) {
     });
   }
   // Also keep the legacy active styling for deep links with a section path.
-  const selected = navigationHashKey(location.hash) === section;
+  const selected = parseDashboardRoute(location).section === section;
   document.querySelectorAll(selector).forEach(link => {
     link.classList.toggle('is-active', selected);
     if (selected) link.setAttribute('aria-current', 'page');

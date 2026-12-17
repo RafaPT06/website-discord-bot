@@ -159,4 +159,20 @@ assert.equal(cachedRequests.length, 4);
 cachedRequests[3].resolve('updated A');
 await afterMutation;
 assert.equal(secondHost.data, 'updated A');
+// A persistent host can be reused for a different visit before the queued
+// observer runs. A response belonging to the former visit must not draw.
+const reusedHost = makeHost();
+target = { guildId: 'C', host: reusedHost, renderId: '1' };
+const oldVisit = controller.sync();
+await tick();
+const previousRequest = requests.at(-1);
+target = { guildId: 'C', host: reusedHost, renderId: '2' };
+previousRequest.resolve('old visit');
+await oldVisit;
+assert.notEqual(reusedHost.status, 'ready');
+const newVisit = controller.sync();
+await tick();
+requests.at(-1).resolve('current visit');
+await newVisit;
+assert.equal(reusedHost.data, 'current visit');
 console.log('Feature render lifecycle tests passed.');
