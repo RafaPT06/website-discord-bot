@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Shared dashboard shell and navigation components",
+    "items": [
+      "Moved dashboard shell composition, server title and feature tabs, breadcrumb updates and owner-mode controls into shared UI components.",
+      "Removed the unused dashboard-only mobile drawer and repeated global listener registration; owner-mode controls now use one delegated action across shell replacements.",
+      "Unified public desktop and mobile navigation link rendering while preserving demo and authentication routes."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Unified dashboard tab navigation",
     "items": [
       "Consolidated navigation for core and extended server tabs into one route dispatcher, including browser history, aliases and existing section links.",

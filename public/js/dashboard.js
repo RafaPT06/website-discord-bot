@@ -1,8 +1,8 @@
 import { featureDrafts } from './components/featureDrafts.js';
 import { createDashboardDrafts } from './components/dashboardDrafts.js';
 import { getFormValues, payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
-import { headingCopy, serverIcon, updateStatusBadge } from './components/dashboardCards.js';
-import { syncServerNavigation, normalizeServerSection as normalizeSection, serverSectionTitle as sectionTitle, getServerSection, parseDashboardRoute, createDashboardRouteDispatcher, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
+import { updateStatusBadge } from './components/dashboardCards.js';
+import { syncServerNavigation, normalizeServerSection as normalizeSection, serverSectionTitle as sectionTitle, getServerSection, parseDashboardRoute, createDashboardRouteDispatcher, serverNavigationItems } from './components/serverNavigation.js';
 import {
   simulationPanel, welcomePreview as renderWelcomePreview, livePreviewShell,
   buildWelcomePreviewPayload, levelPreviewStats, renderLevelPreviewMeta, buildLevelPreviewPayload,
@@ -16,9 +16,8 @@ import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
 import { renderOverviewPage } from './pages/dashboard/Overview.js';
 import { renderDashboardHomePage, mountDashboardHomePage } from './pages/dashboard/Home.js';
-import { renderDashboardTopbar, renderDashboardBreadcrumb } from './components/dashboardHeader.js';
-import { renderDashboardCard, renderCurrentServerCard, renderDashboardSidebarNav } from './components/dashboardSidebar.js';
-import { renderDashboardShell } from './layouts/dashboardShell.js';
+import { renderServerHeader, updateDashboardBreadcrumb, renderDashboardOwnerToggle } from './components/dashboardHeader.js';
+import { renderDashboardPageShell } from './layouts/dashboardShell.js';
 import {
   getDashboardServer,
   getImageAccess,
@@ -33,7 +32,7 @@ import {
   requestDashboardPreview,
   simulateDashboardEvent,
 } from './api.js';
-import { escapeHtml, formatNumber } from './utils.js';
+import { escapeHtml } from './utils.js';
 import { showStatusToast } from './toast.js';
 import { emptyState, errorCard, loadingCard } from './components/feedback.js';
 import { loadLevelingResources, mountLevelingRoleManager } from './components/levelingRoleManager.js';
@@ -205,148 +204,27 @@ function readSettings(guildId, section, defaults = {}, server = null) {
   const draft = currentDraft(guildId, section);
   return draft ? { ...resolved, ...draft } : resolved;
 }
-function shell({ server = null, active = 'Dashboard', section = 'dashboard', content = '', showOwnerToggle = false, isOwner = false }) {
-  return renderDashboardShell({
-    serverId: server?.id,
-    demoBanner: demoBadge(),
-    dashboardHref: dashboardBase(),
-    serverCard: server ? currentServerCard(server) : dashboardCard(),
-    navigation: sidebarNav(server, section),
-    topbar: topbar(server, active, showOwnerToggle, isOwner),
-    breadcrumb: mobileBreadcrumb(server, active),
-    content,
-  });
-}
-function dashboardCard() {
-  return renderDashboardCard({ dashboardHref: dashboardBase() });
-}
-function currentServerCard(server) {
-  return renderCurrentServerCard({
-    serverHref: sectionPath(server),
-    serverIconMarkup: serverIcon(server, 'dash-current-icon'),
-    serverName: server.name,
-  });
-}
 function serverMenuItems(server) {
   return serverNavigationItems({ guildId: server.id, coreHref: key => sectionPath(server, key) });
 }
-function sidebarNav(server, active) {
-  return renderDashboardSidebarNav({
-    serverSections: server ? serverMenuItems(server) : null,
-    active: server ? activeServerNavigationKey(active) : active,
-    dashboardHref: dashboardBase(),
-    settingsHref: settingsPath(),
-  });
+function ownerToggle() {
+  return renderDashboardOwnerToggle(viewMode);
 }
-function topbar(server, active, showOwnerToggle, isOwner) {
-  return renderDashboardTopbar({
-    dashboardHref: dashboardBase(),
+function shell({ server = null, active = 'Dashboard', section = 'dashboard', content = '', showOwnerToggle = false, isOwner = false }) {
+  return renderDashboardPageShell({
+    server,
     serverHref: server ? sectionPath(server) : null,
-    serverName: server?.name,
+    serverSections: server ? serverMenuItems(server) : null,
     active,
-    ownerToggleMarkup: showOwnerToggle && isOwner ? ownerToggle() : '',
+    section,
+    content,
+    demoBanner: demoBadge(),
+    dashboardHref: dashboardBase(),
     settingsHref: settingsPath(),
+    ownerToggleMarkup: showOwnerToggle && isOwner ? ownerToggle() : '',
     avatarMarkup: avatarHtml(),
     displayName: activeName(),
     username: activeUsername(),
-  });
-}
-function ownerToggle() {
-  return `<div class="dash-owner-toggle" role="group" aria-label="Dashboard view mode"><button type="button" data-owner-mode="user" class="${viewMode === 'user' ? 'is-active' : ''}">User View</button><button type="button" data-owner-mode="owner" class="${viewMode === 'owner' ? 'is-active' : ''}">Owner View</button></div>`;
-}
-function mobileBar(server, active = 'Dashboard', showOwnerToggle = false, isOwner = false) {
-  const dashboardLinks = server ? serverMenuItems(server) : [{ key: 'dashboard', label: 'Overview', href: dashboardBase() }];
-  const resourceLinks = [['Documentation', '/docs'], ['Changelog', '/changelog']];
-  const accountLinks = [['Settings', settingsPath()]];
-  const activeLabel = server ? server.name : 'Dashboard';
-  const renderGroup = (title, links) => `<div class="dash-drawer-group"><small>${escapeHtml(title)}</small>${links.map(([label, href]) => `<a href="${escapeHtml(href)}">${escapeHtml(label)}</a>`).join('')}</div>`;
-  const dashboardGroup = `<div class="dash-drawer-group" data-dashboard-nav-group="Dashboard"${server ? ' data-server-feature-nav' : ''}><small>Dashboard</small>${dashboardLinks.map(item => renderNavigationLink({ ...item, active: activeServerNavigationKey(active) })).join('')}</div>`;
-  return `<header class="dash-mobile-bar"><a class="dash-brand" href="${dashboardBase()}"><span class="dash-brand-mark">M</span><strong>Meowz</strong></a><button type="button" class="dash-menu-btn" data-dash-menu aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button><div class="dash-mobile-backdrop" data-dash-backdrop hidden></div><aside class="dash-mobile-drawer" data-dash-drawer hidden><div class="dash-drawer-head"><span>${server ? serverIcon(server, 'dash-current-icon') : '<span class="dash-current-icon">M</span>'}</span><div><strong>${escapeHtml(activeLabel)}</strong><small>${escapeHtml(active)}</small></div></div>${showOwnerToggle && isOwner ? `<div class="dash-drawer-toggle">${ownerToggle()}</div>` : ''}<nav>${dashboardGroup}${renderGroup('Resources', resourceLinks)}${renderGroup('Account', accountLinks)}${isDemoMode() ? '<div class="dash-drawer-group"><a href="/">Exit Demo</a></div>' : '<div class="dash-drawer-group"><a href="/auth/logout" class="danger">Logout</a></div>'}</nav></aside></header>`;
-}
-function mobileBreadcrumb(server, active = 'Dashboard') {
-  return renderDashboardBreadcrumb({
-    dashboardHref: dashboardBase(),
-    serverHref: server ? sectionPath(server) : null,
-    serverName: server?.name,
-    active,
-  });
-}
-function closeDashDrawer(bar = document) {
-  const scope = bar?.querySelector ? bar : document;
-  scope.querySelectorAll('[data-dash-drawer]').forEach((drawer) => {
-    drawer.hidden = true;
-    drawer.setAttribute('aria-hidden', 'true');
-  });
-  scope.querySelectorAll('[data-dash-backdrop]').forEach((backdrop) => {
-    backdrop.hidden = true;
-    backdrop.setAttribute('aria-hidden', 'true');
-  });
-  scope.querySelectorAll('[data-dash-menu]').forEach((btn) => {
-    btn.classList.remove('is-open');
-    btn.setAttribute('aria-expanded', 'false');
-  });
-  document.body.classList.remove('dash-drawer-open');
-}
-
-function openDashDrawer(bar, btn) {
-  closeDashDrawer(document);
-  const drawer = bar?.querySelector('[data-dash-drawer]');
-  const backdrop = bar?.querySelector('[data-dash-backdrop]');
-  if (!drawer) return;
-  drawer.hidden = false;
-  drawer.setAttribute('aria-hidden', 'false');
-  if (backdrop) {
-    backdrop.hidden = false;
-    backdrop.setAttribute('aria-hidden', 'false');
-  }
-  btn?.classList.add('is-open');
-  btn?.setAttribute('aria-expanded', 'true');
-  document.body.classList.add('dash-drawer-open');
-}
-
-function wireShell(root = document) {
-  closeDashDrawer(document);
-  root.querySelectorAll('[data-dash-menu]').forEach((btn) => {
-    btn.addEventListener('click', (event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      const bar = btn.closest('.dash-mobile-bar');
-      const drawer = bar?.querySelector('[data-dash-drawer]');
-      if (!drawer) return;
-      if (drawer.hidden) openDashDrawer(bar, btn);
-      else closeDashDrawer(bar);
-    });
-  });
-
-  root.querySelectorAll('[data-dash-backdrop]').forEach((backdrop) => {
-    backdrop.addEventListener('click', () => closeDashDrawer(document));
-  });
-
-  root.querySelectorAll('.dash-mobile-drawer a, .dash-mobile-drawer button[data-owner-mode]').forEach((el) => {
-    el.addEventListener('click', () => setTimeout(() => closeDashDrawer(document), 80));
-  });
-
-  window.addEventListener('keydown', (event) => { if (event.key === 'Escape') closeDashDrawer(document); }, { once: true });
-  window.addEventListener('resize', () => closeDashDrawer(document), { once: true });
-  window.addEventListener('pagehide', () => closeDashDrawer(document), { once: true });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') closeDashDrawer(document);
-  }, { once: true });
-
-  root.querySelectorAll('[data-owner-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.ownerMode === 'owner' ? 'owner' : 'user';
-      if (mode === viewMode) return;
-      viewMode = mode;
-      localStorage.setItem(OWNER_VIEW_STORAGE_KEY, viewMode);
-      closeDashDrawer(document);
-      showStatusToast('success', 'View mode changed', mode === 'owner' ? 'Owner view enabled.' : 'User preview enabled.');
-      const route = routeInfo();
-      if (route?.settings) renderSettingsPage();
-      else if (route?.id) renderServerPage(route.id, route.section);
-      else renderDashboardHome();
-    });
   });
 }
 
@@ -376,24 +254,16 @@ async function renderDashboardHome() {
     const data = await loadDirectory();
     if (renderNonce !== serverRenderNonce) return;
     els.home.innerHTML = shell({ active: 'Dashboard', section: 'dashboard', showOwnerToggle: true, isOwner: Boolean(data.isOwner), content: dashboardHomeContent(data) });
-    wireShell(els.home);
     mountDashboardHomePage(els.home, query => { dashboardServerQuery = query; });
   } catch (err) {
     if (renderNonce !== serverRenderNonce) return;
     showStatusToast('error', 'Dashboard failed to load', err.message || 'Could not load servers.');
     els.home.innerHTML = shell({ active: 'Dashboard', content: errorCard('Could not load dashboard.', err.message || 'Try again later.') });
-    wireShell(els.home);
   }
 }
 
-function pillRow(server) {
-  const members = typeof server.memberCount === 'number' ? `${formatNumber(server.memberCount)} members` : 'Members unavailable';
-  return `<div class="dash-pills"><span>${escapeHtml(members)}</span><span>${escapeHtml(server.accessLabel || 'Manage Server')}</span><span>Bot Installed</span></div>`;
-}
 function serverHeader(server, active) {
-  const selected = activeServerNavigationKey(active);
-  const tabs = serverMenuItems(server).map(item => renderNavigationLink({ ...item, active: selected })).join('');
-  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy("Server Dashboard", server.name, "Manage Meowz features for this server.")}${pillRow(server)}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>`;
+  return renderServerHeader({ server, navigation: serverMenuItems(server), active });
 }
 
 function overviewPage(server) {
@@ -604,7 +474,6 @@ async function renderSettingsPage() {
 
   if (!authenticated && !isDemoMode()) {
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: settingsPage({ authenticated: false, isOwner: false }) });
-    wireShell(els.home);
     attachDashboardSettings();
     return;
   }
@@ -613,12 +482,10 @@ async function renderSettingsPage() {
     const data = await loadDirectory();
     if (renderNonce !== serverRenderNonce) return;
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', showOwnerToggle: false, isOwner: Boolean(data.isOwner), content: settingsPage({ ...data, authenticated: true }) });
-    wireShell(els.home);
     attachDashboardSettings();
   } catch (err) {
     if (renderNonce !== serverRenderNonce) return;
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: settingsPage({ authenticated: true, isOwner: false }) });
-    wireShell(els.home);
     attachDashboardSettings();
     showStatusToast('error', 'Settings loaded with limited access', err.message || 'Could not verify owner mode.');
   }
@@ -639,16 +506,10 @@ function serverContent(server, section, renderNonce, { includeHeader = true } = 
   const saveHost = `<div data-server-save-host>${globalSaveBarHtml(server.id)}</div>`;
   return `${includeHeader ? serverHeader(server, active) : ''}<div class="dash-tab-content" data-server-tab-content data-active-section="${escapeHtml(active)}" data-server-ready="${!server.settingsLoadError}" data-server-render="${renderNonce}">${serverSectionBody(server, active)}</div>${saveHost}`;
 }
-function updatePersistentServerChrome(server, section) {
+function updatePersistentServerChrome(section) {
   const active = normalizeSection(section);
   syncServerNavigation();
-  document.querySelectorAll('[data-dashboard-active-crumb]').forEach((crumb) => {
-    crumb.textContent = sectionTitle(active);
-    crumb.hidden = active === 'overview';
-  });
-  document.querySelectorAll('[data-dashboard-active-separator]').forEach((separator) => {
-    separator.hidden = active === 'overview';
-  });
+  updateDashboardBreadcrumb(els.detailContent, sectionTitle(active), active === 'overview');
 }
 function attachSimulationControls(server) {
   const host = document.querySelector('[data-server-tab-content]');
@@ -728,13 +589,12 @@ async function renderServerPage(id, section = 'overview') {
       section: active,
       content: `${serverHeader(snapshot, active)}<div class="dash-tab-content" data-server-tab-content data-active-section="${escapeHtml(active)}" data-server-ready="false" data-server-render="${renderNonce}">${loadingCard(`Loading ${sectionTitle(active).toLowerCase()} settings...`)}</div><div data-server-save-host>${globalSaveBarHtml(snapshot.id)}</div>`,
     });
-    wireShell(els.detailContent);
     syncDashTabs(els.detailContent);
     attachGlobalSaveBar(snapshot);
   }
 
   if (hasPersistentShell) {
-    updatePersistentServerChrome({ id }, active);
+    updatePersistentServerChrome(active);
     const tabHost = els.detailContent.querySelector('[data-server-tab-content]');
     if (tabHost) {
       tabHost.dataset.activeSection = active;
@@ -762,7 +622,7 @@ async function renderServerPage(id, section = 'overview') {
     const tabHost = els.detailContent.querySelector('[data-server-tab-content]');
     const sameShell = activeServerShellId === server.id && tabHost;
     if (sameShell) {
-      updatePersistentServerChrome(server, active);
+      updatePersistentServerChrome(active);
       tabHost.dataset.activeSection = active;
       tabHost.dataset.serverReady = String(!server.settingsLoadError);
       tabHost.dataset.serverRender = String(renderNonce);
@@ -775,7 +635,6 @@ async function renderServerPage(id, section = 'overview') {
 
     activeServerShellId = server.id;
     els.detailContent.innerHTML = shell({ server, active: sectionTitle(active), section: active, content: serverContent(server, active, renderNonce) });
-    wireShell(els.detailContent);
     syncDashTabs(els.detailContent);
     attachActiveSection(server, active);
   } catch (err) {
@@ -784,7 +643,6 @@ async function renderServerPage(id, section = 'overview') {
     activeServerShellId = null;
     showStatusToast('error', 'Server failed to load', err.message || 'Could not open server.');
     els.detailContent.innerHTML = shell({ active: 'Server unavailable', content: errorCard('Could not open this server.', err.message || 'Try again later.') });
-    wireShell(els.detailContent);
   }
 }
 const dispatchRoute = createDashboardRouteDispatcher({
@@ -817,12 +675,25 @@ function handleHashTabNavigation(event) {
   void dispatchRoute();
 }
 
+// One delegated owner-mode action survives every shell replacement.
+function handleOwnerMode(event) {
+  const button = event.target.closest?.('button[data-owner-mode]');
+  if (!button || button.disabled || button.closest('[hidden]')) return;
+  const mode = button.dataset.ownerMode;
+  if ((mode !== 'owner' && mode !== 'user') || mode === viewMode) return;
+  viewMode = mode;
+  localStorage.setItem(OWNER_VIEW_STORAGE_KEY, viewMode);
+  showStatusToast('success', 'View mode changed', mode === 'owner' ? 'Owner view enabled.' : 'User preview enabled.');
+  void dispatchRoute({ force: true });
+}
+
 let navigationMounted = false;
 export function initDashboard() {
   if (!els.home && !els.detail) return;
   if (!navigationMounted) {
     navigationMounted = true;
     document.addEventListener('click', handleHashTabNavigation);
+    document.addEventListener('click', handleOwnerMode);
     window.addEventListener('popstate', () => void dispatchRoute());
     window.addEventListener('hashchange', () => void dispatchRoute());
   }

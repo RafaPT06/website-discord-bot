@@ -1,5 +1,5 @@
 import { isDemoRoute } from '../demoData.js';
-import { MAIN_NAV_ITEMS } from './navConfig.js';
+import { MAIN_NAV_ITEMS, renderMainNavLink } from './navConfig.js';
 import { renderMobileNavDialog } from './mobileDrawer.js';
 
 function authMarkup(demo, scope = 'desktop') {
@@ -8,22 +8,10 @@ function authMarkup(demo, scope = 'desktop') {
   return `<div class="${initialAuthClass}" data-auth-area data-auth-scope="${scope}">${initialAuthText}</div>`;
 }
 
-function itemHref(item, demo = false) {
-  if (!demo) return item.href;
-  if (item.route === '/dashboard') return '/demo/dashboard';
-  if (item.route === '/settings' || item.route === '/dashboard/settings') return '/demo/settings';
-  return item.href;
-}
-
-function desktopNavLink(item, demo = false) {
-  const authAttr = item.auth && !demo ? ' data-auth-only hidden' : '';
-  return `<a href="${itemHref(item, demo)}" data-nav-link data-route="${item.route}"${authAttr}>${item.label}</a>`;
-}
-
 function renderDesktopNav(demo = false) {
   return `
     <nav class="desktop-nav-links" data-desktop-nav-links aria-label="Main navigation">
-      ${MAIN_NAV_ITEMS.filter((item) => item.route !== '/dashboard/settings').map((item) => desktopNavLink(item, demo)).join('')}
+      ${MAIN_NAV_ITEMS.filter((item) => item.route !== '/dashboard/settings').map((item) => renderMainNavLink(item, { demo })).join('')}
       ${authMarkup(demo, 'desktop')}
     </nav>
   `;
