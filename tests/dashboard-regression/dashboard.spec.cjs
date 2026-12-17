@@ -1324,6 +1324,67 @@ test('Message editors stay paired with independent previews and preserve formatt
   expect(writes).toEqual([]);
 });
 
+test('Welcome preview returns to cached input without accepting an outdated response', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const original = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAIAAAB/FOjAAAAAEUlEQVR4nGMwIBEwjGqghQYAJMFIAXkAhzwAAAAASUVORK5CYII=', 'base64');
+  const changed = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACAAAAAICAIAAAAX52r4AAAAFElEQVR4nGPIozFgGLVg1ILBbwEASFRKEGH4s7YAAAAASUVORK5CYII=', 'base64');
+  const calls = [];
+  let release, finished;
+  const gate = new Promise(resolve => { release = resolve; });
+  const released = new Promise(resolve => { finished = resolve; });
+  await page.route('**/api/dashboard/preview/welcome', async route => {
+    const payload = route.request().postDataJSON();
+    calls.push(payload);
+    if (calls.length === 2) {
+      await gate;
+      try { await route.fulfill({ contentType: 'image/png', body: changed }); }
+      catch { /* The browser may already have cancelled this superseded request. */ }
+      finally { finished(); }
+      return;
+    }
+    await route.fulfill({ contentType: 'image/png', body: payload.showMember ? original : changed });
+  });
+  const form = page.locator('[data-settings-form="welcome"]');
+  const host = form.locator('[data-live-preview="welcome"]');
+  const image = host.locator('img');
+  const member = form.locator('input[name="showMember"]');
+  const toggle = checked => member.evaluate((el, value) => {
+    el.checked = value;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  }, checked);
+  const width = () => image.evaluate(el => !el.hidden && el.complete ? el.naturalWidth : 0);
+  try {
+    await page.goto(base + '#welcome');
+    await expect.poll(width).toBe(16);
+    const originalUrl = await image.getAttribute('src');
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ guildId: 'demo-souless', demo: true, showMember: true });
+    await form.locator('textarea[name="welcomeMessage"]').fill('Updated text {user}');
+    await expect(form.locator('[data-welcome-preview="welcome"] [data-preview-message]')).toHaveText('Updated text Demo User');
+    await toggle(false);
+    await expect.poll(() => calls.length).toBe(2);
+    expect(calls[1].showMember).toBe(false);
+    await toggle(true);
+    await expect(host).not.toHaveClass(/is-loading/);
+    await expect(image).toHaveAttribute('src', originalUrl);
+    release();
+    await released;
+    await expect.poll(width).toBe(16);
+    expect(calls).toHaveLength(2);
+    await toggle(false);
+    await expect.poll(width).toBe(32);
+    expect(calls).toHaveLength(3);
+    await page.evaluate(() => { location.hash = 'logs'; });
+    await expect(form).toHaveCount(0);
+    await page.evaluate(() => { location.hash = 'welcome'; });
+    await expect.poll(width).toBe(32);
+    expect(calls).toHaveLength(3);
+    expect(errors).toEqual([]);
+    expect(writes).toEqual([]);
+  } finally { release(); }
+});
+
 test('Leveling uses separate preview and reward cards without changing demo controls', async ({ page }) => {
   const { errors, writes } = await isolate(page);
   await page.route('**/api/dashboard/preview/**', route => route.fulfill({ status: 503, json: { error: 'Offline preview fixture' } }));

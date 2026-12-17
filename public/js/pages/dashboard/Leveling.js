@@ -1,5 +1,6 @@
 import { cardHeader, editorPair, statusBadge } from '../../components/dashboardCards.js';
-import { escapeHtml, formatNumber } from '../../utils.js';
+import { escapeHtml } from '../../utils.js';
+import { renderLevelPreviewMeta } from '../../components/dashboardPreviews.js';
 import { switchField, numberField, channelSelectField, roleSelectField, saveBtn } from '../../components/forms.js';
 import { emptyState } from '../../components/feedback.js';
 
@@ -20,7 +21,7 @@ export function renderLevelingPage(server, s, rewards, firstRole, previewStats, 
   const preview = `<article class="dash-card dash-editor-preview" data-level-preview-card>
     ${cardHeader('', 'Level-up preview', 'See the card using your current unsaved settings.')}
     ${livePreviewShell('level-up', 'Level up card preview')}
-    <div class="dash-level-meta" data-level-preview-meta><strong>Level ${formatNumber(previewStats.level)} → ${formatNumber(previewStats.nextLevel)}</strong><span>${formatNumber(previewStats.currentXp)} / ${formatNumber(previewStats.requiredXp)} XP · ${previewStats.progress}% progress</span></div>
+    <div class="dash-level-meta" data-level-preview-meta>${renderLevelPreviewMeta(previewStats)}</div>
   </article>`;
   const rewardSettings = `<article class="dash-card dash-reward-card">
     <div class="dash-role-table" data-level-rewards>

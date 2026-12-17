@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { fetchJson, getImageAccess, getModerationAccess, getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from '../public/js/api.js';
+import { fetchJson, getImageAccess, getModerationAccess, getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker, requestDashboardPreview } from '../public/js/api.js';
 
 const originalFetch = globalThis.fetch;
 let calls = 0;
@@ -74,6 +74,34 @@ try {
     await assert.rejects(updateAvatarTracker('demo-souless', 'user', 'channel', true), /read-only/);
     await assert.rejects(removeAvatarTracker('demo-souless', 'user'), /read-only/);
     assert.equal(seen.length, 11);
+    let previewCalls = 0;
+    globalThis.fetch = async (url, options) => {
+      previewCalls++;
+      assert.ok(url.endsWith('/welcome'));
+      assert.equal(JSON.parse(options.body).demo, true);
+      return { ok: true, blob: async () => new Blob(['image'], { type: 'image/png' }) };
+    };
+    assert.equal((await requestDashboardPreview('welcome', { demo: false })).type, 'image/png');
+    const alreadyCancelled = new AbortController();
+    alreadyCancelled.abort();
+    await assert.rejects(requestDashboardPreview('welcome', {}, { signal: alreadyCancelled.signal }), /cancelled/);
+    assert.equal(previewCalls, 1);
+    globalThis.fetch = async () => ({ ok: true, blob: async () => new Blob(['not an image'], { type: 'text/html' }) });
+    await assert.rejects(requestDashboardPreview('welcome', {}), /did not return an image/);
+    let reading;
+    const bodyStarted = new Promise(resolve => { reading = resolve; });
+    globalThis.fetch = async (url, { signal }) => ({
+      ok: true,
+      blob: () => new Promise((resolve, reject) => {
+        reading();
+        signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), { once: true });
+      }),
+    });
+    const abortBody = new AbortController();
+    const pendingPreview = requestDashboardPreview('welcome', {}, { signal: abortBody.signal });
+    await bodyStarted;
+    abortBody.abort();
+    await assert.rejects(pendingPreview, /cancelled/);
   } finally {
     if (originalWindow === undefined) delete globalThis.window;
     else globalThis.window = originalWindow;

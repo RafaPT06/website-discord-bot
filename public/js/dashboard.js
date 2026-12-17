@@ -3,7 +3,11 @@ import { createDashboardDrafts } from './components/dashboardDrafts.js';
 import { getFormValues, payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
 import { headingCopy, serverIcon, updateStatusBadge } from './components/dashboardCards.js';
 import { syncServerNavigation, normalizeCoreServerSection as normalizeSection, coreServerSectionTitle as sectionTitle, serverNavigationItems, activeServerNavigationKey, renderNavigationLink } from './components/serverNavigation.js';
-import { simulationPanel, welcomePreview as renderWelcomePreview } from './components/dashboardPreviews.js';
+import {
+  simulationPanel, welcomePreview as renderWelcomePreview, livePreviewShell,
+  buildWelcomePreviewPayload, levelPreviewStats, renderLevelPreviewMeta, buildLevelPreviewPayload,
+} from './components/dashboardPreviews.js';
+import { createLivePreviewController } from './components/livePreviewController.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
 import { renderSettingsView } from './pages/dashboard/Settings.js';
 import { renderLogsPage, renderLogsStatus } from './pages/dashboard/Logs.js';
@@ -34,13 +38,13 @@ import {
   requestDashboardPreview,
   simulateDashboardEvent,
 } from './api.js';
-import { escapeHtml, formatNumber, stableStringify } from './utils.js';
+import { escapeHtml, formatNumber } from './utils.js';
 import { showStatusToast } from './toast.js';
 import { emptyState, errorCard, loadingCard } from './components/feedback.js';
 import { guildRoles } from './components/forms.js';
 import { mountAccessManager } from './components/accessController.js';
 import { getActiveUser } from './auth.js';
-import { DEMO_LEVELING, isDemoRoute } from './demoData.js';
+import { isDemoRoute } from './demoData.js';
 import { applyTheme as applyStoredTheme, setStoredTheme } from './components/theme.js';
 
 const els = {
@@ -240,150 +244,13 @@ function avatarHtml(className = 'dash-user-avatar') {
   return img ? `<span class="${className}"><img src="${escapeHtml(img)}" alt="" /></span>` : `<span class="${className}">${letter}</span>`;
 }
 
-const previewResponseCache = new Map();
-const previewTimers = new Map();
-const previewControllers = new Map();
-const MAX_PREVIEW_CACHE = 24;
+const livePreviews = createLivePreviewController({ request: requestDashboardPreview });
 
-function livePreviewShell(kind, alt, label = 'Generating preview…') {
-  return `<div class="dash-live-preview is-loading" data-live-preview="${escapeHtml(kind)}"><img alt="${escapeHtml(alt)}" loading="lazy" hidden /><div class="dash-live-preview-state"><strong>${escapeHtml(label)}</strong><span>Updates live while you edit.</span></div></div>`;
+function previewIdentity() {
+  const user = activeUser();
+  return { userName: activeName(), userId: user?.id || null, avatarUrl: userAvatarUrl(user, 256), demo: isDemoMode() };
 }
-function previewCacheKey(kind, payload) {
-  return `${kind}:${stableStringify(payload)}`;
-}
-function setPreviewState(host, state, message, detail) {
-  if (!host) return;
-  host.classList.toggle('is-loading', state === 'loading');
-  host.classList.toggle('is-error', state === 'error');
-  const stateBox = host.querySelector('.dash-live-preview-state');
-  if (stateBox) stateBox.innerHTML = `<strong>${escapeHtml(message || 'Preview')}</strong><span>${escapeHtml(detail || '')}</span>`;
-}
-function cachePreviewUrl(key, url) {
-  previewResponseCache.set(key, url);
-  while (previewResponseCache.size > MAX_PREVIEW_CACHE) {
-    const oldestKey = previewResponseCache.keys().next().value;
-    const oldestUrl = previewResponseCache.get(oldestKey);
-    previewResponseCache.delete(oldestKey);
-    if (oldestUrl) URL.revokeObjectURL(oldestUrl);
-  }
-}
-function cancelLivePreview(kind) {
-  const timer = previewTimers.get(kind);
-  if (timer) clearTimeout(timer);
-  previewTimers.delete(kind);
-  previewControllers.get(kind)?.abort?.();
-  previewControllers.delete(kind);
-}
-async function runLivePreview(host, kind, payload) {
-  if (!host?.isConnected || !payload) return;
-  const key = previewCacheKey(kind, payload);
-  const cached = previewResponseCache.get(key);
-  const img = host.querySelector('img');
-  if (cached && img) {
-    img.src = cached;
-    img.hidden = false;
-    setPreviewState(host, 'ready', 'Preview ready', '');
-    return;
-  }
 
-  previewControllers.get(kind)?.abort?.();
-  const controller = new AbortController();
-  previewControllers.set(kind, controller);
-  setPreviewState(host, 'loading', 'Generating preview…', 'Updates live while you edit.');
-
-  try {
-    const blob = await requestDashboardPreview(kind, payload, { signal: controller.signal });
-    if (controller.signal.aborted || !host.isConnected) return;
-    const imageUrl = URL.createObjectURL(blob);
-    cachePreviewUrl(key, imageUrl);
-    if (img) {
-      img.src = imageUrl;
-      img.hidden = false;
-    }
-    setPreviewState(host, 'ready', 'Preview ready', '');
-  } catch (err) {
-    if (controller.signal.aborted || !host.isConnected) return;
-    setPreviewState(host, 'error', 'Preview unavailable', err.message || 'The live preview could not be generated.');
-  } finally {
-    if (previewControllers.get(kind) === controller) previewControllers.delete(kind);
-  }
-}
-function scheduleLivePreview(host, kind, payload, delay = 320) {
-  if (!host || !payload) return;
-  const existing = previewTimers.get(kind);
-  if (existing) clearTimeout(existing);
-  const timeout = setTimeout(() => {
-    previewTimers.delete(kind);
-    runLivePreview(host, kind, payload);
-  }, delay);
-  previewTimers.set(kind, timeout);
-}
-function buildWelcomePreviewPayload(server, settings, kind = 'welcome') {
-  return {
-    kind,
-    serverName: String(server?.name || '').trim() || 'PERSONAL',
-    guildName: String(server?.name || '').trim() || 'PERSONAL',
-    userName: activeName(),
-    avatarUrl: userAvatarUrl(activeUser(), 256),
-    memberCount: Number(server?.memberCount ?? 11),
-    showMember: settings.showMember !== false,
-    showAvatar: settings.showAvatar !== false,
-    message: kind === 'goodbye'
-      ? 'GOODBYE\n{user}'
-      : 'WELCOME\n{user}',
-    messageTemplate: kind === 'goodbye'
-      ? 'GOODBYE\n{user}'
-      : 'WELCOME\n{user}',
-  };
-}
-function hydrateWelcomePreview(server, settings) {
-  const welcomeHost = document.querySelector('[data-live-preview="welcome"]');
-  const goodbyeHost = document.querySelector('[data-live-preview="goodbye"]');
-  if (welcomeHost && settings.welcomeStyle !== 'Text only') scheduleLivePreview(welcomeHost, 'welcome', buildWelcomePreviewPayload(server, settings, 'welcome'));
-  else cancelLivePreview('welcome');
-  if (goodbyeHost && settings.goodbyeStyle !== 'Text only') scheduleLivePreview(goodbyeHost, 'goodbye', buildWelcomePreviewPayload(server, settings, 'goodbye'));
-  else cancelLivePreview('goodbye');
-}
-function levelPreviewStats(settings = {}) {
-  if (isDemoMode()) {
-    const progress = Math.min(100, Math.round((DEMO_LEVELING.xp / DEMO_LEVELING.nextLevelXp) * 100));
-    return {
-      level: DEMO_LEVELING.level,
-      nextLevel: DEMO_LEVELING.level + 1,
-      currentXp: DEMO_LEVELING.xp,
-      requiredXp: DEMO_LEVELING.nextLevelXp,
-      totalXp: DEMO_LEVELING.xp + 10600,
-      progress,
-    };
-  }
-  const xpPerMessage = Math.max(1, Number(settings.xpPerMessage || settings.xp || 15));
-  const level = 10;
-  const requiredXp = 999;
-  const currentXp = Math.min(requiredXp - 1, Math.max(30, xpPerMessage * 32));
-  return {
-    level,
-    nextLevel: level + 1,
-    currentXp,
-    requiredXp,
-    totalXp: currentXp + 10240,
-    progress: Math.min(100, Math.round((currentXp / requiredXp) * 100)),
-  };
-}
-function buildLevelPreviewPayload(server, settings) {
-  const stats = levelPreviewStats(settings);
-  return {
-    serverName: String(server?.name || '').trim() || 'PERSONAL',
-    guildName: String(server?.name || '').trim() || 'PERSONAL',
-    userName: activeName(),
-    avatarUrl: userAvatarUrl(activeUser(), 256),
-    ...stats,
-    neededXp: stats.requiredXp,
-  };
-}
-function hydrateLevelPreview(server, settings, host = document.querySelector('[data-live-preview="level-up"]')) {
-  if (!host) return;
-  scheduleLivePreview(host, 'level-up', buildLevelPreviewPayload(server, settings));
-}
 function sectionPath(server, section = 'overview') {
   const base = `${isDemoMode() ? '/demo' : '/dashboard'}/server/${encodeURIComponent(server.id)}`;
   return `${base}#${encodeURIComponent(normalizeSection(section))}`;
@@ -556,6 +423,7 @@ function dashboardHomeContent(data) {
 }
 async function renderDashboardHome() {
   if (!els.home) return;
+  livePreviews.cancelAll();
   document.body.classList.remove('has-dashboard-unsaved', 'has-dashboard-status');
   activeServerShellId = null;
   els.home.hidden = false;
@@ -628,7 +496,13 @@ function updateWelcomePreview(server, form) {
     if (host && nextHost) nextHost.replaceWith(host);
     preview.replaceWith(next);
   }
-  hydrateWelcomePreview(server, settings);
+  const identity = previewIdentity();
+  for (const kind of ['welcome', 'goodbye']) {
+    const host = form.querySelector(`[data-live-preview="${kind}"]`);
+    if (host && settings[`${kind}Style`] !== 'Text only') {
+      livePreviews.schedule(host, kind, buildWelcomePreviewPayload(server, settings, kind, identity));
+    } else livePreviews.cancel(kind);
+  }
 }
 
 export function refreshLevelingRewards(guildId) {
@@ -640,17 +514,18 @@ function levelingPage(server) {
   const s = readSettings(server.id, 'leveling', { enabled:true, xpPerMessage:15, cooldownSeconds:60, channelId:'demo-ch-level-up', stackRoles:true }, server);
   const rewards = Array.isArray(server?.settings?.levelRewards) ? server.settings.levelRewards : [];
   const firstRole = guildRoles(server)[0]?.id || '';
-  const previewStats = levelPreviewStats(s);
+  const previewStats = levelPreviewStats(s, { demo: isDemoMode() });
   return renderLevelingPage(server, s, rewards, firstRole, previewStats, { livePreviewShell, simulationPanel });
 }
 function updateLevelingPreview(server, form) {
-  const host = document.querySelector('[data-live-preview="level-up"]');
-  const meta = document.querySelector('[data-level-preview-meta]');
+  const host = form.querySelector('[data-live-preview="level-up"]');
+  const meta = form.querySelector('[data-level-preview-meta]');
   if (!host || !meta) return;
   const settings = getFormValues(form);
-  const stats = levelPreviewStats(settings);
-  meta.innerHTML = `<strong>Level ${escapeHtml(formatNumber(stats.level))} → ${escapeHtml(formatNumber(stats.nextLevel))}</strong><span>${escapeHtml(formatNumber(stats.currentXp))} / ${escapeHtml(formatNumber(stats.requiredXp))} XP · ${escapeHtml(stats.progress)}% progress</span>`;
-  hydrateLevelPreview(server, settings, host);
+  const identity = previewIdentity();
+  const stats = levelPreviewStats(settings, identity);
+  meta.innerHTML = renderLevelPreviewMeta(stats);
+  livePreviews.schedule(host, 'level-up', buildLevelPreviewPayload(server, stats, identity));
 }
 
 function logsPage(server) {
@@ -794,6 +669,7 @@ function attachDashboardSettings() {
 }
 async function renderSettingsPage() {
   if (!els.home) return;
+  livePreviews.cancelAll();
   els.home.hidden = false;
   if (els.detail) els.detail.hidden = true;
   document.title = isDemoMode() ? 'Demo Settings — Meowz' : 'Settings — Meowz';
@@ -934,6 +810,7 @@ function attachActiveSection(server, active) {
 
 async function renderServerPage(id, section = 'overview') {
   if (!els.detailContent || !els.detail) return;
+  livePreviews.cancelAll();
   if (els.home) els.home.hidden = true;
   els.detail.hidden = false;
   const active = normalizeSection(section);

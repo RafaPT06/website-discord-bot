@@ -289,10 +289,12 @@ export async function simulateDashboardEvent(guildId, event, payload = {}) {
 export async function requestDashboardPreview(kind, payload, { signal } = {}) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12000);
-  const abortFromCaller = () => controller.abort();
-  signal?.addEventListener('abort', abortFromCaller, { once: true });
+  const abortFromCaller = () => controller.abort(signal.reason);
+  if (signal?.aborted) abortFromCaller();
+  else signal?.addEventListener('abort', abortFromCaller, { once: true });
 
   try {
+    if (controller.signal.aborted) throw new Error('Preview request was cancelled.');
     const response = await fetch(`/api/dashboard/preview/${encodeURIComponent(kind)}`, {
       method: 'POST',
       cache: 'no-store',
@@ -306,9 +308,13 @@ export async function requestDashboardPreview(kind, payload, { signal } = {}) {
       throw new Error(data?.error || `Preview request failed with ${response.status}`);
     }
 
-    return response.blob();
+    const blob = await response.blob();
+    if (controller.signal.aborted) throw new Error('Preview request was cancelled.');
+    if (!blob.size || !blob.type.startsWith('image/')) throw new Error('The preview API did not return an image.');
+    return blob;
   } catch (err) {
-    if (err?.name === 'AbortError') throw new Error('Preview request timed out.');
+    if (signal?.aborted) throw new Error('Preview request was cancelled.');
+    if (controller.signal.aborted || err?.name === 'AbortError') throw new Error('Preview request timed out.');
     throw err;
   } finally {
     clearTimeout(timeout);
