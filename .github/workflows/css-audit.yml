@@ -65,76 +65,13 @@ jobs:
 
       - name: Check dashboard and server JavaScript
         run: |
-          node --check server/app.js
-          node --check server/routes/accountManager.js
-          node --input-type=module --check < public/js/puzzle-library.js
-          node --check scripts/build-pages.js
-          node --input-type=module --check < public/js/components/dashboardCards.js
-          node --input-type=module --check < public/js/components/dashboardPreviews.js
-          node --input-type=module --check < public/js/dashboard.js
-          node --input-type=module --check < public/js/dashboard-server-layout.js
-          node --input-type=module --check < public/js/pages/dashboard/Welcome.js
-          node --input-type=module --check < public/js/pages/dashboard/Leveling.js
-          node --input-type=module --check < public/js/pages/dashboard/Logs.js
-          node --input-type=module --check < public/js/pages/dashboard/Moderation.js
-          node --input-type=module --check < public/js/pages/dashboard/Overview.js
-          node --input-type=module --check < public/js/pages/dashboard/Home.js
-          node --check scripts/test-dashboard-cards.mjs
-          node --input-type=module --check < public/js/components/serverNavigation.js
-          node --input-type=module --check < public/js/dashboard-avatar-tab.js
-          node --input-type=module --check < public/js/pages/dashboard/AvatarTracker.js
-          node --input-type=module --check < public/js/pages/dashboard/Starboard.js
-          node --input-type=module --check < public/js/dashboard-music-voice.js
-          node --check scripts/test-feature-navigation.mjs
-          node --check scripts/test-api-client.mjs
-          node --check scripts/test-public-stats.mjs
-          node --input-type=module --check < public/js/stats.js
-          node --input-type=module --check < public/js/documentation.js
-          node --input-type=module --check < public/js/changelog.js
-          node --check scripts/test-dashboard-utilities.mjs
-          node --check scripts/test-channel-options.mjs
-          node --check scripts/test-feature-drafts.mjs
-          node --check scripts/test-feature-lifecycle.mjs
-          node --check scripts/test-restore-preview.mjs
-          node --input-type=module --check < public/js/dashboard-server-layout-restore-preview.js
-          node --input-type=module --check < public/js/components/featureLifecycle.js
-          node --input-type=module --check < public/js/components/featureDrafts.js
-          node --input-type=module --check < public/js/dashboard-avatar-tracker.js
-          node --input-type=module --check < public/js/utils.js
-          node --check server/middleware/access.js
-          node --check server/routes/dashboardAvatarTracker.js
-          node --check server/routes/dashboardServerLayout.js
-          node --check server/routes/dashboardMusicVoice.js
-          node --check server/routes/dashboardSpotify.js
-          node --check server/routes/dashboardPreview.js
-          node --check server/routes/publicApi.js
-          node --check server/routes/ownerAdmin.js
-          node --check server/routes/ownerPuzzleLibrary.js
-          node --check server/routes/puzzleTools.js
-          node --check server/authSession.js
-          node --check server/services/discordGuilds.js
-          node --check scripts/test-access.js
-          node --check server/routes/dashboardReliability.js
-          node --check server/routes/dashboardRoles.js
-          node --check server/routes/dashboardStarboard.js
-          node --check server/routes/dashboardBackups.js
-          node --input-type=module --check < public/js/main.js
-          node --input-type=module --check < public/js/api.js
-          node --input-type=module --check < public/js/dashboard-request-dedupe.js
-          node --input-type=module --check < public/js/dashboard-server-switcher.js
-          node --input-type=module --check < public/js/dashboard-starboard.js
-          node --input-type=module --check < public/js/dashboard-backups.js
-          node --input-type=module --check < public/js/components/customSelect.js
-          node --input-type=module --check < public/js/components/dashboardReliability.js
-          node --input-type=module --check < public/js/components/accessController.js
-          node --input-type=module --check < public/js/components/accessList.js
-          node --input-type=module --check < public/js/components/configurationStatus.js
-          node --input-type=module --check < public/js/components/forms.js
-          node --input-type=module --check < public/js/components/levelingRoleManager.js
-          node --input-type=module --check < public/js/components/dashboardDialogMarkup.js
-          node --input-type=module --check < public/js/components/dashboardDialog.js
-          node --input-type=module --check < public/js/components/levelingRoleActions.js
-          node --input-type=module --check < public/js/components/roleApi.js
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done < <(find public/js -type f -name '*.js' -print0)
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+          done < <(find server scripts tests -type f \( -name '*.js' -o -name '*.mjs' -o -name '*.cjs' \) -print0)
 
       - name: Test restore preview selection
         run: node scripts/test-restore-preview.mjs
