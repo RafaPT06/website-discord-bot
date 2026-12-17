@@ -1,7 +1,7 @@
 import { cardHeader, editorPair, infoRow, statusBadge } from '../../components/dashboardCards.js';
 import { configuredChannelLabel, configurationStatusRow } from '../../components/configurationStatus.js';
 import { escapeHtml } from '../../utils.js';
-import { switchField, channelSelectField, saveBtn } from '../../components/forms.js';
+import { switchField, switchGroup, channelSelectField, saveBtn } from '../../components/forms.js';
 
 const LOG_EVENTS = [
   { key: 'messageEvents', alias: 'messages', title: 'Message Logs', label: 'Message logs', description: 'Track message edits and deletions.' },
@@ -33,7 +33,7 @@ export function renderLogsPage(server, s, { simulationPanel }) {
     ${cardHeader('', 'Logging settings', 'Choose the events Meowz sends to the configured channel.', statusBadge(s.enabled))}
     ${switchField('enabled', s.enabled, 'Enable logs', 'Send selected events to a log channel.')}<hr/>
     ${channelSelectField(server, 'channelId', 'Log channel', s.channelId ?? s.channel, 'logs')}
-    ${LOG_EVENTS.map(event => switchField(event.key, s[event.key] ?? s[event.alias], event.label, event.description)).join('')}
+    ${switchGroup('Log events', LOG_EVENTS.map(event => switchField(event.key, s[event.key] ?? s[event.alias], event.label, event.description)))}
     ${saveBtn()}
   </article>`;
   const status = `<article class="dash-card dash-editor-preview">

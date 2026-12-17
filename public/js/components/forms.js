@@ -4,6 +4,11 @@ export function switchField(name, checked, label, desc) {
   return `<label class="dash-switch"><input type="checkbox" name="${escapeHtml(name)}" ${checked ? 'checked' : ''}/><i></i><span><strong>${escapeHtml(label)}</strong><small>${escapeHtml(desc)}</small></span></label>`;
 }
 
+/** Group related switches without changing their form names or values. */
+export function switchGroup(label, fields) {
+  return `<fieldset class="dash-option-list"><legend>${escapeHtml(label)}</legend>${fields.join('')}</fieldset>`;
+}
+
 export function textField(name, label, value, placeholder='') {
   return `<label class="dash-field"><span>${escapeHtml(label)}</span><input name="${escapeHtml(name)}" value="${escapeHtml(value ?? '')}" placeholder="${escapeHtml(placeholder)}" /></label>`;
 }

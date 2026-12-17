@@ -12,8 +12,8 @@ export const SERVER_SECTIONS = Object.freeze([
   { key: 'avatar-tracker', label: 'Avatar Tracker', description: 'Track Roblox avatar changes.', extended: true, legacyLink: 'meowz-avatar-tracker-link', canonicalHref: true },
   { key: 'starboard', label: 'Starboard', description: 'Highlight popular messages.', extended: true },
   { key: 'backups', label: 'Backups', description: 'Manage server backup snapshots.', extended: true },
-  { key: 'server-layout', label: 'Server Layout', description: 'Inspect channels, roles and permissions.', extended: true },
-  { key: 'music-voice', label: 'Music & Voice', description: 'Manage music and voice features.', extended: true },
+  { key: 'server-layout', label: 'Server Layout', description: 'Inspect channels, roles and permissions.', pageDescription: 'Inspect the Discord structure and capture safe restore points before major changes.', extended: true },
+  { key: 'music-voice', label: 'Music & Voice', description: 'Manage music and voice features.', pageDescription: 'Connect Meowz to a voice channel without joining it yourself.', extended: true },
 ].map(Object.freeze));
 export const CORE_SERVER_SECTIONS = Object.freeze(SERVER_SECTIONS.filter(section => !section.extended));
 const sectionsByKey = new Map(SERVER_SECTIONS.map(section => [section.key, section]));

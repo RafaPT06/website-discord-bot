@@ -1,6 +1,6 @@
 import { cardHeader, editorPair, statusBadge } from '../../components/dashboardCards.js';
 import { escapeHtml } from '../../utils.js';
-import { switchField, channelSelectField, variableButtons, textareaField, saveBtn } from '../../components/forms.js';
+import { switchField, switchGroup, channelSelectField, variableButtons, textareaField, saveBtn } from '../../components/forms.js';
 
 function messageSettings(server, settings, kind) {
   const joining = kind === 'welcome';
@@ -14,7 +14,7 @@ function messageSettings(server, settings, kind) {
     <label class="dash-field"><span>${label} Style</span><select name="${kind}Style">${(joining ? ['Custom Card (Modern)', 'Text only'] : ['Text only', 'Custom Card (Modern)']).map(option => `<option ${style === option ? 'selected' : ''}>${option}</option>`).join('')}</select></label>
     ${variableButtons(`${kind}Message`)}
     ${textareaField(`${kind}Message`, `${label} Message`, settings[`${kind}Message`], 200)}
-    ${joining ? `<div class="dash-option-list">${switchField('showMember', settings.showMember, 'Show member number on the card', 'Display the member position in the server.')}${switchField('showAvatar', settings.showAvatar, 'Show avatar on the card', 'Display the member avatar on the profile card.')}</div>` : ''}
+    ${joining ? switchGroup('Card options', [switchField('showMember', settings.showMember, 'Show member number on the card', 'Display the member position in the server.'), switchField('showAvatar', settings.showAvatar, 'Show avatar on the card', 'Display the member avatar on the profile card.')]) : ''}
   </article>`;
 }
 

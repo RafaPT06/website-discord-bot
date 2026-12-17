@@ -1,5 +1,5 @@
 import { escapeHtml as esc } from '../../utils.js';
-import { cardHeader, countBadge, headingCopy } from '../../components/dashboardCards.js';
+import { cardHeader, countBadge } from '../../components/dashboardCards.js';
 
 const array = value => Array.isArray(value) ? value : [];
 const position = item => Number(item.position ?? 0);
@@ -89,10 +89,9 @@ export function renderServerLayoutPage(id, data = {}, { demo = false } = {}) {
   return `<section class="server-layout-page" data-server-layout-page data-guild-id="${esc(id)}">
     ${demo ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>Server Layout uses fake structure and snapshots here. Creating snapshots is disabled.</span></div>' : ''}
     <div class="layout-hero">
-      <div class="dash-heading-copy dash-heading-feature">${headingCopy('Server Structure', 'Server Layout', 'Inspect the Discord structure and capture safe restore points before major changes.', { feature: true })}</div>
+      <div class="layout-stats">${stat('Categories', categories)}${stat('Channels', layout.channels.length - categories)}${stat('Roles', layout.roles.length)}${stat('Snapshots', snapshots.length)}</div>
       <button type="button" class="dash-save-btn" data-create-layout-snapshot${demo ? ' disabled' : ''}>Create Snapshot</button>
     </div>
-    <div class="layout-stats">${stat('Categories', categories)}${stat('Channels', layout.channels.length - categories)}${stat('Roles', layout.roles.length)}${stat('Snapshots', snapshots.length)}</div>
     <div class="layout-main-grid">
       <article class="dash-card layout-structure-card">
         ${cardHeader(demo ? 'Demo structure' : 'Live Discord', 'Channel structure', 'Open channels with overrides to inspect their permission targets.', demo ? countBadge('Demo') : '<b class="status enabled">Live</b>')}

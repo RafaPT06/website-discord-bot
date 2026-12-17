@@ -8,7 +8,7 @@ body.dashboard-app-body :is(.dash-field input:not(:where([type=hidden], [type=ch
   max-width: 100%;
   background: var(--mz-field);
   border: 1px solid var(--mz-border);
-  border-radius: var(--mz-radius);
+  border-radius: var(--mz-control-radius);
   color: var(--mz-text);
   box-shadow: none;
   font: inherit;
@@ -96,7 +96,7 @@ body.dashboard-app-body .meowz-select-option.is-selected .meowz-select-check {
 /* Primary and secondary actions use identical geometry, including the save bar. */
 body.dashboard-app-body :is(.dash-save-btn, .dash-primary-small, .dash-primary-btn, .dash-secondary-btn) {
   appearance: none;
-  border-radius: var(--mz-radius);
+  border-radius: var(--mz-control-radius);
   border: 1px solid var(--mz-border);
   min-height: var(--mz-control-height);
   padding: .5rem var(--mz-control-padding-inline);
@@ -131,7 +131,7 @@ body.dashboard-app-body :is(.dash-secondary-btn, .dash-variable-row button):hove
 body.dashboard-app-body .dash-variable-row button {
   min-height: var(--mz-compact-control-height);
   padding: .25rem .625rem;
-  border-radius: var(--mz-radius);
+  border-radius: var(--mz-control-radius);
   font: inherit;
   font-size: .8rem;
   font-weight: 650;
@@ -156,10 +156,56 @@ body.dashboard-app-body button:is(.dash-primary-btn, .dash-secondary-btn, .dash-
 body.dashboard-app-body .dash-tab-content .dash-form-card { gap: 1rem !important; }
 body.dashboard-app-body .dash-tab-content .dash-field { gap: .45rem !important; min-width: 0; margin: 0 !important; }
 body.dashboard-app-body .dash-tab-content .dash-field > span { font-weight: 600; font-size: .875rem; }
-body.dashboard-app-body .dash-tab-content .dash-switch { min-width: 0; gap: .75rem; }
-body.dashboard-app-body .dash-tab-content .dash-switch strong { font-weight: 600; }
-body.dashboard-app-body .dash-tab-content .dash-switch small { color: var(--mz-muted); overflow-wrap: anywhere; }
+/* Setting rows put the label first and the switch at a stable right edge. */
+body.dashboard-app-body .dash-tab-content .dash-switch {
+  grid-template-columns: minmax(0, 1fr) var(--mz-switch-width) !important;
+  min-width: 0;
+  min-height: 2.75rem !important;
+  padding: .6rem 0 !important;
+  gap: .75rem;
+  cursor: pointer;
+}
+body.dashboard-app-body .dash-tab-content .dash-switch > span {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+body.dashboard-app-body .dash-tab-content .dash-switch > i {
+  grid-column: 2;
+  grid-row: 1;
+  width: var(--mz-switch-width) !important;
+  height: var(--mz-switch-height) !important;
+  background: #373737;
+  box-shadow: inset 0 0 0 1px var(--mz-control-hover-border);
+}
+body.dashboard-app-body .dash-tab-content .dash-switch strong { font-weight: 600; font-size: .9375rem; overflow-wrap: anywhere; }
+body.dashboard-app-body .dash-tab-content .dash-switch small { display: block; color: var(--mz-muted); overflow-wrap: anywhere; font-size: .8rem; }
+body.dashboard-app-body .dash-tab-content .dash-switch:hover:not(:has(input:disabled)) strong { color: var(--mz-accent-hover); }
 body.dashboard-app-body .dash-switch input:focus-visible + i { outline: 2px solid var(--mz-accent); outline-offset: 3px; }
-body.dashboard-app-body .dash-switch input:checked + i { background: var(--mz-accent) !important; }
+body.dashboard-app-body .dash-switch input:checked + i { background: var(--mz-accent-hover) !important; box-shadow: none; }
+body.dashboard-app-body .dash-switch input:checked + i::after { background: var(--mz-accent-text); }
 body.dashboard-app-body .dash-switch input:disabled + i { opacity: .55; }
+body.dashboard-app-body .dash-tab-content .dash-switch:has(input:disabled) { cursor: not-allowed; }
+body.dashboard-app-body .dash-tab-content .dash-option-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  border: 0;
+  gap: 0 !important;
+}
+body.dashboard-app-body .dash-tab-content .dash-option-list legend {
+  margin: 0 0 .25rem;
+  padding: 0;
+  color: var(--mz-muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+body.dashboard-app-body .dash-tab-content .dash-option-list .dash-switch + .dash-switch {
+  border-top: 1px solid var(--mz-chrome-line);
+  border-radius: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  body.dashboard-app-body .dash-switch i::after { transition: none; }
+}
 body.dashboard-app-body .dash-tab-content .dash-variable-row > div { display: flex; flex-wrap: wrap; gap: .4rem; }
