@@ -1,4 +1,5 @@
-import { escapeHtml } from '../utils.js';
+import { escapeHtml, formatNumber } from '../utils.js';
+import { DEMO_LEVELING } from '../demoData.js';
 import { textChannels, normalizeChannelValue } from './forms.js';
 import { cardHeader } from './dashboardCards.js';
 
@@ -36,4 +37,69 @@ export function welcomePreview(server, settings, kind, { livePreviewShell, previ
       </div>
     </div>
   </article>`;
+}
+
+export function livePreviewShell(kind, alt, label = 'Generating preview…') {
+  return `<div class="dash-live-preview is-loading" data-live-preview="${escapeHtml(kind)}"><img alt="${escapeHtml(alt)}" loading="lazy" hidden /><div class="dash-live-preview-state" role="status"><strong>${escapeHtml(label)}</strong><span>Updates live while you edit.</span></div></div>`;
+}
+
+function previewContext(server, identity) {
+  const name = String(server?.name || '').trim() || 'PERSONAL';
+  return {
+    guildId: String(server?.id || ''),
+    serverName: name,
+    guildName: name,
+    userName: identity.userName,
+    userId: identity.userId || null,
+    avatarUrl: identity.avatarUrl || null,
+    demo: Boolean(identity.demo),
+  };
+}
+
+export function buildWelcomePreviewPayload(server, settings, kind, identity) {
+  const message = kind === 'goodbye' ? 'GOODBYE\n{user}' : 'WELCOME\n{user}';
+  return {
+    ...previewContext(server, identity),
+    kind,
+    memberCount: Number(server?.memberCount ?? 11),
+    showMember: settings.showMember !== false,
+    showAvatar: settings.showAvatar !== false,
+    message,
+    messageTemplate: message,
+  };
+}
+
+export function levelPreviewStats(settings = {}, { demo = false } = {}) {
+  if (demo) {
+    const progress = Math.min(100, Math.round((DEMO_LEVELING.xp / DEMO_LEVELING.nextLevelXp) * 100));
+    return {
+      level: DEMO_LEVELING.level,
+      nextLevel: DEMO_LEVELING.level + 1,
+      currentXp: DEMO_LEVELING.xp,
+      requiredXp: DEMO_LEVELING.nextLevelXp,
+      totalXp: DEMO_LEVELING.xp + 10600,
+      progress,
+    };
+  }
+  const inputXp = Number(settings.xpPerMessage || settings.xp || 15);
+  const xpPerMessage = Number.isFinite(inputXp) ? Math.max(1, inputXp) : 15;
+  const level = 10;
+  const requiredXp = 999;
+  const currentXp = Math.min(requiredXp - 1, Math.max(30, xpPerMessage * 32));
+  return {
+    level,
+    nextLevel: level + 1,
+    currentXp,
+    requiredXp,
+    totalXp: currentXp + 10240,
+    progress: Math.min(100, Math.round((currentXp / requiredXp) * 100)),
+  };
+}
+
+export function renderLevelPreviewMeta(stats) {
+  return `<strong>Level ${escapeHtml(formatNumber(stats.level))} → ${escapeHtml(formatNumber(stats.nextLevel))}</strong><span>${escapeHtml(formatNumber(stats.currentXp))} / ${escapeHtml(formatNumber(stats.requiredXp))} XP · ${escapeHtml(stats.progress)}% progress</span>`;
+}
+
+export function buildLevelPreviewPayload(server, stats, identity) {
+  return { ...previewContext(server, identity), ...stats, neededXp: stats.requiredXp };
 }

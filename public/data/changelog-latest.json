@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-17",
+    "title": "Shared live preview request controller",
+    "items": [
+      "Moved welcome, goodbye and level-up preview rendering, payloads and request handling into shared modules.",
+      "Cancelled superseded requests before debouncing, reused cached preview images without mixing servers or users, and released image URLs when leaving a page.",
+      "Kept cancellation and timeouts active through image downloads and rejected invalid image responses."
+    ]
+  },
+  {
     "date": "2026-12-16",
     "title": "Shared dashboard settings save workflow",
     "items": [
