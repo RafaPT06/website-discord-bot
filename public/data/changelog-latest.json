@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Dashboard visual refresh: shared monochrome layout",
+    "items": [
+      "Refined the shared dashboard shell with a more compact monochrome header, quieter navigation and a clear active-section indicator.",
+      "Updated the directory and overview with a unified heading, inline view controls, cleaner server rows and consistent feature shortcut cards.",
+      "Retained existing dark palette, semantic status colors, responsive navigation and read-only demo behavior."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Shared dashboard shell and navigation components",
     "items": [
       "Moved dashboard shell composition, server title and feature tabs, breadcrumb updates and owner-mode controls into shared UI components.",

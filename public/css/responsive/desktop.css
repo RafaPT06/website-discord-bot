@@ -60,8 +60,7 @@
 
   /* The global navbar already owns branding and account controls. */
   body.dashboard-app-body .dash-sidebar .dash-brand-row,
-  body.dashboard-app-body .dash-topbar .dash-user-pill,
-  body.dashboard-app-body .dash-page-title .dash-owner-inline {
+  body.dashboard-app-body .dash-topbar .dash-user-pill {
     display: none !important;
   }
 
