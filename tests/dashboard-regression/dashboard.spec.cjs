@@ -118,7 +118,6 @@ test('Server switcher uses fake demo servers and stays within the viewport', asy
   const bounds = await menu.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(-1);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
-  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), fullPage: true, animations: 'disabled' });
   const search = menu.getByRole('searchbox', { name: 'Search servers' });
   await expect(search).toBeVisible();
   await search.fill('AUU');
@@ -130,6 +129,10 @@ test('Server switcher uses fake demo servers and stays within the viewport', asy
   await expect(menu.getByRole('status')).toHaveText('No matching servers.');
   await search.clear();
   await expect(menu.locator('[data-server-switcher-link]:visible')).toHaveCount(3);
+  // Capture viewport-bound dialogs at the actual viewport size. A full-page
+  // screenshot temporarily changes browser viewport geometry.
+  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), animations: 'disabled' });
+  await expect(menu).toBeVisible();
   await menu.locator('[data-server-switcher-close]').click();
   await expect(menu).toHaveCount(0);
   await expect(trigger).toBeFocused();
@@ -156,6 +159,11 @@ test('Server picker protects unsaved settings and keeps the desktop popover anch
     const [anchor, popover] = await Promise.all([trigger.boundingBox(), menu.boundingBox()]);
     expect(Math.abs(popover.x - anchor.x)).toBeLessThan(3);
     expect(popover.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect(menu).toBeVisible();
+    const resized = await menu.boundingBox();
+    expect(resized.x + resized.width).toBeLessThanOrEqual(1366);
+    expect(resized.y + resized.height).toBeLessThanOrEqual(768);
   }
   page.once('dialog', async confirmation => {
     expect(confirmation.message()).toContain('unsaved changes');
