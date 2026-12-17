@@ -29,9 +29,8 @@ function visibilityLabel(value) {
 function optionText(command) {
   const options = Array.isArray(command.options) ? command.options : [];
   if (!options.length) return '';
-  const names = options.slice(0, 3).map((option) => `${option.required ? '<' : '['}${option.name}${option.required ? '>' : ']'}`);
-  const more = options.length > 3 ? ' ...' : '';
-  return ` ${names.join(' ')}${more}`;
+  const names = options.map((option) => `${option.required ? '<' : '['}${option.name}${option.required ? '>' : ']'}`);
+  return ` ${names.join(' ')}`;
 }
 
 function commandUsage(command) {
@@ -49,12 +48,20 @@ function getFilteredCommands() {
 
 function renderCategoryTabs() {
   if (!els.tabs) return;
-  const categories = ['all', ...new Set(appState.commands.map((command) => categoryOf(command)))];
+  const counts = new Map();
+  for (const command of appState.commands) {
+    const category = categoryOf(command);
+    counts.set(category, (counts.get(category) || 0) + 1);
+  }
+  const categories = ['all', ...counts.keys()];
+  const scrollLeft = els.tabs.scrollLeft;
   els.tabs.innerHTML = categories.map((category) => {
-    const label = category === 'all' ? 'All' : category;
+    const label = category === 'all' ? 'All commands' : category;
+    const count = category === 'all' ? appState.commands.length : counts.get(category);
     const active = category === appState.activeCategory ? 'active' : '';
-    return `<button class="${active}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${category === appState.activeCategory}">${escapeHtml(label)}</button>`;
+    return `<button class="${active}" type="button" data-category="${escapeHtml(category)}" aria-pressed="${category === appState.activeCategory}"><span>${escapeHtml(label)}</span><span class="category-count" aria-label="${count} commands">${count}</span></button>`;
   }).join('');
+  els.tabs.scrollLeft = scrollLeft;
 }
 
 function renderPagination(totalPages) {
@@ -118,9 +125,16 @@ function renderCommandDetail(command) {
       <div>
         <span class="detail-eyebrow">${escapeHtml(command.category || 'Other')}</span>
         <h3 id="command-detail-title">/${escapeHtml(command.name)}</h3>
-        <p>${escapeHtml(command.description || 'No description provided.')}</p>
       </div>
       <button class="command-detail-close" type="button" data-command-detail-close aria-label="Close command details">×</button>
+    </div>
+
+    <div class="detail-section detail-intro">
+      <p class="detail-muted">${escapeHtml(command.description || 'No description provided.')}</p>
+      <div class="detail-badges">
+        <span class="visibility-badge ${escapeHtml(visibility)}">${visibilityLabel(visibility)}</span>
+        <span class="command-chip">${command.dm ? 'DMs allowed' : 'Server only'}</span>
+      </div>
     </div>
 
     <div class="detail-section">
@@ -129,14 +143,6 @@ function renderCommandDetail(command) {
         <button class="copy-command" type="button" data-copy-command="${escapeHtml(usage)}">Copy</button>
       </div>
       <code>${escapeHtml(usage)}</code>
-    </div>
-
-    <div class="detail-section">
-      <h4>Access</h4>
-      <div class="detail-badges">
-        <span class="visibility-badge ${escapeHtml(visibility)}">${visibilityLabel(visibility)}</span>
-        <span class="command-chip">${command.dm ? 'DMs allowed' : 'Server only'}</span>
-      </div>
     </div>
 
     <div class="detail-section">
@@ -190,10 +196,12 @@ function renderCommands() {
       <button type="button" class="meowz-command-card ${isSelected ? 'is-selected' : ''}"
         data-command-name="${escapeHtml(command.name)}"
         aria-pressed="${isSelected}" aria-label="View details for /${escapeHtml(command.name)}">
-        <span class="meowz-command-title">/${escapeHtml(command.name)}</span>
-        <span class="meowz-command-description">${escapeHtml(command.description || 'No description provided.')}</span>
+        <span class="meowz-command-copy">
+          <span class="meowz-command-title">/${escapeHtml(command.name)}</span>
+          <span class="meowz-command-description">${escapeHtml(command.description || 'No description provided.')}</span>
+        </span>
         <span class="meowz-command-meta"><span>${escapeHtml(categoryOf(command))}</span><span class="visibility-badge ${escapeHtml(visibility)}">${visibilityLabel(visibility)}</span></span>
-        <span class="meowz-command-usage"><code>${escapeHtml(commandUsage(command))}</code></span>
+        <span class="meowz-command-arrow" aria-hidden="true">›</span>
       </button>
     `;
   }).join('');
