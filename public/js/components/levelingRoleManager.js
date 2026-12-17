@@ -1,261 +1,190 @@
+import { deleteLevelReward, getGuildRoles, getLevelRewards, invalidateLevelingResources, saveLevelReward } from '../api.js';
 import { showStatusToast } from '../toast.js';
-import { escapeHtml } from '../utils.js';
-import { createGuildRole } from './roleApi.js';
+import { guildRoles } from './forms.js';
+import { createGuildRole, deleteGuildRole } from './roleApi.js';
+import { openDashboardDialog } from './dashboardDialog.js';
+import { COLLAPSED_REWARD_LIMIT, linkedRewardLevels, renderLevelingRewards, suggestedRoleName } from './levelingRewards.js';
 
-const COLLAPSED_REWARD_LIMIT = 4;
-let initialized = false;
-let observer = null;
-let scanFrame = 0;
-
-function isDemoMode() {
-  return document.body.classList.contains('demo-mode') || window.location.pathname.startsWith('/demo');
+/** Load each resource independently so a temporary failure is not an empty list. */
+export async function loadLevelingResources(guildId, previous = {}) {
+  const results = await Promise.allSettled([getGuildRoles(guildId), getLevelRewards(guildId)]);
+  const data = {};
+  ['roles', 'rewards'].forEach((key, index) => {
+    const result = results[index];
+    const value = result.value;
+    const valid = result.status === 'fulfilled' && !value?.fallback && value?.ok !== false && Array.isArray(value?.[key]);
+    data[key] = valid ? value[key] : previous[key] || [];
+    data[key + 'Error'] = valid ? '' : result.reason?.message || value?.error || `Could not load ${key}.`;
+  });
+  return data;
 }
 
-function guildIdFromForm(form) {
-  return String(form?.dataset?.guildId || '').trim();
-}
+const pendingGuilds = new Set();
 
-function creatorMarkup(form) {
-  const rewardLevel = Number(form.querySelector('input[name="rewardLevel"]')?.value || 0);
-  const suggestion = Number.isInteger(rewardLevel) && rewardLevel > 0 ? `Level ${rewardLevel}` : 'Level 60';
-  const disabled = isDemoMode() ? 'disabled' : '';
-  return `<div class="dash-role-create-panel" data-level-role-creator>
-    <div class="dash-role-create-copy">
-      <strong>Create a Discord role</strong>
-      <span>Create the role here, then it will be selected automatically for the reward above.</span>
-    </div>
-    <div class="dash-role-create-controls">
-      <label class="dash-field">
-        <span>Role name</span>
-        <input type="text" maxlength="100" placeholder="${escapeHtml(suggestion)}" data-new-role-name ${disabled} />
-      </label>
-      <button type="button" class="dash-secondary-btn" data-create-guild-role ${disabled}>Create role</button>
-    </div>
-    ${isDemoMode() ? '<small>Role creation is disabled in the read-only demo.</small>' : '<small>Meowz needs Manage Roles permission and must be above the new role.</small>'}
-  </div>`;
-}
-
-function ensureRoleCreator(form) {
-  if (!form || form.querySelector('[data-level-role-creator]')) return;
-  const editor = form.querySelector('.dash-reward-editor');
-  if (!editor) return;
-  editor.insertAdjacentHTML('afterend', creatorMarkup(form));
-}
-
-function updateCreatorSuggestion(form) {
-  const input = form?.querySelector('[data-new-role-name]');
-  if (!input || input.value.trim()) return;
-  const level = Number(form.querySelector('input[name="rewardLevel"]')?.value || 0);
-  input.placeholder = Number.isInteger(level) && level > 0 ? `Level ${level}` : 'Level 60';
-}
-
-function rebuildRoleSelect(form, role) {
-  const select = form?.querySelector('select[name="rewardRoleId"]');
-  if (!(select instanceof HTMLSelectElement) || !role?.id) return;
-
-  const customRoot = select.nextElementSibling?.matches('[data-meowz-select]')
-    ? select.nextElementSibling
-    : null;
-  customRoot?.remove();
-
-  const replacement = select.cloneNode(true);
-  const roleId = String(role.id);
-  let option = [...replacement.options].find((item) => item.value === roleId);
-  if (!option) {
-    option = document.createElement('option');
-    option.value = roleId;
-    option.textContent = `@${role.name || 'New role'}`;
-    replacement.appendChild(option);
-  }
-
-  replacement.disabled = false;
-  replacement.value = roleId;
-  [...replacement.options].forEach((item) => { item.selected = item.value === roleId; });
-  replacement.classList.remove('meowz-native-select');
-  replacement.removeAttribute('aria-hidden');
-  replacement.removeAttribute('tabindex');
-  delete replacement.dataset.meowzSelectReady;
-  select.replaceWith(replacement);
-}
-
-function directRewardRows(holder) {
-  return [...holder.querySelectorAll(':scope > .dash-role-row')];
-}
-
-function ensureRewardList(holder) {
-  const directRows = directRewardRows(holder);
-  let list = holder.querySelector(':scope > [data-level-reward-list]');
-
-  if (directRows.length) {
-    list?.remove();
-    list = document.createElement('div');
-    list.className = 'dash-level-reward-list';
-    list.setAttribute('data-level-reward-list', '');
-    directRows[0].before(list);
-    directRows.forEach((row) => list.appendChild(row));
-  }
-
-  const empty = holder.querySelector(':scope > .dash-empty, :scope > .dash-error');
-  if (empty && !directRows.length && list) {
-    list.remove();
-    list = null;
-  }
-
-  return list;
-}
-
-function ensureRewardCount(holder, count) {
-  const head = holder.querySelector(':scope > .dash-role-table-head');
-  if (!head) return;
-  let badge = head.querySelector('[data-level-reward-count]');
-  if (!badge) {
-    badge = document.createElement('span');
-    badge.className = 'dash-level-reward-count';
-    badge.setAttribute('data-level-reward-count', '');
-    head.appendChild(badge);
-  }
-  const text = `${count} configured`;
-  if (badge.textContent !== text) badge.textContent = text;
-}
-
-function ensureRewardToggle(holder, list, count, expanded) {
-  let button = holder.querySelector(':scope > [data-toggle-level-rewards]');
-  if (count <= COLLAPSED_REWARD_LIMIT || !list) {
-    button?.remove();
-    return;
-  }
-
-  if (!button) {
-    button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'dash-secondary-btn dash-level-reward-toggle';
-    button.setAttribute('data-toggle-level-rewards', '');
-    list.insertAdjacentElement('afterend', button);
-  }
-
-  const text = expanded ? 'Show fewer rewards' : `Show all ${count} rewards`;
-  if (button.textContent !== text) button.textContent = text;
-  button.setAttribute('aria-expanded', expanded ? 'true' : 'false');
-}
-
-function syncRewardList(holder) {
+/** A single mounted controller owns each reward form, not the document. */
+export function mountLevelingRoleManager(form, { guildId, initial, readOnly, onResourcesChanged }) {
+  const holder = form.querySelector('[data-level-rewards]');
   if (!holder) return;
-  const list = ensureRewardList(holder);
-  const rows = list ? [...list.querySelectorAll(':scope > .dash-role-row')] : [];
-  let expanded = holder.dataset.rewardsExpanded === 'true';
-  if (rows.length <= COLLAPSED_REWARD_LIMIT) expanded = false;
-  holder.dataset.rewardsExpanded = expanded ? 'true' : 'false';
-  list?.classList.toggle('is-expanded', expanded);
-
-  rows.forEach((row, index) => {
-    row.hidden = !expanded && index >= COLLAPSED_REWARD_LIMIT;
+  let resources = initial;
+  let expanded = false;
+  const value = selector => holder.querySelector(selector)?.value || '';
+  const selection = () => ({
+    level: value('input[name="rewardLevel"]'),
+    roleId: value('select[name="rewardRoleId"]'),
+    newName: value('[data-new-role-name]'),
+    expanded, readOnly,
   });
-
-  ensureRewardCount(holder, rows.length);
-  ensureRewardToggle(holder, list, rows.length, expanded);
-}
-
-function scanLeveling(root = document) {
-  const forms = [];
-  if (root instanceof HTMLFormElement && root.matches('[data-settings-form="leveling"]')) forms.push(root);
-  root.querySelectorAll?.('[data-settings-form="leveling"]').forEach((form) => forms.push(form));
-
-  forms.forEach((form) => {
-    ensureRoleCreator(form);
-    updateCreatorSuggestion(form);
-    syncRewardList(form.querySelector('[data-level-rewards]'));
+  const selectedRole = () => guildRoles(resources).find(role => role.id === selection().roleId);
+  function paint(overrides = {}) {
+    if (form.isConnected) holder.innerHTML = renderLevelingRewards(resources, { ...selection(), ...overrides });
+  }
+  function syncSelection() {
+    const role = selectedRole();
+    holder.querySelector('[data-selected-role-label]').textContent = role ? '@' + role.name : 'No role selected';
+    holder.querySelector('[data-delete-selected-role]').disabled = readOnly || !role || pendingGuilds.has(guildId) || Boolean(resources.rolesError || resources.rewardsError);
+  }
+  async function refresh(overrides = {}) {
+    invalidateLevelingResources(guildId);
+    resources = await loadLevelingResources(guildId, resources);
+    paint(overrides);
+    // Always invalidate the original guild, including when a request finishes
+    // after navigation. A newly mounted form must not keep an older snapshot.
+    await onResourcesChanged(resources, form);
+    return !resources.rolesError && !resources.rewardsError;
+  }
+  async function run(button, pendingLabel, task) {
+    if (readOnly || !form.isConnected || pendingGuilds.has(guildId)) return;
+    pendingGuilds.add(guildId);
+    const original = button.textContent;
+    const controls = [...holder.querySelectorAll('[data-add-level-reward], [data-remove-level-reward], [data-create-guild-role], [data-delete-selected-role], [data-retry-level-resources]')];
+    const disabled = controls.map(control => control.disabled);
+    controls.forEach(control => { control.disabled = true; });
+    button.textContent = pendingLabel;
+    try {
+      await task();
+    } finally {
+      pendingGuilds.delete(guildId);
+      controls.forEach((control, index) => { if (control.isConnected) control.disabled = disabled[index]; });
+      if (button.isConnected) button.textContent = original;
+      if (form.isConnected) syncSelection();
+    }
+  }
+  function reportFailure(title, error) {
+    showStatusToast('error', title, error.message || 'Try again in a few seconds.');
+  }
+  function reportSuccess(title, message, refreshed) {
+    showStatusToast(refreshed ? 'success' : 'error', title, refreshed ? message : `${message} Some data could not be refreshed; use Retry.`);
+  }
+  function confirm(button, options, action) {
+    openDashboardDialog({ ...options, onConfirm: async () => {
+      if (!form.isConnected || pendingGuilds.has(guildId)) throw new Error('The reward editor has changed or is busy.');
+      try {
+        await run(button, options.pendingLabel, action);
+      } catch (error) {
+        reportFailure(options.failureTitle, error);
+        throw error;
+      }
+    } });
+  }
+  holder.addEventListener('input', event => {
+    if (event.target.name === 'rewardLevel') {
+      holder.querySelector('[data-new-role-name]').placeholder = suggestedRoleName(event.target.value) || 'Level 60';
+    }
   });
-}
-
-function scheduleScan() {
-  if (scanFrame) return;
-  scanFrame = requestAnimationFrame(() => {
-    scanFrame = 0;
-    scanLeveling(document);
+  holder.addEventListener('change', event => {
+    if (event.target.name === 'rewardRoleId') syncSelection();
   });
-}
-
-async function createRole(button) {
-  const form = button.closest('[data-settings-form="leveling"]');
-  const guildId = guildIdFromForm(form);
-  const input = form?.querySelector('[data-new-role-name]');
-  if (!form || !guildId || !input) return;
-
-  if (isDemoMode()) {
-    showStatusToast('info', 'Demo mode is read-only', 'Discord roles cannot be created from the demo dashboard.');
-    return;
-  }
-
-  const rewardLevel = Number(form.querySelector('input[name="rewardLevel"]')?.value || 0);
-  const suggested = Number.isInteger(rewardLevel) && rewardLevel > 0 ? `Level ${rewardLevel}` : '';
-  const name = String(input.value || suggested).replace(/\s{2,}/g, ' ').trim();
-  if (!name || name.length > 100) {
-    showStatusToast('error', 'Invalid role name', 'Use a role name between 1 and 100 characters.');
-    input.focus();
-    return;
-  }
-
-  const original = button.textContent;
-  input.disabled = true;
-  button.disabled = true;
-  button.textContent = 'Creating...';
-
-  try {
-    const data = await createGuildRole(guildId, name);
-    rebuildRoleSelect(form, data.role);
-    input.value = '';
-    updateCreatorSuggestion(form);
-    showStatusToast(
-      'success',
-      data.created ? 'Discord role created' : 'Existing role selected',
-      data.message || `@${data.role.name || name} is ready to use as a reward.`,
-    );
-  } catch (err) {
-    showStatusToast('error', 'Role creation failed', err.message || 'Could not create the Discord role.');
-  } finally {
-    input.disabled = false;
-    button.disabled = false;
-    button.textContent = original;
-  }
-}
-
-function handleClick(event) {
-  const createButton = event.target.closest?.('[data-create-guild-role]');
-  if (createButton) {
+  holder.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && event.target.matches('[data-new-role-name]')) {
+      event.preventDefault();
+      holder.querySelector('[data-create-guild-role]').click();
+    }
+  });
+  holder.addEventListener('click', async event => {
+    const button = event.target.closest('button');
+    if (!button || button.disabled) return;
+    if (button.matches('[data-toggle-level-rewards]')) {
+      // Only expand/collapse the existing rows, keeping focus and selections.
+      expanded = button.getAttribute('aria-expanded') !== 'true';
+      const list = holder.querySelector('[data-level-reward-list]');
+      list.classList.toggle('is-expanded', expanded);
+      [...list.children].forEach((row, index) => { row.hidden = !expanded && index >= COLLAPSED_REWARD_LIMIT; });
+      button.setAttribute('aria-expanded', String(expanded));
+      button.textContent = expanded ? 'Show fewer rewards' : `Show all ${list.children.length} rewards`;
+      return;
+    }
+    const actions = '[data-add-level-reward], [data-remove-level-reward], [data-create-guild-role], [data-delete-selected-role], [data-retry-level-resources]';
+    if (!button.matches(actions)) return;
     event.preventDefault();
-    void createRole(createButton);
-    return;
-  }
+    if (readOnly || pendingGuilds.has(guildId)) return;
 
-  const toggle = event.target.closest?.('[data-toggle-level-rewards]');
-  if (toggle) {
-    event.preventDefault();
-    const holder = toggle.closest('[data-level-rewards]');
-    if (!holder) return;
-    holder.dataset.rewardsExpanded = holder.dataset.rewardsExpanded === 'true' ? 'false' : 'true';
-    syncRewardList(holder);
-  }
-}
-
-function handleInput(event) {
-  if (!event.target.matches?.('input[name="rewardLevel"]')) return;
-  updateCreatorSuggestion(event.target.closest('[data-settings-form="leveling"]'));
-}
-
-function handleKeydown(event) {
-  const input = event.target.closest?.('[data-new-role-name]');
-  if (!input || event.key !== 'Enter') return;
-  event.preventDefault();
-  input.closest('[data-level-role-creator]')?.querySelector('[data-create-guild-role]')?.click();
-}
-
-export function initLevelingRoleManager() {
-  if (initialized || !document.body) return;
-  initialized = true;
-  scanLeveling(document);
-  document.addEventListener('click', handleClick);
-  document.addEventListener('input', handleInput);
-  document.addEventListener('keydown', handleKeydown);
-  observer = new MutationObserver(scheduleScan);
-  observer.observe(document.body, { childList: true, subtree: true });
+    if (button.matches('[data-retry-level-resources]')) {
+      await run(button, 'Loading...', async () => {
+        if (await refresh()) showStatusToast('success', 'Leveling data refreshed', 'Roles and rewards are up to date.');
+        else showStatusToast('error', 'Leveling data unavailable', 'Could not refresh all roles and rewards.');
+      });
+    } else if (button.matches('[data-add-level-reward]')) {
+      const level = Number(selection().level);
+      const role = selectedRole();
+      if (!Number.isInteger(level) || level < 1 || level > 1000) return showStatusToast('error', 'Invalid reward level', 'Use a whole number between 1 and 1000.');
+      if (!role || !/^\d{15,25}$/.test(role.id)) return showStatusToast('error', 'Missing reward role', 'Choose an editable Discord role.');
+      try {
+        await run(button, 'Saving...', async () => {
+          await saveLevelReward(guildId, level, role.id);
+          resources = { ...resources, rewards: [...resources.rewards.filter(reward => Number(reward.level) !== level), { level, roleId: role.id, roleName: role.name }] };
+          reportSuccess('Reward role saved', `Level ${level} now uses @${role.name}.`, await refresh());
+        });
+      } catch (error) { reportFailure('Reward save failed', error); }
+    } else if (button.matches('[data-create-guild-role]')) {
+      const input = holder.querySelector('[data-new-role-name]');
+      const name = String(input.value || suggestedRoleName(selection().level)).replace(/\s{2,}/g, ' ').trim();
+      if (!name || name.length > 100) {
+        showStatusToast('error', 'Invalid role name', 'Use a role name between 1 and 100 characters.');
+        input.focus();
+        return;
+      }
+      input.disabled = true;
+      try {
+        await run(button, 'Creating...', async () => {
+          const data = await createGuildRole(guildId, name);
+          resources = { ...resources, roles: [...resources.roles.filter(role => String(role.id) !== String(data.role.id)), data.role] };
+          const refreshed = await refresh({ roleId: String(data.role.id), newName: '' });
+          reportSuccess(data.created ? 'Discord role created' : 'Existing role selected', data.message || `@${data.role.name || name} is ready to use as a reward.`, refreshed);
+        });
+      } catch (error) { reportFailure('Role creation failed', error); }
+      finally { if (input.isConnected) input.disabled = false; }
+    } else if (button.matches('[data-remove-level-reward]')) {
+      const level = Number(button.dataset.removeLevelReward);
+      const reward = resources.rewards.find(item => Number(item.level) === level);
+      if (!reward || !Number.isInteger(level)) return;
+      const name = reward.roleName || reward.role || reward.roleId || 'the selected role';
+      confirm(button, {
+        label: 'Level reward', title: `Remove the Level ${level} reward?`,
+        description: `Members will no longer receive @${name} when they reach Level ${level}.`,
+        impact: 'The Discord role itself will remain in the server.',
+        confirmLabel: 'Remove reward', pendingLabel: 'Removing reward...', failureTitle: 'Reward removal failed',
+      }, async () => {
+        await deleteLevelReward(guildId, level);
+        resources = { ...resources, rewards: resources.rewards.filter(item => Number(item.level) !== level) };
+        reportSuccess('Reward removed', `The Level ${level} reward mapping was removed.`, await refresh());
+      });
+    } else if (button.matches('[data-delete-selected-role]')) {
+      const role = selectedRole();
+      if (!role) return;
+      const levels = linkedRewardLevels(resources.rewards, role.id);
+      confirm(button, {
+        label: 'Discord role', title: `Delete @${role.name}?`,
+        description: 'This permanently deletes the role from Discord and cannot be undone.',
+        impact: levels.length ? `Also removes ${levels.length} linked reward mapping${levels.length === 1 ? '' : 's'}: ${levels.map(level => `Level ${level}`).join(', ')}.` : 'No configured level rewards currently use this role.',
+        confirmText: role.name, confirmLabel: 'Delete role', pendingLabel: 'Deleting role...', failureTitle: 'Role deletion failed',
+      }, async () => {
+        const data = await deleteGuildRole(guildId, role.id, role.name);
+        const removed = Array.isArray(data.removedRewardLevels) ? data.removedRewardLevels.map(Number) : levels;
+        resources = { ...resources, roles: resources.roles.filter(item => String(item.id) !== role.id), rewards: resources.rewards.filter(item => !removed.includes(Number(item.level))) };
+        const refreshed = await refresh({ roleId: '' });
+        if (data.ok === false) showStatusToast('error', 'Role deleted with warning', data.message || `Deleted @${role.name} with a warning.`);
+        else reportSuccess('Discord role deleted', data.message || `Deleted @${role.name}.`, refreshed);
+      });
+    }
+  });
 }

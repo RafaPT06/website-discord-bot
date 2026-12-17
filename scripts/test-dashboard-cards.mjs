@@ -240,3 +240,23 @@ assert.match(renderLayoutDiff({}), /Structure matches this snapshot/);
 assert.ok(!renderLayoutError({ message: malicious }).includes('<img src=x'));
 assert.ok(!renderRolePermissionDetail(malicious).includes('<img src=x'));
 console.log('Shared dashboard card component tests passed');
+
+import { linkedRewardLevels, renderLevelingRewards } from '../public/js/components/levelingRewards.js';
+const rewardRoles = [{ id: '1', name: 'Same' }, { id: '2', name: 'Same' }, { id: '3', name: 'Managed', managed: true }];
+const duplicateNameRewards = [
+  { level: 20, roleId: '2', roleName: 'Same' }, { level: 5, roleId: '1', roleName: 'Same' },
+  { level: 10, roleId: '2', roleName: 'Same' }, { level: 30, roleId: '1', roleName: 'Same' },
+  { level: 40, roleId: '1', roleName: '<test>' },
+];
+assert.deepEqual(linkedRewardLevels(duplicateNameRewards, '1'), [5, 30, 40]);
+const rewardHtml = renderLevelingRewards({ roles: rewardRoles, rewards: duplicateNameRewards }, { roleId: '1' });
+assert.match(rewardHtml, /5 configured/);
+assert.match(rewardHtml, /Show all 5 rewards/);
+assert.equal((rewardHtml.match(/class="dash-role-row" hidden/g) || []).length, 1);
+assert.ok(!rewardHtml.includes('Managed'));
+assert.ok(!rewardHtml.includes('<test>'));
+const rewardError = renderLevelingRewards({ roles: rewardRoles, rewards: [], rewardsError: '<offline>' });
+assert.ok(rewardError.includes('data-retry-level-resources'));
+assert.ok(rewardError.includes('&lt;offline&gt;'));
+assert.ok(!rewardError.includes('No reward roles configured.'));
+assert.match(renderLevelingRewards({ roles: rewardRoles, rewards: duplicateNameRewards }, { readOnly: true }), /data-create-guild-role disabled/);
