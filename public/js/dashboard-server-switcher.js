@@ -1,12 +1,9 @@
 import { escapeHtml as esc, getServerGuildId as currentGuildId } from './utils.js';
-import { getDashboardGuilds } from './api.js';
+import { getActiveUser } from './auth.js';
+import { dashboardDirectory, dashboardDirectoryScope } from './components/dashboardDirectory.js';
 import { DEMO_DASHBOARD, isDemoRoute as isDemo } from './demoData.js';
 
-const SNAPSHOT_KEY = 'meowzDashboardServerSnapshots';
 const VIEW_MODE_KEY = 'meowzDashboardViewMode';
-const FRESH_LIST_MS = 10000;
-let request = null;
-let lastFreshLoadAt = 0;
 let enhanceQueued = false;
 let activeMenu = null;
 
@@ -18,50 +15,17 @@ function serverPath(id) {
   return `${isDemo() ? '/demo/server' : '/dashboard/server'}/${encodeURIComponent(id)}#overview`;
 }
 
-function readCachedServers() {
-  if (isDemo()) return DEMO_DASHBOARD.installed;
-  try {
-    const parsed = JSON.parse(sessionStorage.getItem(SNAPSHOT_KEY) || '{}');
-    return Array.isArray(parsed?.servers) ? parsed.servers : [];
-  } catch {
-    return [];
-  }
+function directoryScope() {
+  let mode = 'user';
+  try { mode = localStorage.getItem(VIEW_MODE_KEY) === 'owner' ? 'owner' : 'user'; } catch { /* Storage is optional. */ }
+  return dashboardDirectoryScope(getActiveUser(), mode, isDemo());
 }
-
-function cacheServers(servers) {
-  if (!Array.isArray(servers) || !servers.length) return;
-  try {
-    sessionStorage.setItem(SNAPSHOT_KEY, JSON.stringify({
-      at: Date.now(),
-      servers: servers.map((server) => ({ ...server })),
-    }));
-  } catch {
-    // Session storage is only a performance enhancement.
-  }
+function readCachedServers(scope) {
+  return isDemo() ? DEMO_DASHBOARD.installed : dashboardDirectory.readServers(scope);
 }
-
-async function loadServers() {
+async function loadServers(scope) {
   if (isDemo()) return DEMO_DASHBOARD.installed;
-  const cached = readCachedServers();
-  if (cached.length && lastFreshLoadAt && Date.now() - lastFreshLoadAt < FRESH_LIST_MS) return cached;
-  if (request) return request;
-
-  const mode = localStorage.getItem(VIEW_MODE_KEY) === 'owner' ? 'owner' : 'user';
-  request = getDashboardGuilds(mode)
-    .then((data) => {
-      const servers = Array.isArray(data?.installed) ? data.installed : [];
-      if (servers.length) {
-        cacheServers(servers);
-        lastFreshLoadAt = Date.now();
-        return servers;
-      }
-      return cached;
-    })
-    .finally(() => {
-      request = null;
-    });
-
-  return request;
+  return (await dashboardDirectory.loadDirectory(scope)).installed;
 }
 
 function iconMarkup(server) {
@@ -119,12 +83,13 @@ async function openMenu(trigger) {
     return;
   }
   closeMenu();
+  const scope = directoryScope();
 
   let menu = host.querySelector(':scope > [data-server-switcher-menu]');
   if (menu) menu.remove();
   {
     const placeholder = document.createElement('div');
-    placeholder.innerHTML = menuMarkup(readCachedServers(), guildId);
+    placeholder.innerHTML = menuMarkup(readCachedServers(scope), guildId);
     menu = placeholder.firstElementChild;
     host.append(menu);
   }
@@ -135,8 +100,8 @@ async function openMenu(trigger) {
   activeMenu = { menu, trigger };
 
   try {
-    const servers = await loadServers();
-    if (!activeMenu || activeMenu.menu !== menu || !menu.isConnected || currentGuildId() !== guildId) return;
+    const servers = await loadServers(scope);
+    if (!activeMenu || activeMenu.menu !== menu || !menu.isConnected || currentGuildId() !== guildId || directoryScope()?.key !== scope?.key) return;
     const replacement = document.createElement('div');
     replacement.innerHTML = menuMarkup(servers, guildId);
     const next = replacement.firstElementChild;
@@ -144,8 +109,8 @@ async function openMenu(trigger) {
     next.hidden = false;
     activeMenu = { menu: next, trigger };
   } catch (error) {
-    if (!activeMenu || activeMenu.menu !== menu || !menu.isConnected || currentGuildId() !== guildId) return;
-    const cached = readCachedServers();
+    if (!activeMenu || activeMenu.menu !== menu || !menu.isConnected || currentGuildId() !== guildId || directoryScope()?.key !== scope?.key) return;
+    const cached = readCachedServers(scope);
     if (cached.length) {
       const replacement = document.createElement('div');
       replacement.innerHTML = menuMarkup(cached, guildId);

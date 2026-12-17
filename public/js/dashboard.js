@@ -20,7 +20,6 @@ import { renderDashboardTopbar, renderDashboardBreadcrumb } from './components/d
 import { renderDashboardCard, renderCurrentServerCard, renderDashboardSidebarNav } from './components/dashboardSidebar.js';
 import { renderDashboardShell } from './layouts/dashboardShell.js';
 import {
-  getDashboardGuilds,
   getDashboardServer,
   getImageAccess,
   addImageAccessUser,
@@ -39,6 +38,8 @@ import { showStatusToast } from './toast.js';
 import { emptyState, errorCard, loadingCard } from './components/feedback.js';
 import { loadLevelingResources, mountLevelingRoleManager } from './components/levelingRoleManager.js';
 import { mountAccessManager } from './components/accessController.js';
+import { dashboardDirectory, dashboardDirectoryScope } from './components/dashboardDirectory.js';
+import { createDashboardServerData } from './components/dashboardServerData.js';
 import { getActiveUser } from './auth.js';
 import { isDemoRoute } from './demoData.js';
 import { applyTheme as applyStoredTheme, setStoredTheme } from './components/theme.js';
@@ -54,56 +55,27 @@ const DASHBOARD_PREFS_KEY = 'meowzDashboardPreferences';
 const VALID_THEMES = new Set(['dark', 'light']);
 const VALID_LANGUAGES = new Set(['en', 'pt', 'es', 'de', 'fr']);
 let viewMode = localStorage.getItem(OWNER_VIEW_STORAGE_KEY) === 'owner' ? 'owner' : 'user';
-const serverPageCache = new Map();
-const tabDataCache = new Map();
+const serverData = createDashboardServerData({
+  getServer: getDashboardServer,
+  getSettings: getServerSettings,
+  getLevelingResources: loadLevelingResources,
+});
 let serverRenderNonce = 0;
 let activeServerShellId = null;
-const DASHBOARD_SERVER_SNAPSHOT_KEY = 'meowzDashboardServerSnapshots';
 
-
-function storeServerSnapshots(data) {
-  const installed = Array.isArray(data?.installed) ? data.installed : [];
-  if (!installed.length) return;
-  try {
-    sessionStorage.setItem(DASHBOARD_SERVER_SNAPSHOT_KEY, JSON.stringify({
-      at: Date.now(),
-      servers: installed.map((server) => ({ ...server })),
-    }));
-  } catch {
-    // Session storage is an enhancement only.
-  }
+function directoryScope() {
+  return dashboardDirectoryScope(activeUser(), viewMode, isDemoMode());
 }
+const loadDirectory = () => dashboardDirectory.loadDirectory(directoryScope());
 
 function readServerSnapshot(guildId) {
-  const key = String(guildId || '');
-  if (!key) return null;
-
-  for (const payload of serverPageCache.values()) {
-    if (payload?.server?.id === key) return { ...payload.server, settings: { ...(payload.server.settings || {}) } };
-  }
-
-  try {
-    const parsed = JSON.parse(sessionStorage.getItem(DASHBOARD_SERVER_SNAPSHOT_KEY) || '{}');
-    const servers = Array.isArray(parsed?.servers) ? parsed.servers : [];
-    const server = servers.find((item) => String(item.id) === key);
-    return server ? { ...server, channels: Array.isArray(server.channels) ? server.channels : [], settings: { ...(server.settings || {}) } } : null;
-  } catch {
-    return null;
-  }
+  return serverData.readServer(guildId) || dashboardDirectory.readServers(directoryScope()).find(server => server.id === String(guildId)) || null;
 }
-
 async function fetchServerSnapshot(guildId) {
-  let snapshot = readServerSnapshot(guildId);
-  if (snapshot) return snapshot;
-
   try {
-    const data = await getDashboardGuilds(viewMode);
-    storeServerSnapshots(data);
-    snapshot = readServerSnapshot(guildId);
-    return snapshot;
-  } catch {
-    return null;
-  }
+    await loadDirectory();
+    return readServerSnapshot(guildId);
+  } catch { return null; }
 }
 
 function syncDashTabs(root = document) {
@@ -140,10 +112,7 @@ const settingsDrafts = createDashboardDrafts({
     // A denied/quota-limited local cache must never turn a completed API save
     // into a failed settings mutation.
     writeStoredSettings(localStorage, guildId, section, payload);
-    const cached = tabDataCache.get(`${guildId}:${section}`) || { settings: {} };
-    cached.settings ||= {};
-    cached.settings[section] = { ...(cached.settings[section] || {}), ...payload };
-    tabDataCache.set(`${guildId}:${section}`, cached);
+    serverData.updateSettings(guildId, section, payload);
   },
 });
 const {
@@ -427,8 +396,7 @@ async function renderDashboardHome() {
   document.title = 'Dashboard — Meowz';
   els.home.innerHTML = shell({ content: loadingCard('Loading dashboard...') });
   try {
-    const data = await getDashboardGuilds(viewMode);
-    storeServerSnapshots(data);
+    const data = await loadDirectory();
     els.home.innerHTML = shell({ active: 'Dashboard', section: 'dashboard', showOwnerToggle: true, isOwner: Boolean(data.isOwner), content: dashboardHomeContent(data) });
     wireShell(els.home);
     mountDashboardHomePage(els.home, query => { dashboardServerQuery = query; });
@@ -588,13 +556,7 @@ function attachSettingsForm(server, section) {
     initial: server.levelingResources,
     readOnly: isDemoMode(),
     async onResourcesChanged(resources, mountedForm) {
-      const key = `${server.id}:leveling`;
-      const cached = tabDataCache.get(key);
-      if (cached && !resources.rolesError && !resources.rewardsError) {
-        tabDataCache.set(key, { ...cached, roles: resources.roles, levelingResources: resources, settings: { ...cached.settings, levelRewards: resources.rewards } });
-      } else {
-        tabDataCache.delete(key);
-      }
+      serverData.updateLevelingResources(server.id, resources);
       const route = routeInfo();
       if (!mountedForm.isConnected && route?.id === server.id && route.section === 'leveling') {
         return renderServerPage(server.id, 'leveling');
@@ -659,7 +621,7 @@ async function renderSettingsPage() {
   els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: loadingCard('Loading settings...') });
 
   if (isDemoMode()) {
-    const data = await getDashboardGuilds(viewMode);
+    const data = await loadDirectory();
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', showOwnerToggle: false, isOwner: Boolean(data.isOwner), content: settingsPage({ ...data, authenticated: true }) });
     wireShell(els.home);
     attachDashboardSettings();
@@ -674,7 +636,7 @@ async function renderSettingsPage() {
   }
 
   try {
-    const data = await getDashboardGuilds(viewMode);
+    const data = await loadDirectory();
     els.home.innerHTML = shell({ active: 'Settings', section: 'settings', showOwnerToggle: false, isOwner: Boolean(data.isOwner), content: settingsPage({ ...data, authenticated: true }) });
     wireShell(els.home);
     attachDashboardSettings();
@@ -684,28 +646,6 @@ async function renderSettingsPage() {
     attachDashboardSettings();
     showStatusToast('error', 'Settings loaded with limited access', err.message || 'Could not verify owner mode.');
   }
-}
-async function hydrateServerForSection(server, section) {
-  const cacheKey = `${server.id}:${section}`;
-  if (tabDataCache.has(cacheKey) && (section !== 'leveling' || tabDataCache.get(cacheKey).levelingResources)) return { ...server, ...tabDataCache.get(cacheKey), settings: { ...(server.settings || {}), ...(tabDataCache.get(cacheKey).settings || {}) } };
-  const copy = { ...server, settings: { ...(server.settings || {}) } };
-  if (['welcome', 'leveling', 'logs', 'moderation'].includes(section)) {
-    try {
-      const data = await getServerSettings(server.id, section);
-      if (data?.ok === false || !data?.settings || typeof data.settings !== 'object' || Array.isArray(data.settings)) throw new Error('Invalid settings response from the bot.');
-      copy.settings[section] = data.settings;
-    } catch (err) {
-      return { ...copy, settingsLoadError: err.message || 'Could not load saved settings.' };
-    }
-  }
-  if (section === 'leveling') {
-    copy.levelingResources = await loadLevelingResources(server.id);
-    copy.roles = copy.levelingResources.roles;
-    copy.settings.levelRewards = copy.levelingResources.rewards;
-    if (copy.levelingResources.rolesError || copy.levelingResources.rewardsError) return copy;
-  }
-  tabDataCache.set(cacheKey, { roles: copy.roles, settings: copy.settings, levelingResources: copy.levelingResources });
-  return copy;
 }
 function serverSectionBody(server, section) {
   if (server.settingsLoadError) return `<article class="dash-card"><h2>Settings unavailable</h2><p>${escapeHtml(server.settingsLoadError)}</p><p>No settings have been changed. Retry to load the saved configuration.</p><button type="button" class="dash-secondary-btn" data-retry-settings>Try again</button></article>`;
@@ -830,13 +770,8 @@ async function renderServerPage(id, section = 'overview') {
   }
 
   try {
-    let payload = serverPageCache.get(id);
-    if (!payload) {
-      payload = await getDashboardServer(id);
-      serverPageCache.set(id, payload);
-      if (payload?.server) storeServerSnapshots({ installed: [payload.server] });
-    }
-    const server = await hydrateServerForSection(payload.server, active);
+    const payload = await serverData.loadServer(id);
+    const server = await serverData.loadSection(payload.server, active);
     finishedFullLoad = true;
     if (renderNonce !== serverRenderNonce) return;
     document.title = `${server.name} — ${sectionTitle(active)} — Meowz`;
