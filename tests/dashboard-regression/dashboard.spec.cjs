@@ -409,7 +409,15 @@ test('Homepage presents real status states and responsive feature links', async 
   if (page.viewportSize().width === 390) {
     await page.setViewportSize({ width: 320, height: 800 });
     await expect.poll(checkBounds).toBe(true);
-    expect(await page.locator('.hero .actions .btn').evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height <= 50))).toBe(true);
+    await expect.poll(() => page.locator('.hero .actions .btn').evaluateAll(buttons => {
+      const [first, second] = buttons.map(button => button.getBoundingClientRect());
+      return first.bottom <= second.top + 1 && Math.abs(first.width - second.width) <= 1 &&
+        buttons.every(button => {
+          const label = document.createRange();
+          label.selectNodeContents(button);
+          return label.getClientRects().length === 1;
+        });
+    })).toBe(true);
     await page.screenshot({ path: test.info().outputPath('homepage-narrow-320.png'), fullPage: true, animations: 'disabled' });
   }
   await showcase.click();
