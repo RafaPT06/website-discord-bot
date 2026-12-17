@@ -10,6 +10,7 @@ function selectedOption(select) {
 
 function optionMarkup(option, pickerId, index) {
   const selected = option.selected;
+  const count = option.dataset.updateCount;
   return `
     <button
       type="button"
@@ -17,6 +18,7 @@ function optionMarkup(option, pickerId, index) {
       class="changelog-select-option${selected ? ' is-selected' : ''}"
       role="option"
       aria-selected="${selected ? 'true' : 'false'}"
+      ${count !== undefined ? `aria-label="${escapeHtml(option.textContent)}, ${escapeHtml(count)} updates"` : ''}
       tabindex="-1"
       data-changelog-custom-option
       data-value="${escapeHtml(option.value)}"
@@ -26,7 +28,8 @@ function optionMarkup(option, pickerId, index) {
           <path d="m5 10.25 3.1 3.1L15 6.75" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
       </span>
-      <span>${escapeHtml(option.textContent)}</span>
+      <span class="changelog-select-option-label">${escapeHtml(option.textContent)}</span>
+      ${count !== undefined ? `<span class="changelog-select-count" aria-hidden="true">${escapeHtml(count)}</span>` : ''}
     </button>`;
 }
 
@@ -83,10 +86,6 @@ function enhanceSelect(select) {
       data-changelog-custom-menu
       hidden
     >
-      <div class="changelog-select-menu-head" aria-hidden="true">
-        <span>Choose a month</span>
-        <small>${select.options.length} options</small>
-      </div>
       <div class="changelog-select-options">
         ${[...select.options].map((option, index) => optionMarkup(option, pickerId, index)).join('')}
       </div>

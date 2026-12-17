@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Changelog timeline refresh",
+    "items": [
+      "Grouped releases by publication day under a single chronological timeline, so updates released together no longer repeat the same date and card frame.",
+      "Replaced generic Update labels with readable bullets while retaining meaningful New, Fixed and other change labels.",
+      "Added true per-month archive counts to the streamlined month picker and preserved pagination, deep links, retry states and keyboard navigation."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Documentation and command browser refresh",
     "items": [
       "Replaced repeated command cards with a compact searchable index and category counts, with a desktop category sidebar and scrollable mobile filters.",

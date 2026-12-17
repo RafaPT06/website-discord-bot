@@ -99,14 +99,13 @@ function updateArchiveQuery() {
 function renderEntry(entry) {
   return `
     <article class="changelog-card">
-      <div class="changelog-card-top">
-        <h3>${escapeHtml(entry.title)}</h3>
-        <time class="changelog-date" datetime="${escapeHtml(entry.date)}">${escapeHtml(displayDate(entry.date))}</time>
-      </div>
+      <h3>${escapeHtml(entry.title)}</h3>
       <ul class="change-list">
-        ${entry.changes.map((change) => `
-          <li><span class="change-type ${escapeHtml((change.type || '').toLowerCase())}">${escapeHtml(change.type)}</span><span>${escapeHtml(change.text)}</span></li>
-        `).join('')}
+        ${entry.changes.map((change) => {
+          const type = String(change.type || '').trim();
+          const showType = type && type.toLowerCase() !== 'update';
+          return `<li><span>${showType ? `<span class="change-type ${escapeHtml(type.toLowerCase())}">${escapeHtml(type)}</span>` : ''}${escapeHtml(change.text)}</span></li>`;
+        }).join('')}
       </ul>
     </article>
   `;
@@ -114,12 +113,23 @@ function renderEntry(entry) {
 
 function renderMonthGroup(key, entries) {
   const label = monthLabel(key);
+  const days = new Map();
+  for (const entry of entries) {
+    if (!days.has(entry.date)) days.set(entry.date, []);
+    days.get(entry.date).push(entry);
+  }
   return `
     <section class="changelog-month-group" data-changelog-month-group="${escapeHtml(key)}">
       <div class="changelog-month-heading">
         <h2>${escapeHtml(label)}</h2>
       </div>
-      <div class="changelog-month-list">${entries.map(renderEntry).join('')}</div>
+      <div class="changelog-month-list">
+        ${[...days.entries()].map(([date, releases]) => `
+          <div class="changelog-day-group" data-changelog-day-group="${escapeHtml(date)}" role="group" aria-label="${escapeHtml(displayDate(date))}">
+            <div class="changelog-day-stamp"><time class="changelog-date" datetime="${escapeHtml(date)}">${escapeHtml(displayDate(date))}</time></div>
+            <div class="changelog-day-entries">${releases.map(renderEntry).join('')}</div>
+          </div>`).join('')}
+      </div>
     </section>
   `;
 }
@@ -132,6 +142,11 @@ function availableMonths() {
 
 function renderChangelog() {
   const months = availableMonths();
+  const monthCounts = new Map();
+  for (const entry of changelogEntries) {
+    const key = monthKey(entry.date);
+    monthCounts.set(key, (monthCounts.get(key) || 0) + 1);
+  }
   if (selectedMonth !== 'all' && !months.includes(selectedMonth)) selectedMonth = 'all';
 
   const filtered = selectedMonth === 'all'
@@ -157,16 +172,15 @@ function renderChangelog() {
     </nav>` : '';
 
   changelogList.innerHTML = `
-    <div class="changelog-toolbar public-surface">
+    <div class="changelog-toolbar">
       <div class="changelog-toolbar-copy">
-        <strong data-changelog-summary tabindex="-1">${escapeHtml(summary)}</strong>
-        <span>${selectedMonth === 'all' ? 'All months' : escapeHtml(monthLabel(selectedMonth))}</span>
+        <strong data-changelog-summary tabindex="-1" role="status">${escapeHtml(summary)}</strong>
       </div>
       <label class="changelog-month-filter">
         <span>Filter by month</span>
         <select data-changelog-month-select>
-          <option value="all" ${selectedMonth === 'all' ? 'selected' : ''}>All months</option>
-          ${months.map((month) => `<option value="${escapeHtml(month)}" ${selectedMonth === month ? 'selected' : ''}>${escapeHtml(monthLabel(month))}</option>`).join('')}
+          <option value="all" data-update-count="${changelogEntries.length}" ${selectedMonth === 'all' ? 'selected' : ''}>All months</option>
+          ${months.map((month) => `<option value="${escapeHtml(month)}" data-update-count="${monthCounts.get(month)}" ${selectedMonth === month ? 'selected' : ''}>${escapeHtml(monthLabel(month))}</option>`).join('')}
         </select>
       </label>
     </div>

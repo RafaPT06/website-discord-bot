@@ -1,37 +1,90 @@
-/* One archive, organized in a chronological list with shared public surfaces. */
-.public-site .changelog-section { padding-block: clamp(2rem, 5vw, 4rem); }
-.public-site .changelog-list { display: grid; min-width: 0; gap: var(--public-gap); }
-.public-site .changelog-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.public-site .changelog-toolbar-copy { display: grid; min-width: 0; gap: .3rem; }
-.public-site .changelog-toolbar-copy strong { font-size: 1.15rem; color: var(--text); }
-.public-site .changelog-toolbar-copy > span, .public-site .changelog-month-filter > span { color: var(--muted); font-size: .82rem; }
-.public-site .changelog-month-filter { flex: 0 0 min(18rem,45%); display: grid; gap: .5rem; min-width: 0; }
-.public-site .changelog-month-filter select { width: 100%; min-height: 2.8rem; padding: 0 .75rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--bg); color: var(--text); font: inherit; }
-.public-site .changelog-month-group { display: grid; min-width: 0; gap: .85rem; }
-.public-site .changelog-month-heading { display: flex; align-items: center; padding: .5rem 0 0; }
-.public-site .changelog-month-heading h2 { margin: 0; font-size: clamp(1.25rem, 2.5vw, 1.75rem); line-height: 1.25; letter-spacing: -.025em; }
-.public-site .changelog-month-list { display: grid; gap: .85rem; min-width: 0; }
-.public-site .changelog-card { margin: 0; }
-.public-site .changelog-card-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .4rem 1rem; margin-bottom: .85rem; }
-.public-site .changelog-card h3 { margin: 0; font-size: clamp(1.12rem, 2vw, 1.4rem); line-height: 1.3; letter-spacing: -.02em; }
-.public-site .changelog-date { color: var(--muted); font-size: .8rem; }
-.public-site .change-list { display: grid; gap: .65rem; margin: 0; padding: 0; list-style: none; }
-.public-site .change-list li { display: grid; grid-template-columns: minmax(4.5rem,5.25rem) minmax(0,1fr); align-items: start; gap: .7rem; color: var(--muted); font-size: .92rem; line-height: 1.6; min-width: 0; }
-.public-site .change-list li > :last-child { min-width: 0; overflow-wrap: anywhere; }
-.public-site .change-type { display: inline-flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; min-width: 0; border: 1px solid var(--border); border-radius: .45rem; padding: .25rem .55rem; background: var(--panel-strong); color: var(--primary-2); font-size: .74rem; font-weight: 650; line-height: 1.3; }
+/* One chronological archive. A day shares one date and one release surface. */
+.public-site .changelog-section { padding-block: clamp(1.75rem, 3.75vw, 3rem); }
+.public-site .changelog-list { display: grid; min-width: 0; gap: clamp(1.25rem, 3vw, 2rem); }
+.public-site .changelog-toolbar { display: grid; grid-template-columns: minmax(0,1fr) minmax(15rem,19rem); align-items: start; gap: var(--public-gap); }
+.public-site .changelog-toolbar-copy { min-width: 0; padding-top: 1.65rem; }
+.public-site .changelog-toolbar-copy strong { font-size: .9rem; font-weight: 650; color: var(--muted); line-height: 1.5; }
+.public-site .changelog-month-filter { display: grid; gap: .45rem; min-width: 0; }
+.public-site .changelog-month-filter > span { color: var(--muted); font-size: .8rem; font-weight: 650; }
+.public-site .changelog-month-filter select { width: 100%; min-height: 3rem; padding: 0 .75rem; border: 1px solid var(--border); border-radius: .75rem; background: var(--panel); color: var(--text); font: inherit; }
+.public-site .changelog-month-group { display: grid; min-width: 0; gap: 1rem; }
+.public-site .changelog-month-heading { display: flex; align-items: center; gap: 1rem; }
+.public-site .changelog-month-heading::after { content: ''; flex: 1 1 auto; height: 1px; background: var(--border); }
+.public-site .changelog-month-heading h2 { margin: 0; font-size: clamp(1.3rem, 2.5vw, 1.8rem); line-height: 1.25; letter-spacing: -.025em; }
+.public-site .changelog-month-list {
+  --timeline-rail: 7rem;
+  --timeline-gap: 1.35rem;
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.public-site .changelog-month-list::before {
+  content: '';
+  position: absolute;
+  inset-block: .9rem 0;
+  inset-inline-start: var(--timeline-rail);
+  width: 1px;
+  background: var(--border);
+}
+.public-site .changelog-day-group {
+  display: grid;
+  grid-template-columns: var(--timeline-rail) minmax(0,1fr);
+  gap: var(--timeline-gap);
+  min-width: 0;
+}
+.public-site .changelog-day-stamp { min-width: 0; position: relative; padding: .8rem 1rem 0 0; }
+.public-site .changelog-day-stamp::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 1.1rem;
+  inset-inline-end: -.3rem;
+  width: .6rem;
+  height: .6rem;
+  border: 2px solid var(--bg);
+  border-radius: 50%;
+  background: var(--primary-2);
+}
+.public-site .changelog-date { display: block; color: var(--primary-2); font-size: .83rem; font-weight: 650; line-height: 1.5; overflow-wrap: anywhere; }
+.public-site .changelog-day-entries {
+  min-width: 0;
+  display: grid;
+  border: 1px solid var(--border);
+  border-radius: var(--public-radius);
+  background: var(--panel);
+}
+.public-site .changelog-day-entries .changelog-card {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(.95rem, 2.5vw, 1.4rem);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.public-site .changelog-day-entries .changelog-card + .changelog-card { border-top: 1px solid var(--border); }
+.public-site .changelog-card h3 { margin: 0 0 .6rem; font-size: clamp(1.05rem, 2vw, 1.3rem); line-height: 1.35; letter-spacing: -.02em; }
+.public-site .change-list { display: grid; gap: .45rem; margin: 0; padding: 0; list-style: none; }
+.public-site .change-list li { display: grid; grid-template-columns: .35rem minmax(0,1fr); align-items: start; gap: .65rem; color: var(--muted); font-size: .92rem; line-height: 1.65; min-width: 0; }
+.public-site .change-list li::before { content: ''; width: .3rem; height: .3rem; border-radius: 50%; background: var(--primary); margin-top: .65em; }
+.public-site .change-list li > span { min-width: 0; overflow-wrap: anywhere; }
+.public-site .change-type { display: inline-flex; align-items: center; max-width: 100%; margin-inline-end: .45rem; padding: .2rem .45rem; border: 1px solid var(--border); border-radius: .4rem; background: var(--panel-strong); color: var(--primary-2); font-size: .72rem; font-weight: 650; line-height: 1.3; vertical-align: baseline; overflow-wrap: anywhere; }
 .public-site .change-type.new { color: #86efac; border-color: rgba(57,229,140,.28); background: rgba(57,229,140,.08); }
 .public-site .change-type.fixed { color: #fde68a; border-color: rgba(251,191,36,.28); background: rgba(251,191,36,.08); }
+.public-site .changelog-pagination { margin: 0; }
 .public-site .changelog-pagination span { color: var(--muted); font-size: .86rem; padding: 0 .25rem; }
 .public-site .changelog-source-note { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem; border: 1px solid rgba(251,191,36,.22); border-radius: .75rem; background: rgba(251,191,36,.065); color: #fde68a; font-size: .85rem; }
-.public-site :is(.changelog-source-note,.changelog-load-error) button { min-height: 2.4rem; padding: .5rem .85rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--panel-strong); color: var(--text); font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
+.public-site :is(.changelog-source-note,.changelog-load-error) button { min-height: 2.75rem; padding: .5rem .85rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--panel-strong); color: var(--text); font: inherit; font-size: .85rem; font-weight: 650; cursor: pointer; }
 .public-site .changelog-load-error { display: grid; gap: .6rem; justify-items: start; }
 .public-site .changelog-load-error strong { color: var(--text); }
 .public-site .changelog-load-error span { color: var(--muted); }
+.public-site .changelog-list > .skeleton-block { min-height: 5rem; }
 @media (max-width: 48rem) {
-  .public-site .changelog-toolbar { align-items: stretch; flex-direction: column; }
-  .public-site .changelog-month-filter { flex-basis: auto; width: 100%; }
-  .public-site .changelog-card-top { display: grid; }
-  .public-site .change-list li { grid-template-columns: minmax(0,1fr); gap: .35rem; padding-top: .55rem; border-top: 1px solid var(--border); }
-  .public-site .change-list li:first-child { padding-top: 0; border: 0; }
+  .public-site .changelog-toolbar { grid-template-columns: minmax(0,1fr); gap: .65rem; }
+  .public-site .changelog-toolbar-copy { padding-top: 0; }
+  .public-site .changelog-month-list { --timeline-rail: .3rem; --timeline-gap: .85rem; padding-inline-start: 1.15rem; }
+  .public-site .changelog-month-list::before { inset-block-start: .5rem; }
+  .public-site .changelog-day-group { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+  .public-site .changelog-day-stamp { padding: 0; }
+  .public-site .changelog-day-stamp::after { inset-inline-end: auto; inset-inline-start: -1.15rem; inset-block-start: .25rem; }
   .public-site .changelog-source-note { align-items: stretch; flex-direction: column; }
 }
