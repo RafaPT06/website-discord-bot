@@ -3,6 +3,7 @@ import { escapeHtml } from './utils.js';
 const changelogList = document.querySelector('[data-changelog-list]');
 let restoreFocusAfterRender = false;
 let pickerSequence = 0;
+let pickerViewportWidth = window.innerWidth;
 
 function selectedOption(select) {
   return select.options[select.selectedIndex] || select.options[0] || null;
@@ -18,7 +19,7 @@ function optionMarkup(option, pickerId, index) {
       class="changelog-select-option${selected ? ' is-selected' : ''}"
       role="option"
       aria-selected="${selected ? 'true' : 'false'}"
-      ${count !== undefined ? `aria-label="${escapeHtml(option.textContent)}, ${escapeHtml(count)} updates"` : ''}
+      ${count !== undefined ? `aria-label="${escapeHtml(option.textContent)}, ${escapeHtml(count)} ${Number(count) === 1 ? 'update' : 'updates'}"` : ''}
       tabindex="-1"
       data-changelog-custom-option
       data-value="${escapeHtml(option.value)}"
@@ -242,7 +243,14 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') closeOtherPickers();
 });
 
-window.addEventListener('resize', () => closeOtherPickers());
+window.addEventListener('resize', () => {
+  const width = window.innerWidth;
+  // Only horizontal resizes can change the picker layout. Mobile browser
+  // chrome and screenshot capture can change height without changing layout.
+  if (width === pickerViewportWidth) return;
+  pickerViewportWidth = width;
+  closeOtherPickers();
+});
 
 const observer = new MutationObserver(enhanceAllSelects);
 if (changelogList) observer.observe(changelogList, { childList: true, subtree: true });

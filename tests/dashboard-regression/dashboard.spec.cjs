@@ -627,7 +627,7 @@ test('Changelog merges all sources, filters months, paginates and retries', asyn
   await expect(page.locator('[data-changelog-custom-option][data-value="2026-12"] .changelog-select-count')).toHaveText('10');
   await expect(page.locator('[data-changelog-custom-option][data-value="2026-10"] .changelog-select-count')).toHaveText('1');
   await expect.poll(checkArchiveBounds).toBe(true);
-  await page.screenshot({ path: test.info().outputPath('changelog-month-picker.png'), fullPage: true, animations: 'disabled' });
+  await page.screenshot({ path: test.info().outputPath('changelog-month-picker.png'), animations: 'disabled' });
   await page.locator('[data-changelog-custom-option][data-value="2026-10"]').click();
   await expect(summary).toHaveText('1–1 of 1 updates');
   await expect(cards).toHaveCount(1);
@@ -650,6 +650,10 @@ test('Changelog merges all sources, filters months, paginates and retries', asyn
     await page.screenshot({ path: test.info().outputPath('changelog-narrow-320.png'), fullPage: true, animations: 'disabled' });
     await picker.focus();
     await page.keyboard.press('ArrowDown');
+    await expect(page.locator('[data-changelog-custom-option][data-value="all"]')).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.locator('[data-changelog-custom-menu]')).toBeVisible();
     await expect(page.locator('[data-changelog-custom-option][data-value="all"]')).toBeFocused();
     await page.keyboard.press('End');
     await expect(page.locator('[data-changelog-custom-option][data-value="2026-10"]')).toBeFocused();

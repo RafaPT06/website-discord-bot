@@ -5,7 +5,7 @@
     "items": [
       "Grouped releases by publication day under a single chronological timeline, so updates released together no longer repeat the same date and card frame.",
       "Replaced generic Update labels with readable bullets while retaining meaningful New, Fixed and other change labels.",
-      "Added true per-month archive counts to the streamlined month picker and preserved pagination, deep links, retry states and keyboard navigation."
+      "Added true per-month archive counts to the streamlined month picker; keep it open during height-only viewport changes while preserving pagination, deep links, retries and keyboard navigation."
     ]
   },
   {
