@@ -375,6 +375,9 @@ test('Homepage presents real status states and responsive feature links', async 
   await expect(showcase).toHaveAttribute('href', base);
   await expect(showcase).toContainText('Read-only demo');
   await expect.poll(() => showcase.locator('img').evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+  await expect.poll(() => showcase.locator('img').evaluate(img => new URL(img.currentSrc).pathname)).toBe(
+    page.viewportSize().width <= 544 ? '/assets/images/dashboard-demo-mobile.webp' : '/assets/images/dashboard-demo.webp'
+  );
   const hero = page.locator('.hero');
   const [copy, preview, stats] = await Promise.all([
     hero.locator('.hero-content').boundingBox(),
@@ -406,6 +409,7 @@ test('Homepage presents real status states and responsive feature links', async 
   if (page.viewportSize().width === 390) {
     await page.setViewportSize({ width: 320, height: 800 });
     await expect.poll(checkBounds).toBe(true);
+    expect(await page.locator('.hero .actions .btn').evaluateAll(buttons => buttons.every(button => button.getBoundingClientRect().height <= 50))).toBe(true);
     await page.screenshot({ path: test.info().outputPath('homepage-narrow-320.png'), fullPage: true, animations: 'disabled' });
   }
   await showcase.click();

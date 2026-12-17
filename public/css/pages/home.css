@@ -73,6 +73,7 @@
 .public-home .home-showcase-heading strong { font-size: .9rem; }
 .public-home .home-showcase-heading span,
 .public-home .home-showcase-footer { color: var(--muted); font-size: .78rem; }
+.public-home .home-showcase picture { display: block; min-width: 0; }
 .public-home .home-showcase img {
   display: block;
   width: 100%;
@@ -143,7 +144,7 @@
 }
 @media (max-width: 34rem) {
   .public-home .hero .actions { width: 100%; }
-  .public-home .hero .btn { width: auto; flex: 1 1 8rem; }
+  .public-home .hero .btn { width: auto; flex: 1 1 8rem; padding-inline: .75rem; text-align: center; }
   .public-home .feature-grid { grid-template-columns: minmax(0,1fr); }
   .public-home .updated { text-align: start; }
 }
