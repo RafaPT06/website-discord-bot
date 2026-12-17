@@ -2,15 +2,15 @@ import { MAIN_NAV_ITEMS, renderMainNavLink } from './navConfig.js';
 
 export function renderMobileNavDialog({ demo = false, initialAuthHtml = '' } = {}) {
   const primaryItems = MAIN_NAV_ITEMS.filter((item) => item.route !== '/dashboard/settings');
-  const accountItems = MAIN_NAV_ITEMS.filter((item) => item.route === '/dashboard/settings');
+  const settings = MAIN_NAV_ITEMS.find(item => item.route === '/dashboard/settings');
 
   return `
     <dialog class="mobile-nav-dialog" id="mobile-nav" data-mobile-nav-dialog aria-labelledby="mobile-nav-title">
       <div class="mobile-nav-surface" data-mobile-nav-surface>
         <div class="mobile-nav-head">
-          <a class="mobile-nav-brand" href="${demo ? '/demo' : '/'}" data-nav-link data-route="/" aria-label="Meowz home">
+          <a class="mobile-nav-brand" href="${demo ? '/demo/dashboard' : '/'}" aria-label="Meowz home">
             <span class="brand-icon" data-bot-avatar-small>M</span>
-            <span><small>Meowz</small><strong id="mobile-nav-title">Menu</strong></span>
+            <strong id="mobile-nav-title" data-bot-name-short>Meowz</strong>
           </a>
           <button class="mobile-nav-close" type="button" data-menu-close aria-label="Close navigation">
             <span aria-hidden="true">×</span>
@@ -27,9 +27,7 @@ export function renderMobileNavDialog({ demo = false, initialAuthHtml = '' } = {
 
           <section class="mobile-nav-section mobile-nav-account" aria-labelledby="mobile-nav-account-label">
             <small id="mobile-nav-account-label">Account</small>
-            <div class="mobile-nav-list">
-              ${accountItems.map((item) => renderMainNavLink(item, { demo, className: 'mobile-nav-link' })).join('')}
-            </div>
+            ${renderMainNavLink(settings, { demo, className: 'mobile-nav-link' })}
             ${initialAuthHtml}
           </section>
         </div>

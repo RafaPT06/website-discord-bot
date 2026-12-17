@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="/css/meowz-premium.css" />
   <link rel="stylesheet" href="/css/pages/public-site.css" />
   <link rel="stylesheet" href="/css/pages/home.css" />
+  <link rel="stylesheet" href="/css/components/site-shell.css" />
 
 </head>
 <body class="public-site public-home">
@@ -95,7 +96,15 @@
       </div>
     </section>
   </main>
-  <footer class="footer-card"><p>© <span data-footer-year></span> <span data-footer-bot-name>Meowz</span>. All rights reserved.</p><p>Made by Rafa (@atuaprima_)</p></footer>
+  <footer class="footer-card site-footer">
+    <p>© <span data-footer-year></span> <span data-footer-bot-name>Meowz</span>. All rights reserved.</p>
+    <nav class="site-footer-links" aria-label="Footer navigation">
+      <a href="/docs">Documentation</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/demo/dashboard">Demo dashboard</a>
+    </nav>
+    <p>Made by Rafa (@atuaprima_)</p>
+  </footer>
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>

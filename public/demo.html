@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="/css/dashboard/surfaces.css" />
   <link rel="stylesheet" href="/css/dashboard/avatar-tracker.css" />
   <link rel="stylesheet" href="/css/dashboard/landing.css" />
+  <link rel="stylesheet" href="/css/components/site-shell.css" />
 
 </head>
 <body class="dashboard-app-body demo-mode">
@@ -59,7 +60,15 @@
     </nav>
   </header>
   <main id="top" class="dashboard-app-root"><section class="dashboard-app" data-dashboard hidden><div data-dashboard-home></div><div data-server-detail hidden><div data-server-detail-content></div></div></section><section class="dashboard-login-screen" data-dashboard-guest hidden aria-hidden="true"></section></main>
-  <footer class="footer-card"><p>© <span data-footer-year></span> <span data-footer-bot-name>Meowz</span>. All rights reserved.</p><p>Made by Rafa (@atuaprima_)</p></footer>
+  <footer class="footer-card site-footer">
+    <p>© <span data-footer-year></span> <span data-footer-bot-name>Meowz</span>. All rights reserved.</p>
+    <nav class="site-footer-links" aria-label="Footer navigation">
+      <a href="/docs">Documentation</a>
+      <a href="/changelog">Changelog</a>
+      <a href="/demo/dashboard">Demo dashboard</a>
+    </nav>
+    <p>Made by Rafa (@atuaprima_)</p>
+  </footer>
   <script type="module" src="/js/main.js"></script>
   <script type="module" src="/js/language.js"></script>
   <script type="module" src="/js/dashboard-simulation-guard.js"></script>

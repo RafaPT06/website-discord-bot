@@ -10,11 +10,11 @@ const statEls = {
   status: document.querySelector('[data-stat="status"]'),
   botName: document.querySelector('[data-bot-name]'),
   botNameHeading: document.querySelector('[data-bot-name-heading]'),
-  botNameShort: document.querySelector('[data-bot-name-short]'),
+  botNameShort: document.querySelectorAll('[data-bot-name-short]'),
   footerBotName: document.querySelector('[data-footer-bot-name]'),
   botTag: document.querySelector('[data-bot-tag]'),
   avatar: document.querySelector('[data-bot-avatar]'),
-  avatarSmall: document.querySelector('[data-bot-avatar-small]'),
+  avatarSmall: document.querySelectorAll('[data-bot-avatar-small]'),
   updated: document.querySelector('[data-updated]'),
   statusPill: document.querySelector('[data-status-pill]'),
   inviteLink: document.querySelector('[data-invite-link]'),
@@ -71,13 +71,13 @@ function setBotName(name) {
   const safeName = name || 'Meowz';
   setText(statEls.botName, safeName);
   setText(statEls.botNameHeading, safeName);
-  setText(statEls.botNameShort, safeName);
+  statEls.botNameShort.forEach(el => setText(el, safeName));
   setText(statEls.footerBotName, safeName);
 }
 
 function setAvatar(url, fallbackName) {
   const letter = (fallbackName || 'M').trim().charAt(0).toUpperCase() || 'M';
-  for (const el of [statEls.avatar, statEls.avatarSmall]) {
+  for (const el of [statEls.avatar, ...statEls.avatarSmall]) {
     if (!el) continue;
     if (url) {
       el.style.backgroundImage = `url('${url}')`;

@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Shared navigation and account refresh",
+    "items": [
+      "Refined desktop navigation and the mobile drawer with a shared monochrome account design, clearer active links and public footer shortcuts.",
+      "Made account settings available for guests and kept demo settings and Exit Demo separate from real account actions.",
+      "Fixed mobile drawer scroll locking during authentication, keyboard focus restoration and navigation after resizing."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Changelog timeline refresh",
     "items": [
       "Grouped releases by publication day under a single chronological timeline, so updates released together no longer repeat the same date and card frame.",

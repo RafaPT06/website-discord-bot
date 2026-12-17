@@ -12,7 +12,6 @@ function renderDesktopNav(demo = false) {
   return `
     <nav class="desktop-nav-links" data-desktop-nav-links aria-label="Main navigation">
       ${MAIN_NAV_ITEMS.filter((item) => item.route !== '/dashboard/settings').map((item) => renderMainNavLink(item, { demo })).join('')}
-      ${authMarkup(demo, 'desktop')}
     </nav>
   `;
 }
@@ -21,12 +20,13 @@ export function renderNavbar() {
   const demo = isDemoRoute();
   return `
     <header class="nav" data-global-navbar>
-      <a class="brand" href="/" aria-label="Meowz home">
+      <a class="brand" href="${demo ? '/demo/dashboard' : '/'}" aria-label="Meowz home">
         <span class="brand-icon" data-bot-avatar-small>M</span>
         <span data-bot-name-short>Meowz</span>
       </a>
       ${renderDesktopNav(demo)}
-      <button class="mobile-menu-button" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false">
+      <div class="desktop-account">${authMarkup(demo, 'desktop')}</div>
+      <button class="mobile-menu-button" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-nav">
         <span></span><span></span><span></span>
       </button>
     </header>
