@@ -1,302 +1,71 @@
-/* Custom changelog month picker. The native select remains as the state source and fallback. */
-.changelog-native-select {
-  display: none !important;
-}
-
-.changelog-toolbar {
-  position: relative;
-  z-index: 20;
-}
-
-.changelog-custom-select {
-  position: relative;
-  width: 100%;
-  isolation: isolate;
-}
-
+/* Month picker: the native select remains the state source and fallback.
+   Keeping the menu in document flow avoids covering the archive on small screens. */
+.changelog-native-select { display: none !important; }
+.changelog-custom-select { position: relative; width: 100%; min-width: 0; }
 .changelog-select-trigger {
   width: 100%;
-  min-height: 3rem;
-  padding: .5rem .65rem;
+  min-height: 3.25rem;
+  padding: .7rem .85rem;
   display: grid;
-  grid-template-columns: 1.9rem minmax(0, 1fr) 1.25rem;
+  grid-template-columns: 1.1rem minmax(0,1fr) 1rem;
   align-items: center;
-  gap: .65rem;
-  border: 1px solid transparent;
-  border-radius: .95rem;
-  background:
-    linear-gradient(145deg, rgba(14,14,14, .98), rgba(16,16,16, .96)) padding-box,
-    linear-gradient(135deg, rgba(161,161,161, .4), rgba(124,124,124, .68)) border-box;
+  gap: .7rem;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--panel);
   color: var(--text);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow: 0 .65rem 1.6rem rgba(0,0,0, .22), inset 0 1px 0 rgba(255,255,255, .06);
-  transition: transform .16s ease, box-shadow .16s ease, filter .16s ease, border-radius .16s ease;
 }
-
-.changelog-select-trigger:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-}
-
+.changelog-select-trigger:hover { border-color: var(--primary); }
 .changelog-select-trigger:focus-visible,
-.changelog-custom-select.is-open .changelog-select-trigger {
-  outline: none;
-  box-shadow: 0 0 0 .2rem rgba(161,161,161, .12), 0 .85rem 2rem rgba(0,0,0, .3);
-}
-
-.changelog-select-icon {
-  width: 1.9rem;
-  height: 1.9rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(161,161,161, .22);
-  border-radius: .65rem;
-  background: linear-gradient(145deg, rgba(161,161,161, .14), rgba(124,124,124, .14));
-  color: #c3c3c3;
-}
-
-.changelog-select-icon svg,
-.changelog-select-chevron svg,
-.changelog-select-check svg {
-  width: .95rem;
-  height: .95rem;
-  display: block;
-}
-
-.changelog-select-value {
-  min-width: 0;
-  overflow: hidden;
-  color: var(--text);
-  font-size: .88rem;
-  font-weight: 900;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.changelog-select-chevron {
-  width: 1.25rem;
-  height: 1.25rem;
-  display: grid;
-  place-items: center;
-  color: #c2c2c2;
-  transition: transform .18s ease;
-}
-
-.changelog-custom-select.is-open .changelog-select-chevron {
-  transform: rotate(180deg);
-}
-
-.changelog-select-menu[hidden] {
-  display: none !important;
-}
-
+.changelog-custom-select.is-open .changelog-select-trigger { outline: none; border-color: var(--primary-2); box-shadow: 0 0 0 2px rgba(161,161,161,.12); }
+.changelog-select-icon, .changelog-select-chevron, .changelog-select-check { display: grid; place-items: center; color: var(--muted); }
+.changelog-select-icon svg, .changelog-select-chevron svg, .changelog-select-check svg { width: 1rem; height: 1rem; display: block; }
+.changelog-select-value { min-width: 0; color: var(--text); font-size: .9rem; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.changelog-select-chevron { transition: transform .18s ease; }
+.changelog-custom-select.is-open .changelog-select-chevron { transform: rotate(180deg); }
+.changelog-select-menu[hidden] { display: none; }
 .changelog-select-menu {
-  position: absolute;
-  top: calc(100% + .5rem);
-  right: 0;
-  z-index: 200;
   width: 100%;
-  min-width: 15rem;
-  max-height: min(21rem, 55vh);
-  padding: .45rem;
-  overflow: auto;
-  border: 1px solid rgba(124,124,124, .38);
-  border-radius: .95rem;
-  background:
-    radial-gradient(circle at 100% 0%, rgba(124,124,124, .18), transparent 40%),
-    linear-gradient(160deg, rgba(11,11,11, .99), rgba(13,13,13, .99));
-  box-shadow: 0 1.35rem 3.5rem rgba(0,0,0, .5), inset 0 1px 0 rgba(255,255,255, .07);
-  backdrop-filter: blur(1.25rem) saturate(1.15);
-  transform-origin: top right;
-  animation: changelog-select-open .16s ease both;
+  max-height: min(18rem, 48dvh);
+  margin-top: .45rem;
+  padding: .4rem;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border);
+  border-radius: .75rem;
+  background: var(--panel);
+  box-shadow: 0 .75rem 2rem rgba(0,0,0,.24);
   scrollbar-width: thin;
 }
-
-.changelog-select-menu-head {
-  min-height: 2rem;
-  padding: .2rem .5rem .4rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: .75rem;
-  border-bottom: 1px solid rgba(255,255,255, .07);
-}
-
-.changelog-select-menu-head span {
-  color: var(--primary-2);
-  font-size: .64rem;
-  font-weight: 950;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-
-.changelog-select-menu-head small {
-  color: var(--muted);
-  font-size: .66rem;
-  font-weight: 800;
-}
-
-.changelog-select-options {
-  display: grid;
-  gap: .2rem;
-  padding-top: .35rem;
-}
-
+.changelog-select-options { display: grid; gap: .2rem; }
 .changelog-select-option {
   width: 100%;
-  min-height: 2.55rem;
-  padding: .55rem .6rem;
+  min-height: 2.75rem;
+  padding: .5rem .65rem;
   display: grid;
-  grid-template-columns: 1.4rem minmax(0, 1fr);
+  grid-template-columns: 1rem minmax(0,1fr) auto;
   align-items: center;
-  gap: .6rem;
+  gap: .55rem;
   border: 1px solid transparent;
-  border-radius: .72rem;
+  border-radius: .55rem;
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: .82rem;
-  font-weight: 850;
+  font-size: .85rem;
+  font-weight: 650;
   text-align: left;
   cursor: pointer;
-  transition: background .14s ease, border-color .14s ease, color .14s ease, transform .14s ease;
 }
-
-.changelog-select-option:hover,
-.changelog-select-option:focus-visible {
-  outline: none;
-  border-color: rgba(255,255,255, .08);
-  background: rgba(255,255,255, .055);
-  color: var(--text);
-  transform: translateX(.1rem);
-}
-
-.changelog-select-option.is-selected {
-  border-color: rgba(124,124,124, .3);
-  background: linear-gradient(90deg, rgba(124,124,124, .2), rgba(161,161,161, .09));
-  color: #ffffff;
-}
-
-.changelog-select-check {
-  width: 1.4rem;
-  height: 1.4rem;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255,255,255, .08);
-  border-radius: .48rem;
-  background: rgba(255,255,255, .035);
-  color: transparent;
-}
-
-.changelog-select-option.is-selected .changelog-select-check {
-  border-color: rgba(161,161,161, .34);
-  background: linear-gradient(145deg, rgba(161,161,161, .2), rgba(124,124,124, .22));
-  color: #dddddd;
-}
-
-@keyframes changelog-select-open {
-  from {
-    opacity: 0;
-    transform: translateY(-.3rem) scale(.985);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-html[data-theme="light"] .changelog-select-trigger {
-  background:
-    linear-gradient(145deg, rgba(255,255,255, .98), rgba(245,245,245, .98)) padding-box,
-    linear-gradient(135deg, rgba(133,133,133, .35), rgba(98,98,98, .5)) border-box;
-}
-
-html[data-theme="light"] .changelog-select-menu {
-  background: rgba(255,255,255, .99);
-  box-shadow: 0 1.35rem 3.5rem rgba(57,57,57, .2);
-}
-
-html[data-theme="light"] .changelog-select-option:hover,
-html[data-theme="light"] .changelog-select-option:focus-visible {
-  background: rgba(98,98,98, .065);
-}
-
-html[data-theme="light"] .changelog-select-option.is-selected {
-  color: var(--text);
-}
-
-/* Keep the picker inside the toolbar on tablets and phones. This prevents the menu
-   from covering the archive heading and changelog cards in narrow viewports. */
-@media (max-width: 900px) {
-  .changelog-custom-select.is-open .changelog-select-trigger {
-    border-radius: .9rem;
-  }
-
-  .changelog-select-menu {
-    position: static;
-    width: 100%;
-    min-width: 0;
-    max-height: none;
-    margin-top: .45rem;
-    overflow: visible;
-    transform-origin: top center;
-    box-shadow: 0 .85rem 2rem rgba(0,0,0, .3), inset 0 1px 0 rgba(255,255,255, .06);
-  }
-
-  .changelog-select-menu-head {
-    min-height: 1.75rem;
-  }
-}
-
-@media (max-width: 720px) {
-  .changelog-select-trigger {
-    min-height: 2.8rem;
-    padding: .42rem .58rem;
-    grid-template-columns: 1.75rem minmax(0, 1fr) 1.15rem;
-    gap: .55rem;
-  }
-
-  .changelog-select-icon {
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: .58rem;
-  }
-
-  .changelog-select-value {
-    font-size: .84rem;
-  }
-
-  .changelog-select-menu {
-    padding: .38rem;
-    border-radius: .85rem;
-  }
-
-  .changelog-select-menu-head {
-    display: none;
-  }
-
-  .changelog-select-options {
-    gap: .18rem;
-    padding-top: 0;
-  }
-
-  .changelog-select-option {
-    min-height: 2.45rem;
-    padding: .5rem .55rem;
-    font-size: .8rem;
-  }
-}
-
+.changelog-select-option-label { min-width: 0; overflow-wrap: anywhere; }
+.changelog-select-count { font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.changelog-select-option:hover, .changelog-select-option:focus-visible { outline: none; border-color: var(--border); background: var(--panel-strong); color: var(--text); }
+.changelog-select-option.is-selected { border-color: var(--primary); background: var(--panel-strong); color: var(--text); }
+.changelog-select-check { color: transparent; }
+.changelog-select-option.is-selected .changelog-select-check { color: var(--primary-2); }
 @media (prefers-reduced-motion: reduce) {
-  .changelog-select-trigger,
-  .changelog-select-chevron,
-  .changelog-select-option {
-    transition: none;
-  }
-
-  .changelog-select-menu {
-    animation: none;
-  }
+  .changelog-select-chevron { transition: none; }
 }

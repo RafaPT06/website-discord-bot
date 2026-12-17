@@ -46,31 +46,10 @@ body.dashboard-app-body .dash-topbar {
   }
 }
 
-/* Keep the custom changelog picker in document flow at every desktop width. */
-.changelog-toolbar:has(.changelog-custom-select.is-open) {
-  align-items: flex-start;
-}
-
-.changelog-custom-select .changelog-select-menu {
-  position: static;
-  inset: auto;
-  width: 100%;
-  min-width: 0;
-  max-height: min(18rem, 48dvh);
-  margin-top: .5rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-  transform-origin: top center;
-}
-
 @media (max-width: 720px) {
   body.dashboard-app-body .dash-setting-block .dash-owner-toggle button {
     min-height: 2.55rem;
     padding-inline: .55rem;
     font-size: clamp(.76rem, 3.3vw, .86rem);
-  }
-
-  .changelog-custom-select .changelog-select-menu {
-    max-height: min(16rem, 44dvh);
   }
 }

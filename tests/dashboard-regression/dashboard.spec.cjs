@@ -576,9 +576,13 @@ test('Documentation preserves browsing state across responsive command details',
 test('Changelog merges all sources, filters months, paginates and retries', async ({ page }) => {
   const { errors, writes } = await isolate(page);
   const entries = Array.from({ length: 10 }, (_, i) => ({
-    date: `2026-12-${String(15-i).padStart(2, '0')}`,
+    date: `2026-12-${String(i === 1 ? 15 : 15-i).padStart(2, '0')}`,
     title: `Release ${i + 1}`, items: [`Update ${i + 1} notes`],
   }));
+  entries[1].items = [
+    { type: 'New', text: 'Added a new release feature.' },
+    { type: 'Fixed', text: 'Resolved an issue with the previous release.' },
+  ];
   let hotfixAvailable = true;
   await page.route('**/data/changelog-latest.json', route => route.fulfill({ json: entries }));
   await page.route('**/data/changelog.json', route => route.fulfill({ json: [{ date: '2026-11-15', title: 'November release', items: ['Archive notes'] }] }));
@@ -593,6 +597,22 @@ test('Changelog merges all sources, filters months, paginates and retries', asyn
   await expect(cards).toHaveCount(8);
   await expect(cards.first().locator('h3')).toHaveText('Release 1');
   await expect(cards.first().locator('.change-list li')).toHaveCount(2);
+  await expect(cards.first().locator('.change-type')).toHaveCount(0);
+  const firstDay = page.locator('[data-changelog-day-group="2026-12-15"]');
+  await expect(firstDay).toHaveCount(1);
+  await expect(firstDay.locator('time')).toHaveCount(1);
+  await expect(firstDay.locator('.changelog-card')).toHaveCount(2);
+  await expect(firstDay.locator('.change-type')).toHaveText(['New', 'Fixed']);
+  await expect(page.locator('[data-changelog-day-group]')).toHaveCount(7);
+  const checkArchiveBounds = () => page.locator('.changelog-section').evaluate(root => {
+    const width = document.documentElement.clientWidth;
+    return document.documentElement.scrollWidth <= width + 1 &&
+      [...root.querySelectorAll('.changelog-toolbar, .changelog-day-group, .changelog-day-entries, .changelog-card, .change-list li, .changelog-select-trigger, .changelog-select-menu:not([hidden])')].every(node => {
+        const rect = node.getBoundingClientRect();
+        return rect.left >= -1 && rect.right <= width + 1 && node.scrollWidth <= node.clientWidth + 2;
+      });
+  });
+  await expect.poll(checkArchiveBounds).toBe(true);
   await expect(page.locator('[data-changelog-hotfixes]')).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath('changelog-archive.png'), fullPage: true, animations: 'disabled' });
   await page.locator('[data-changelog-page="next"]').click();
@@ -603,6 +623,11 @@ test('Changelog merges all sources, filters months, paginates and retries', asyn
   const picker = page.locator('[data-changelog-custom-trigger]');
   await picker.click();
   await expect(page.locator('[data-changelog-custom-menu]')).toBeVisible();
+  await expect(page.locator('[data-changelog-custom-option][data-value="all"] .changelog-select-count')).toHaveText('12');
+  await expect(page.locator('[data-changelog-custom-option][data-value="2026-12"] .changelog-select-count')).toHaveText('10');
+  await expect(page.locator('[data-changelog-custom-option][data-value="2026-10"] .changelog-select-count')).toHaveText('1');
+  await expect.poll(checkArchiveBounds).toBe(true);
+  await page.screenshot({ path: test.info().outputPath('changelog-month-picker.png'), animations: 'disabled' });
   await page.locator('[data-changelog-custom-option][data-value="2026-10"]').click();
   await expect(summary).toHaveText('1–1 of 1 updates');
   await expect(cards).toHaveCount(1);
@@ -619,6 +644,24 @@ test('Changelog merges all sources, filters months, paginates and retries', asyn
   await page.locator('[data-changelog-retry]').click();
   await expect(summary).toHaveText('1–8 of 12 updates');
   await expect(page.locator('.changelog-source-note')).toHaveCount(0);
+  if (page.viewportSize().width === 390) {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await expect.poll(checkArchiveBounds).toBe(true);
+    await page.screenshot({ path: test.info().outputPath('changelog-narrow-320.png'), fullPage: true, animations: 'disabled' });
+    await picker.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('[data-changelog-custom-option][data-value="all"]')).toBeFocused();
+    await page.setViewportSize({ width: 320, height: 760 });
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    await expect(page.locator('[data-changelog-custom-menu]')).toBeVisible();
+    await expect(page.locator('[data-changelog-custom-option][data-value="all"]')).toBeFocused();
+    await page.keyboard.press('End');
+    await expect(page.locator('[data-changelog-custom-option][data-value="2026-10"]')).toBeFocused();
+    await expect.poll(checkArchiveBounds).toBe(true);
+    await page.keyboard.press('Enter');
+    await expect(summary).toHaveText('1–1 of 1 updates');
+    await expect(picker).toBeFocused();
+  }
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
