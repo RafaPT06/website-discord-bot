@@ -1819,3 +1819,58 @@ test('Server detail does not truncate the cached directory and empty refresh is 
     expect(writes).toEqual([]);
   } finally { release(); }
 });
+
+test('Dashboard request cache cannot restore a role read started before deletion', async ({ page }) => {
+  const { errors } = await isolate(page);
+  const id = '111111111111111111', roleId = '333333333333333333';
+  const server = { id, name: 'Cache fixture', memberCount: 2, manageable: true, channels: [] };
+  const rolesUrl = '/api/dashboard/servers/' + id + '/roles';
+  let reads = 0, deletes = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/dashboard/server/' + id, route => route.fulfill({ path: require('node:path').resolve(__dirname, '../../public/dashboard.html'), contentType: 'text/html' }));
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: '999999999999999999', username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, route => route.fulfill({ json: { ok: true, installed: [server], available: [] } }));
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route('**' + rolesUrl, async route => {
+    reads++;
+    if (reads === 1) {
+      await gate;
+      return route.fulfill({ json: { ok: true, roles: [{ id: roleId, name: 'Old role' }] } });
+    }
+    return route.fulfill({ json: { ok: true, roles: [] } });
+  });
+  await page.route('**' + rolesUrl + '/' + roleId, route => {
+    deletes++;
+    return route.fulfill({ json: { ok: true } });
+  });
+  try {
+    await page.goto('/dashboard/server/' + id + '#overview');
+    await expect(page.locator('[data-server-tab-content]')).toBeVisible();
+    await page.evaluate(async guildId => {
+      const { getGuildRoles } = await import('/js/api.js');
+      window.__staleRoleRead = getGuildRoles(guildId);
+      window.__duplicateRoleRead = getGuildRoles(guildId);
+    }, id);
+    await expect.poll(() => reads).toBe(1);
+    const fresh = await page.evaluate(async ({ id, roleId }) => {
+      const { deleteGuildRole } = await import('/js/components/roleApi.js');
+      const { getGuildRoles } = await import('/js/api.js');
+      await deleteGuildRole(id, roleId, 'Old role');
+      return getGuildRoles(id);
+    }, { id, roleId });
+    expect(fresh.roles).toEqual([]);
+    expect(reads).toBe(2);
+    expect(deletes).toBe(1);
+    release();
+    const result = await page.evaluate(async guildId => {
+      const { getGuildRoles } = await import('/js/api.js');
+      await Promise.all([window.__staleRoleRead, window.__duplicateRoleRead]);
+      return { data: await getGuildRoles(guildId), fetchName: window.fetch.name };
+    }, id);
+    expect(result.data.roles).toEqual([]);
+    expect(result.fetchName).not.toBe('meowzDashboardFetch');
+    expect(reads).toBe(2);
+    expect(errors).toEqual([]);
+  } finally { release(); }
+});

@@ -1,4 +1,4 @@
-import { deleteLevelReward, getGuildRoles, getLevelRewards, invalidateLevelingResources, saveLevelReward } from '../api.js';
+import { deleteLevelReward, getGuildRoles, getLevelRewards, invalidateDashboardReads, saveLevelReward } from '../api.js';
 import { showStatusToast } from '../toast.js';
 import { guildRoles } from './forms.js';
 import { createGuildRole, deleteGuildRole } from './roleApi.js';
@@ -44,7 +44,7 @@ export function mountLevelingRoleManager(form, { guildId, initial, readOnly, onR
     holder.querySelector('[data-delete-selected-role]').disabled = readOnly || !role || pendingGuilds.has(guildId) || Boolean(resources.rolesError || resources.rewardsError);
   }
   async function refresh(overrides = {}) {
-    invalidateLevelingResources(guildId);
+    invalidateDashboardReads(guildId);
     resources = await loadLevelingResources(guildId, resources);
     paint(overrides);
     // Always invalidate the original guild, including when a request finishes

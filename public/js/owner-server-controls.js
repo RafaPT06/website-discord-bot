@@ -1,4 +1,5 @@
 import { showStatusToast } from './toast.js';
+import { fetchJson } from './api.js';
 
 const OWNER_VIEW_STORAGE_KEY = 'meowzDashboardViewMode';
 const OWNER_GUILD_CACHE_MS = 15_000;
@@ -115,7 +116,7 @@ function ensureRemovalDialog() {
     if (cancelButton) cancelButton.disabled = true;
 
     try {
-      const response = await fetch(`/api/dashboard/servers/${encodeURIComponent(guild.id)}/bot`, {
+      const data = await fetchJson(`/api/dashboard/servers/${encodeURIComponent(guild.id)}/bot`, {
         method: 'DELETE',
         credentials: 'same-origin',
         cache: 'no-store',
@@ -125,8 +126,6 @@ function ensureRemovalDialog() {
         },
         body: JSON.stringify({ confirmation: String(input?.value || '').trim() }),
       });
-      const data = await response.json().catch(() => null);
-      if (!response.ok) throw new Error(data?.error || 'Could not remove Meowz from this server.');
 
       removedGuildId = guild.id;
       ownerGuildCache = { at: 0, data: null };
