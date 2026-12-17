@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Improved server switching",
+    "items": [
+      "Replaced the mobile server dropdown with a focused, scrollable bottom sheet and a compact desktop popover.",
+      "Separated the currently open server from available destinations and added search for longer server lists.",
+      "Kept demo data, cached directory refreshes, focus restoration and unsaved-change confirmation intact."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Dashboard visual refresh: feature settings",
     "items": [
       "Replaced the repeated overview hero on individual feature pages with a compact persistent title that follows the selected section.",

@@ -112,14 +112,68 @@ test('Server switcher uses fake demo servers and stays within the viewport', asy
   await expect(trigger).toBeVisible();
   await trigger.click();
   const menu = page.locator('[data-server-switcher-menu]:visible');
-  await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(4);
+  await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(3);
+  await expect(menu.locator('[data-server-switcher-current]')).toContainText('#Souless');
   await expect(menu.locator('[data-server-id="demo-auu"]')).toBeVisible();
   const bounds = await menu.boundingBox();
   expect(bounds.x).toBeGreaterThanOrEqual(-1);
   expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
-  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), fullPage: true, animations: 'disabled' });
+  const search = menu.getByRole('searchbox', { name: 'Search servers' });
+  await expect(search).toBeVisible();
+  await search.fill('AUU');
+  await expect(menu.locator('[data-server-switcher-link]:visible')).toHaveCount(1);
+  await expect(menu.locator('[data-server-id="demo-auu"]')).toBeVisible();
+  await expect(menu.locator('[data-server-switcher-current]')).toBeVisible();
+  await search.fill('No matching server name');
+  await expect(menu.locator('[data-server-switcher-link]:visible')).toHaveCount(0);
+  await expect(menu.getByRole('status')).toHaveText('No matching servers.');
+  await search.clear();
+  await expect(menu.locator('[data-server-switcher-link]:visible')).toHaveCount(3);
+  // Capture viewport-bound dialogs at the actual viewport size. A full-page
+  // screenshot temporarily changes browser viewport geometry.
+  await page.screenshot({ path: test.info().outputPath('server-switcher.png'), animations: 'disabled' });
+  await expect(menu).toBeVisible();
   await menu.locator('[data-server-switcher-close]').click();
   await expect(menu).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
+test('Server picker protects unsaved settings and keeps the desktop popover anchored', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#logs');
+  const field = page.locator('[data-settings-form="logs"] input[name="messageEvents"]');
+  await expect(field).toBeAttached();
+  await field.evaluate(el => {
+    el.checked = !el.checked;
+    el.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await expect(page.locator('[data-global-save-bar]')).toBeVisible();
+  const trigger = page.locator('[data-server-switcher-trigger]:visible').first();
+  await trigger.click();
+  const menu = page.locator('[data-server-switcher-menu]:visible');
+  await expect(menu).toBeVisible();
+  if (page.viewportSize().width > 980) {
+    expect(await menu.evaluate(el => el.matches(':modal'))).toBe(false);
+    const [anchor, popover] = await Promise.all([trigger.boundingBox(), menu.boundingBox()]);
+    expect(Math.abs(popover.x - anchor.x)).toBeLessThan(3);
+    expect(popover.y).toBeGreaterThanOrEqual(anchor.y + anchor.height);
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await expect(menu).toBeVisible();
+    const resized = await menu.boundingBox();
+    expect(resized.x + resized.width).toBeLessThanOrEqual(1366);
+    expect(resized.y + resized.height).toBeLessThanOrEqual(768);
+  }
+  page.once('dialog', async confirmation => {
+    expect(confirmation.message()).toContain('unsaved changes');
+    await confirmation.dismiss();
+  });
+  await menu.locator('[data-server-id="demo-auu"]').click();
+  await expect(page).toHaveURL(/demo\/server\/demo-souless#logs$/);
+  await expect(menu).toBeVisible();
+  await menu.locator('[data-server-switcher-close]').click();
+  await expect(page.locator('[data-global-save-bar]')).toBeVisible();
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
 });
@@ -151,17 +205,27 @@ test('Compact mobile dashboard context keeps the server menu usable', async ({ p
       }
     }
     await trigger.click();
-    const menu = context.locator('[data-server-switcher-menu]:visible');
-    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(4);
+    const menu = page.locator('[data-server-switcher-menu]:visible');
+    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(3);
+    await expect(menu.locator('[data-server-switcher-current]')).toBeVisible();
+    expect(await menu.evaluate(el => el.matches(':modal'))).toBe(true);
+    await expect(menu).toHaveClass(/is-sheet/);
     const bounds = await menu.boundingBox();
     expect(bounds.x).toBeGreaterThanOrEqual(-1);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(page.viewportSize().width + 1);
     expect(bounds.width).toBeGreaterThan(triggerBounds.width);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(page.viewportSize().height + 1);
+    expect(bounds.y + bounds.height).toBeGreaterThanOrEqual(page.viewportSize().height - 1);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
     await page.screenshot({ path: test.info().outputPath(`compact-server-menu-${page.viewportSize().width}.png`), animations: 'disabled' });
     await page.keyboard.press('Escape');
     await expect(menu).toHaveCount(0);
     await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await expect(menu).toBeVisible();
+    await page.mouse.click(5, 5);
+    await expect(menu).toHaveCount(0);
   };
   await check();
   if (page.viewportSize().width <= 520) {
@@ -175,7 +239,7 @@ test('Compact mobile dashboard context keeps the server menu usable', async ({ p
   await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toHaveText('Logs');
   await expect(breadcrumb.locator('[data-dashboard-active-crumb]')).toBeVisible();
   await trigger.click();
-  await context.locator('[data-server-id="demo-auu"]').click();
+  await page.locator('[data-server-switcher-menu] [data-server-id="demo-auu"]').click();
   await expect(page).toHaveURL(/demo\/server\/demo-auu#overview$/);
   await expect(page.locator('[data-dashboard-server-shell="demo-auu"]')).toBeVisible();
   await page.goto('/demo/dashboard');
@@ -1926,7 +1990,8 @@ test('Server detail does not truncate the cached directory and empty refresh is 
     await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
     await page.locator('[data-server-switcher-trigger]:visible').first().click();
     const menu = page.locator('[data-server-switcher-menu]:visible');
-    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(2);
+    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(1);
+    await expect(menu.locator('[data-server-switcher-current]')).toContainText('First fixture');
     await expect(menu.locator('[data-server-id="' + other.id + '"]')).toBeVisible();
     await expect.poll(() => directoryReads).toBe(2);
     release();
