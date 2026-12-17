@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Shared dashboard directory and server data cache",
+    "items": [
+      "Separated the server directory from server detail and per-tab settings data, so viewing one server no longer replaces the complete switcher list.",
+      "Shared directory requests across the dashboard and switcher, scoped cached metadata by account and view mode, and honored empty directory responses.",
+      "Deduplicated core server and tab requests, retained saved settings and reward changes, and kept failed or superseded reads from poisoning the tab cache."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Shared leveling reward and role controller",
     "items": [
       "Replaced overlapping reward listeners and page-wide observers with one form-scoped controller and a shared reward renderer.",

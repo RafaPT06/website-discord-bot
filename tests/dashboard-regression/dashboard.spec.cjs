@@ -1779,3 +1779,43 @@ test('Leveling reward operations have one owner and preserve settings drafts', a
   expect(mutations).toEqual(['create', 'save', 'remove', 'delete-role']);
   expect(errors).toEqual([]);
 });
+
+test('Server detail does not truncate the cached directory and empty refresh is authoritative', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const id = '111111111111111111';
+  const userId = '999999999999999999';
+  const server = { id, name: 'First fixture', memberCount: 2, manageable: true, channels: [] };
+  const other = { id: '222222222222222222', name: 'Second fixture', memberCount: 3, manageable: true };
+  const dashboardFile = require('node:path').resolve(__dirname, '../../public/dashboard.html');
+  let directoryReads = 0;
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/dashboard', route => route.fulfill({ path: dashboardFile, contentType: 'text/html' }));
+  await page.route('**/dashboard/server/' + id, route => route.fulfill({ path: dashboardFile, contentType: 'text/html' }));
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: userId, username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, async route => {
+    directoryReads++;
+    if (directoryReads === 1) return route.fulfill({ json: { ok: true, installed: [server, other], available: [] } });
+    await gate;
+    return route.fulfill({ json: { ok: true, installed: [], available: [] } });
+  });
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route('**/api/dashboard/servers/' + id + '/logs', route => route.fulfill({ json: { ok: true, settings: { enabled: true, messageEvents: true } } }));
+  try {
+    await page.goto('/dashboard');
+    await expect(page.getByText('Second fixture', { exact: true })).toBeVisible();
+    await page.goto('/dashboard/server/' + id + '#logs');
+    await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
+    await page.locator('[data-server-switcher-trigger]:visible').first().click();
+    const menu = page.locator('[data-server-switcher-menu]:visible');
+    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(2);
+    await expect(menu.locator('[data-server-id="' + other.id + '"]')).toBeVisible();
+    await expect.poll(() => directoryReads).toBe(2);
+    release();
+    await expect(menu.locator('[data-server-switcher-link]')).toHaveCount(0);
+    await expect(menu).toContainText('No other servers available');
+    expect(directoryReads).toBe(2);
+    expect(errors).toEqual([]);
+    expect(writes).toEqual([]);
+  } finally { release(); }
+});

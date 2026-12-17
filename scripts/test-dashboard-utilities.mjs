@@ -143,3 +143,101 @@ assert.equal(level.img.hidden, true);
 assert.ok(revoked.includes(otherUrl));
 assert.equal(timers.size, 0);
 console.log('Shared dashboard utilities and live preview tests passed');
+
+import { createDashboardDirectory, dashboardDirectoryScope } from '../public/js/components/dashboardDirectory.js';
+import { createDashboardServerData } from '../public/js/components/dashboardServerData.js';
+const directoryStorage = new Map();
+const directoryStore = { getItem: key => directoryStorage.get(key) || null, setItem: (key, value) => directoryStorage.set(key, value) };
+const userScope = dashboardDirectoryScope({ id: 'a' }, 'user');
+const ownerScope = dashboardDirectoryScope({ id: 'a' }, 'owner');
+const otherScope = dashboardDirectoryScope({ id: 'b' }, 'user');
+const demoScope = dashboardDirectoryScope(null, 'user', true);
+let directoryTime = 100, directoryCalls = 0;
+let releaseDirectory;
+let directoryResponse = { installed: [{ id: 'one', name: 'One', settings: { private: true } }, { id: 'two', name: 'Two' }] };
+const directory = createDashboardDirectory({
+  load: async () => { directoryCalls++; if (releaseDirectory) await releaseDirectory.promise; return directoryResponse; },
+  storage: () => directoryStore, now: () => directoryTime,
+});
+releaseDirectory = {};
+releaseDirectory.promise = new Promise(resolve => { releaseDirectory.resolve = resolve; });
+const listOne = directory.loadDirectory(userScope);
+const listTwo = directory.loadDirectory(userScope);
+assert.equal(listOne, listTwo);
+await Promise.resolve();
+assert.equal(directoryCalls, 1);
+releaseDirectory.resolve();
+await listOne;
+releaseDirectory = null;
+assert.deepEqual(directory.readServers(userScope).map(server => server.id), ['one', 'two']);
+assert.equal(directory.readServers(userScope)[0].settings, undefined);
+assert.deepEqual(directory.readServers(ownerScope), []);
+assert.deepEqual(directory.readServers(otherScope), []);
+assert.deepEqual(directory.readServers(null), []);
+assert.equal(dashboardDirectoryScope(null, 'owner'), null);
+const restoredDirectory = createDashboardDirectory({ load: async () => directoryResponse, storage: () => directoryStore, now: () => directoryTime });
+assert.equal(restoredDirectory.readServers(userScope).length, 2);
+directoryTime += 10_001;
+directoryResponse = { installed: [] };
+await directory.loadDirectory(userScope);
+assert.deepEqual(directory.readServers(userScope), []);
+assert.deepEqual(restoredDirectory.readServers(userScope), []);
+await directory.loadDirectory(demoScope);
+assert.equal(directoryStorage.size, 1);
+directoryTime += 300_001;
+assert.deepEqual(directory.readServers(userScope), []);
+const restrictedDirectory = createDashboardDirectory({ load: async () => ({ installed: [] }), storage: () => { throw new Error('Storage disabled'); } });
+assert.deepEqual(await restrictedDirectory.loadDirectory(userScope), { installed: [] });
+
+let serverReads = 0, settingReads = 0;
+let settingsReply = { ok: true, settings: { enabled: true, xpPerMessage: 15 } };
+let resourcesReply = { roles: [], rewards: [], rolesError: '', rewardsError: '' };
+let releaseSettings;
+const serverSource = { id: 'one', settings: { logs: { enabled: true }, leveling: { stale: true } } };
+const dataCache = createDashboardServerData({
+  getServer: async id => { serverReads++; return { ok: true, server: { ...serverSource, id } }; },
+  getSettings: async () => { settingReads++; const reply = settingsReply; if (releaseSettings) await releaseSettings.promise; return reply; },
+  getLevelingResources: async () => resourcesReply,
+});
+const firstServer = dataCache.loadServer('one');
+assert.equal(firstServer, dataCache.loadServer('one'));
+await firstServer;
+assert.equal(serverReads, 1);
+assert.equal(dataCache.readServer('one').id, 'one');
+const firstSection = dataCache.loadSection(serverSource, 'leveling');
+const secondSection = dataCache.loadSection(serverSource, 'leveling');
+assert.equal((await firstSection).settings.leveling.xpPerMessage, 15);
+assert.equal((await secondSection).settings.leveling.xpPerMessage, 15);
+assert.equal(settingReads, 1);
+dataCache.updateSettings('one', 'leveling', { xpPerMessage: 25 });
+assert.equal((await dataCache.loadSection(serverSource, 'leveling')).settings.leveling.xpPerMessage, 25);
+const roleResources = { roles: [{ id: 'role' }], rewards: [{ level: 5 }], rolesError: '', rewardsError: '' };
+dataCache.updateLevelingResources('one', roleResources);
+assert.equal((await dataCache.loadSection(serverSource, 'leveling')).levelingResources, roleResources);
+assert.equal(settingReads, 1);
+// Failed hydration is shared but retryable, and does not erase another tab.
+settingsReply = { ok: false };
+const failed = await Promise.all([dataCache.loadSection(serverSource, 'logs'), dataCache.loadSection(serverSource, 'logs')]);
+assert.ok(failed.every(result => result.settingsLoadError));
+assert.equal(settingReads, 2);
+settingsReply = { ok: true, settings: { enabled: false } };
+assert.equal((await dataCache.loadSection(serverSource, 'logs')).settings.logs.enabled, false);
+assert.equal(settingReads, 3);
+assert.equal((await dataCache.loadSection(serverSource, 'leveling')).settings.leveling.xpPerMessage, 25);
+// A response started before a successful mutation cannot repopulate the cache.
+releaseSettings = {};
+releaseSettings.promise = new Promise(resolve => { releaseSettings.resolve = resolve; });
+const staleSection = dataCache.loadSection(serverSource, 'welcome');
+const releaseOld = releaseSettings.resolve;
+releaseSettings = null;
+dataCache.updateSettings('one', 'welcome', { enabled: true });
+settingsReply = { ok: true, settings: { enabled: true } };
+releaseOld();
+assert.equal((await staleSection).settings.welcome.enabled, true);
+assert.equal(settingReads, 5);
+dataCache.updateLevelingResources('one', { ...roleResources, rewardsError: 'offline' });
+resourcesReply = { ...roleResources, rewardsError: 'offline' };
+assert.equal((await dataCache.loadSection(serverSource, 'leveling')).levelingResources.rewardsError, 'offline');
+resourcesReply = roleResources;
+assert.equal((await dataCache.loadSection(serverSource, 'leveling')).levelingResources.rewardsError, '');
+console.log('Shared server directory and section cache tests passed');
