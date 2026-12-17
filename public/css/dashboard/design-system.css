@@ -96,7 +96,7 @@ body.dashboard-app-body .dash-shell {
 }
 body.dashboard-app-body .dash-main,
 body.dashboard-app-body .dash-content { background: transparent !important; }
-body.dashboard-app-body :is(.dash-side-nav a, .dash-current-server, .dash-switcher-server) {
+body.dashboard-app-body :is(.dash-side-nav a, .dash-current-server) {
   border-radius: var(--mz-radius);
 }
 body.dashboard-app-body .dash-side-nav a {
@@ -118,8 +118,7 @@ body.dashboard-app-body .dash-side-nav a.is-active {
   color: var(--mz-text);
   font-weight: 720;
 }
-body.dashboard-app-body .dash-side-nav a:hover,
-body.dashboard-app-body .dash-switcher-server:hover {
+body.dashboard-app-body .dash-side-nav a:hover {
   background: var(--mz-raised);
   color: var(--mz-text);
 }
@@ -223,16 +222,6 @@ body.dashboard-app-body .dash-owner-toggle button.is-active {
 @media (prefers-reduced-motion: reduce) {
   body.dashboard-app-body .dash-side-nav a { transition: none; }
 }
-body.dashboard-app-body .dash-server-switcher-menu {
-  background: var(--mz-raised);
-  border-color: var(--mz-border);
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
-}
-body.dashboard-app-body .dash-switcher-server.is-current {
-  background: rgba(160, 160, 160, .12);
-  border-color: var(--mz-focus);
-}
-body.dashboard-app-body .dash-switcher-head small,
 body.dashboard-app-body .dash-current-server em {
   color: var(--primary-2) !important;
 }

@@ -38,7 +38,7 @@ export function renderDashboardShell({
         ${topbar}
         <div class="dash-mobile-context">
           ${breadcrumb}
-          ${serverId ? '<div class="dash-compact-switcher"><button type="button" class="dash-secondary-btn" data-compact-server-switcher aria-haspopup="dialog" aria-expanded="false">Switch server <span aria-hidden="true">⌄</span></button></div>' : ''}
+          ${serverId ? '<div class="dash-compact-switcher"><button type="button" class="dash-secondary-btn" data-compact-server-switcher aria-haspopup="dialog" aria-expanded="false" aria-label="Switch servers">Servers <span aria-hidden="true"></span></button></div>' : ''}
         </div>
         <div class="dash-content">
           ${content}
