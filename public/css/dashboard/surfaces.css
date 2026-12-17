@@ -88,6 +88,30 @@ body.dashboard-app-body .dash-server-title {
   box-shadow: var(--mz-card-shadow);
 }
 body.dashboard-app-body .dash-server-title > .dash-heading-copy { min-width: 0; }
+/* Feature routes keep a real page heading without repeating the overview hero. */
+body.dashboard-app-body .dash-server-title[data-server-section]:not([data-server-section="overview"]) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: .25rem 0 1rem;
+  margin-bottom: 1.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--mz-chrome-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body.dashboard-app-body .dash-server-title[data-server-section]:not([data-server-section="overview"]) :is(.dash-title-icon, .dash-pills) {
+  display: none;
+}
+body.dashboard-app-body .dash-server-title[data-server-section]:not([data-server-section="overview"]) .dash-heading-copy > span {
+  font-size: .8rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+body.dashboard-app-body .dash-server-title[data-server-section]:not([data-server-section="overview"]) .dash-heading-copy > h1 {
+  font-size: var(--mz-feature-title-size);
+}
+
 body.dashboard-app-body .dash-server-title .dash-pills > span:nth-child(3) { display: none; }
 body.dashboard-app-body .dash-server-title .dash-pills {
   margin-top: .65rem;
@@ -220,7 +244,6 @@ body.dashboard-app-body :is(.backups-layout, .layout-main-grid, .music-voice-gri
   body.dashboard-app-body :is(.backups-layout, .layout-main-grid, .music-voice-grid) { grid-template-columns: minmax(0, 1fr); }
   body.dashboard-app-body .backups-layout .dash-sticky-column { position: static; }
   body.dashboard-app-body .layout-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.dashboard-app-body .layout-hero { flex-wrap: wrap; }
 }
 
 /* Core tab layout follows usable dashboard width rather than screen width. */
@@ -242,7 +265,8 @@ body.dashboard-app-body .dash-tab-content .dash-feature-card { min-width: 0; min
 /* Configuration summaries share semantic badges, responsive rows and neutral surfaces. */
 body.dashboard-app-body .dash-config-status-grid {
   display: grid;
-  gap: .5rem;
+  gap: 0;
+  border-top: 1px solid var(--mz-chrome-line);
 }
 body.dashboard-app-body .dash-config-status {
   display: flex;
@@ -255,6 +279,19 @@ body.dashboard-app-body .dash-config-status {
   border-radius: var(--mz-card-radius);
   background: var(--mz-raised);
 }
+/* Multiple statuses read as one list rather than a stack of nested cards. */
+body.dashboard-app-body .dash-config-status-grid > .dash-config-status {
+  min-height: 2.875rem;
+  padding: .65rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--mz-chrome-line);
+  border-radius: 0;
+  background: transparent;
+}
+body.dashboard-app-body .dash-config-status-grid > .dash-config-status:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
 body.dashboard-app-body .dash-config-status-copy {
   display: grid;
   flex: 1 1 7rem;
@@ -262,10 +299,25 @@ body.dashboard-app-body .dash-config-status-copy {
   gap: .25rem;
   overflow-wrap: anywhere;
 }
-body.dashboard-app-body .dash-config-status-copy span { color: var(--mz-text); font-weight: 650; }
+body.dashboard-app-body .dash-config-status-copy span { color: var(--mz-text); font-size: .9rem; font-weight: 600; }
 body.dashboard-app-body .dash-config-status-copy small { color: var(--mz-muted); line-height: 1.4; }
 body.dashboard-app-body .dash-config-destination { margin-bottom: .75rem; }
-body.dashboard-app-body .dash-config-destination .dash-info-row { flex-wrap: wrap; }
+body.dashboard-app-body .dash-config-destination .dash-info-row {
+  --dash-info-row-bg: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: .25rem 0 .65rem;
+  flex-wrap: wrap;
+  font-size: .875rem;
+}
+body.dashboard-app-body .dash-config-destination .dash-info-row strong { text-align: right; overflow-wrap: anywhere; min-width: 0; }
+body.dashboard-app-body .dash-tab-content :is(.dash-form-card, .dash-editor-preview) .dash-card-head p {
+  margin: .25rem 0 0;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+body.dashboard-app-body .dash-tab-content .dash-form-card > .dash-card-head { margin-bottom: 0; }
+
 
 body.dashboard-app-body .dash-access-card {
   container: access-card / inline-size;

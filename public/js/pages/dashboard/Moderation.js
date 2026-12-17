@@ -1,7 +1,7 @@
 import { cardHeader, editorPair, infoRow, statusBadge } from '../../components/dashboardCards.js';
 import { configuredChannelLabel, configurationStatusRow } from '../../components/configurationStatus.js';
 import { escapeHtml } from '../../utils.js';
-import { switchField, channelSelectField, textareaField, saveBtn } from '../../components/forms.js';
+import { switchField, switchGroup, channelSelectField, textareaField, saveBtn } from '../../components/forms.js';
 import { renderAccessCard } from '../../components/accessList.js';
 
 const RULES = [
@@ -31,7 +31,7 @@ export function renderModerationPage(server, s, { simulationPanel }) {
     ${cardHeader('', 'Moderation settings', 'Configure warnings and message filters.', statusBadge(s.enabled))}
     ${switchField('enabled', s.enabled, 'Enable moderation tools', 'Turn on configurable moderation features.')}<hr/>
     ${channelSelectField(server, 'modLogChannelId', 'Mod log channel', s.modLogChannelId ?? s.channel, 'mod-logs')}
-    ${RULES.map(rule => switchField(rule.key, s[rule.key] ?? s[rule.alias], rule.label, rule.description)).join('')}
+    ${switchGroup('Moderation rules', RULES.map(rule => switchField(rule.key, s[rule.key] ?? s[rule.alias], rule.label, rule.description)))}
     ${textareaField('blockedWords', 'Blocked words', s.blockedWords || '', 500)}
     <small class="preview-note">Separate blocked words with commas or line breaks.</small>
     ${saveBtn()}

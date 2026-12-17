@@ -16,7 +16,7 @@ import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
 import { renderOverviewPage } from './pages/dashboard/Overview.js';
 import { renderDashboardHomePage, mountDashboardHomePage } from './pages/dashboard/Home.js';
-import { renderServerHeader, updateDashboardBreadcrumb, renderDashboardOwnerToggle } from './components/dashboardHeader.js';
+import { renderServerHeader, updateServerHeader, updateDashboardBreadcrumb, renderDashboardOwnerToggle } from './components/dashboardHeader.js';
 import { renderDashboardPageShell } from './layouts/dashboardShell.js';
 import {
   getDashboardServer,
@@ -509,6 +509,7 @@ function serverContent(server, section, renderNonce, { includeHeader = true } = 
 function updatePersistentServerChrome(section) {
   const active = normalizeSection(section);
   syncServerNavigation();
+  updateServerHeader(els.detailContent, active);
   updateDashboardBreadcrumb(els.detailContent, sectionTitle(active), active === 'overview');
 }
 function attachSimulationControls(server) {

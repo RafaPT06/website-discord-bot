@@ -46,7 +46,10 @@ body.dashboard-app-body {
   --mz-status-off-text: #fda4af;
   --mz-status-off-border: rgba(251,113,133,.28);
   --mz-status-off-bg: rgba(251,113,133,.12);
-  --mz-control-height: 3rem;
+  --mz-control-height: 2.75rem;
+  --mz-control-radius: .625rem;
+  --mz-switch-width: 2.75rem;
+  --mz-switch-height: 1.5rem;
   --mz-control-padding-inline: .875rem;
   --mz-control-font-size: 1rem;
   --mz-control-button-size: .9375rem;
@@ -257,7 +260,6 @@ body.dashboard-app-body :is(button, a):focus-visible {
     --mz-badge-size: .72rem;
     --mz-card-padding: 1rem;
     --mz-card-eyebrow-size: .66rem;
-    --mz-control-height: 2.75rem;
     --mz-control-padding-inline: .75rem;
     --mz-textarea-height: 7rem;
   }

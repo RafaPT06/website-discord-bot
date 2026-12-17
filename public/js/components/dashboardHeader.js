@@ -1,6 +1,6 @@
 import { escapeHtml, formatNumber } from '../utils.js';
 import { headingCopy, serverIcon } from './dashboardCards.js';
-import { renderNavigationLink } from './serverNavigation.js';
+import { getServerSection, normalizeServerSection, renderNavigationLink, serverSectionTitle } from './serverNavigation.js';
 
 /** Shared breadcrumb markup for desktop and mobile dashboard headers. */
 function breadcrumbItems({ dashboardHref, serverHref, serverName, active, rootLabel }) {
@@ -32,12 +32,33 @@ export function renderDashboardTopbar({
     </header>`;
 }
 
-/** Shared server heading and feature tabs, independent of dashboard state. */
+/** One persistent heading for both overview and feature routes. */
+function serverHeadingModel(serverName, section) {
+  const active = normalizeServerSection(section);
+  const feature = getServerSection(active);
+  return active === 'overview'
+    ? { active, eyebrow: 'Server Dashboard', title: serverName, description: 'Manage Meowz features for this server.' }
+    : { active, eyebrow: serverName, title: serverSectionTitle(active), description: feature.pageDescription || feature.description };
+}
+
 export function renderServerHeader({ server, navigation, active }) {
   const members = typeof server.memberCount === 'number' ? `${formatNumber(server.memberCount)} members` : 'Members unavailable';
   const pills = `<div class="dash-pills"><span>${escapeHtml(members)}</span><span>${escapeHtml(server.accessLabel || 'Manage Server')}</span><span>Bot Installed</span></div>`;
   const tabs = navigation.map(item => renderNavigationLink({ ...item, active })).join('');
-  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy("Server Dashboard", server.name, "Manage Meowz features for this server.")}${pills}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>`;
+  const heading = serverHeadingModel(server.name, active);
+  return `<section class="dash-server-title" data-server-heading data-server-name="${escapeHtml(server.name)}" data-server-section="${escapeHtml(heading.active)}">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy(heading.eyebrow, heading.title, heading.description)}${pills}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>`;
+}
+
+/** Refresh only heading text and its layout variant; do not remount navigation or controls. */
+export function updateServerHeader(root, section) {
+  const header = root.querySelector('[data-server-heading]');
+  if (!header) return;
+  const heading = serverHeadingModel(header.dataset.serverName, section);
+  header.dataset.serverSection = heading.active;
+  const copy = header.querySelector('.dash-heading-copy');
+  copy.querySelector(':scope > span').textContent = heading.eyebrow;
+  copy.querySelector(':scope > h1').textContent = heading.title;
+  copy.querySelector(':scope > p').textContent = heading.description;
 }
 
 /** Keep both mounted breadcrumb variants in sync without replacing the shell. */

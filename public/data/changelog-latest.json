@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-17",
+    "title": "Dashboard visual refresh: feature settings",
+    "items": [
+      "Replaced the repeated overview hero on individual feature pages with a compact persistent title that follows the selected section.",
+      "Refined shared form controls, grouped related switches and simplified configuration status lists while preserving semantic badges and saved settings.",
+      "Removed duplicate feature headings from Music & Voice and Server Layout, keeping their descriptions and snapshot action in the shared layout."
+    ]
+  },
+  {
+    "date": "2026-12-17",
     "title": "Dashboard visual refresh: shared monochrome layout",
     "items": [
       "Refined the shared dashboard shell with a more compact monochrome header, quieter navigation and a clear active-section indicator.",

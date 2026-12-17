@@ -527,6 +527,55 @@ test('Refreshed dashboard chrome preserves view controls and responsive navigati
   expect(writes).toEqual([]);
 });
 
+test('Feature headings and grouped setting rows stay compact across persistent tabs', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto(base + '#overview');
+  const heading = page.locator('[data-server-heading]');
+  await expect(heading.locator('h1')).toHaveText('#Souless');
+  await expect(heading.locator('.dash-pills')).toBeVisible();
+  await heading.evaluate(el => { el.dataset.retained = 'yes'; });
+
+  await page.evaluate(() => { location.hash = 'logs'; });
+  const form = page.locator('[data-settings-form="logs"]');
+  await expect(form).toBeVisible();
+  await expect(heading).toHaveAttribute('data-retained', 'yes');
+  await expect(heading).toHaveAttribute('data-server-section', 'logs');
+  await expect(heading.locator('h1')).toHaveText('Logs');
+  await expect(heading.locator('.dash-heading-copy > span')).toHaveText('#Souless');
+  await expect(heading.locator('.dash-pills')).toBeHidden();
+  await expect(heading).toHaveCSS('background-image', 'none');
+  const group = form.getByRole('group', { name: 'Log events' });
+  await expect(group.locator('.dash-switch')).toHaveCount(4);
+  const eventRow = group.locator('.dash-switch').first();
+  const checkbox = eventRow.locator('input');
+  expect(await eventRow.evaluate(el => {
+    const label = el.querySelector('span').getBoundingClientRect();
+    const track = el.querySelector('i').getBoundingClientRect();
+    const row = el.getBoundingClientRect();
+    return label.right <= track.left && track.right <= row.right + 1 && row.height >= 44;
+  })).toBe(true);
+  await checkbox.focus();
+  await expect(eventRow.locator('input + i')).toHaveCSS('outline-style', 'solid');
+  const statuses = form.locator('.dash-config-status-grid > .dash-config-status');
+  await expect(statuses).toHaveCount(4);
+  await expect(statuses.first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(statuses.first()).toHaveCSS('border-bottom-width', '1px');
+  await page.evaluate(() => { location.hash = 'music-voice'; });
+  await expect(page.locator('[data-music-voice-page]')).toBeVisible();
+  await expect(heading.locator('h1')).toHaveText('Music & Voice');
+  await expect(page.locator('.music-voice-header')).toHaveCount(0);
+  await page.evaluate(() => { location.hash = 'server-layout'; });
+  await expect(page.locator('[data-create-layout-snapshot]')).toBeDisabled();
+  await expect(heading.locator('h1')).toHaveText('Server Layout');
+  await expect(page.locator('.layout-stats article')).toHaveCount(4);
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await expect(heading).toHaveAttribute('data-retained', 'yes');
+  await expect(heading.locator('h1')).toHaveText('#Souless');
+  await expect(heading.locator('.dash-pills')).toBeVisible();
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('Desktop sidebar and main content occupy their intended columns', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop grid only');
   await isolate(page);
@@ -1156,7 +1205,7 @@ test('Dashboard controls share geometry and monochrome interaction states', asyn
   const geometry = async (control, height) => {
     await expect(control).toBeVisible();
     const actual = await control.evaluate(controlStyle);
-    expect(actual.radius).toBe('12px');
+    expect(actual.radius).toBe('10px');
     expect(actual.minHeight).toBe(height);
     expect(actual.height).toBeGreaterThanOrEqual(parseFloat(height) - .5);
     expect(actual.image).toBe('none');
@@ -1168,7 +1217,7 @@ test('Dashboard controls share geometry and monochrome interaction states', asyn
   const native = page.locator('[data-starboard-form] select[name="channelId"]');
   const trigger = page.locator('[data-starboard-form] [data-meowz-select-trigger]').first();
   const height = await expectedHeight();
-  expect(height).toBe(await page.evaluate(() => innerWidth <= 720 ? '44px' : '48px'));
+  expect(height).toBe('44px');
   expect((await geometry(field, height)).background).toBe('rgb(24, 24, 24)');
   expect((await geometry(trigger, height)).background).toBe('rgb(24, 24, 24)');
   expect(await native.evaluate(el => el.getBoundingClientRect().height)).toBeLessThanOrEqual(1);
@@ -1204,7 +1253,7 @@ test('Dashboard controls share geometry and monochrome interaction states', asyn
   expect(await textarea.evaluate(el => {
     const css = getComputedStyle(el);
     return [css.borderTopLeftRadius, css.minHeight, css.resize, css.backgroundColor];
-  })).toEqual(['12px', height === '44px' ? '112px' : '128px', 'vertical', 'rgb(24, 24, 24)']);
+  })).toEqual(['10px', page.viewportSize().width <= 720 ? '112px' : '128px', 'vertical', 'rgb(24, 24, 24)']);
   const variable = page.locator('.dash-variable-row button').first();
   await expect(variable).toBeVisible();
   expect((await variable.evaluate(controlStyle)).minHeight).toBe('32px');
@@ -1238,7 +1287,7 @@ test('Dashboard page and feature headings share responsive tokens and gutters', 
       document.body.append(probe);
       const expected = getComputedStyle(probe).fontSize;
       probe.remove();
-      const title = root.querySelector(feature ? ':scope > h2' : ':scope > h1');
+      const title = root.querySelector(':scope > h1');
       const eyebrow = root.querySelector(':scope > span');
       const description = root.querySelector(':scope > p');
       const rect = root.getBoundingClientRect();
@@ -1275,13 +1324,15 @@ test('Dashboard page and feature headings share responsive tokens and gutters', 
   await checkGutter('.dash-settings-page');
   await page.goto(base + '#logs');
   await expect(page.locator('[data-settings-form="logs"]')).toBeVisible();
-  await checkHeading('.dash-server-title > .dash-heading-copy');
+  await checkHeading('.dash-server-title > .dash-heading-copy', true);
   await checkGutter('[data-settings-form="logs"]');
   await page.evaluate(() => { location.hash = 'music-voice'; });
-  await checkHeading('.music-voice-header.dash-heading-copy', true);
+  await expect(page.locator('[data-server-heading] h1')).toHaveText('Music & Voice');
+  await checkHeading('.dash-server-title > .dash-heading-copy', true);
   await checkGutter('.music-voice-grid');
   await page.evaluate(() => { location.hash = 'server-layout'; });
-  await checkHeading('.layout-hero > .dash-heading-copy', true);
+  await expect(page.locator('[data-server-heading] h1')).toHaveText('Server Layout');
+  await checkHeading('.dash-server-title > .dash-heading-copy', true);
   await checkGutter('.server-layout-page');
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
@@ -1335,6 +1386,7 @@ test('Dashboard badges have consistent geometry and initial or updated semantic 
   await expect(input).toBeAttached();
   const badge = input.locator('xpath=ancestor::article').locator('.status');
   await toggle(input, badge);
+  await page.evaluate(() => { location.hash = 'overview'; });
   await check(page.locator('.dash-pills > span:visible').first());
   await page.evaluate(() => { location.hash = 'starboard'; });
   const form = page.locator('[data-starboard-form]');

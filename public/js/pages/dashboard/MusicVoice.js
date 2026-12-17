@@ -1,4 +1,4 @@
-import { cardHeader, headingCopy } from '../../components/dashboardCards.js';
+import { cardHeader } from '../../components/dashboardCards.js';
 import { escapeHtml as esc } from '../../utils.js';
 
 const disabled = value => value ? ' disabled' : '';
@@ -75,7 +75,6 @@ function spotifyCard(demo) {
 /** Keep the view independent of the active route, network and event handlers. */
 export function renderMusicVoicePage(data = {}, { demo = false } = {}) {
   return `<section class="music-voice-page" data-music-voice-page>
-    <header class="music-voice-header dash-heading-copy dash-heading-feature">${headingCopy('Server Utilities', 'Music & Voice', 'Connect Meowz to a voice channel without joining it yourself.', { feature: true })}</header>
     <div class="music-voice-grid">${playerCard(demo)}${voiceCard(data, demo)}${spotifyCard(demo)}</div>
   </section>`;
 }
