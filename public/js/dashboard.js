@@ -564,7 +564,8 @@ function attachGlobalSaveBar(server) {
         return;
       }
       discardDrafts(server.id);
-      if (!featureDrafts.has(window.location.hash.slice(1).toLowerCase())) renderServerPage(server.id, hashSection('overview'));
+      const route = routeInfo();
+      if (route.id === server.id && !featureDrafts.has(route.section)) renderServerPage(server.id, route.section);
     }
   });
 }
