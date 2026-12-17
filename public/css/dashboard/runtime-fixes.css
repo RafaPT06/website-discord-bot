@@ -6,30 +6,6 @@ body.dashboard-app-body .dash-side-nav.muted [data-backups-tab] {
   display: none !important;
 }
 
-body.dashboard-app-body .dash-side-nav:not(.muted) [data-starboard-tab],
-body.dashboard-app-body .dash-side-nav:not(.muted) [data-backups-tab] {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: .7rem;
-}
-
-body.dashboard-app-body .dash-side-nav:not(.muted) [data-starboard-tab]::before,
-body.dashboard-app-body .dash-side-nav:not(.muted) [data-backups-tab]::before {
-  content: '';
-  width: .34rem;
-  height: .34rem;
-  flex: 0 0 .34rem;
-  border-radius: 999px;
-  background: currentColor;
-  opacity: .45;
-}
-
-body.dashboard-app-body .dash-side-nav:not(.muted) [data-starboard-tab].is-active::before,
-body.dashboard-app-body .dash-side-nav:not(.muted) [data-backups-tab].is-active::before {
-  opacity: 1;
-}
-
 /* Dynamic feature links in the mobile drawer should only appear in Dashboard. */
 body.dashboard-app-body .dash-mobile-drawer .dash-drawer-group:not(:first-of-type) [data-starboard-tab],
 body.dashboard-app-body .dash-mobile-drawer .dash-drawer-group:not(:first-of-type) [data-backups-tab] {

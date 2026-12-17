@@ -20,18 +20,21 @@ body.dashboard-app-body {
   --mz-radius: .75rem;
   --mz-card-radius: 1rem;
   --mz-card-gap: 1.25rem;
-  --mz-card-padding: clamp(1rem, 1.8vw, 1.5rem);
+  --mz-card-padding: clamp(1rem, 1.55vw, 1.375rem);
+  --mz-card-shadow: 0 .4rem 1.3rem rgba(0,0,0,.2), inset 0 1px rgba(255,255,255,.025);
+  --mz-chrome-radius: .625rem;
+  --mz-chrome-line: rgba(255,255,255,.075);
   --mz-card-title-size: clamp(1.125rem, 1.4vw, 1.375rem);
   --mz-card-heading-gap: .75rem;
   --mz-card-header-gap: clamp(.65rem, 1.5vw, 1rem);
   --mz-card-eyebrow-size: .72rem;
   --mz-heading-space: 1.5rem;
-  --mz-page-title-size: clamp(2rem, 3.2vw, 2.75rem);
+  --mz-page-title-size: clamp(1.75rem, 2.55vw, 2.35rem);
   --mz-feature-title-size: clamp(1.35rem, 2vw, 1.8rem);
   --mz-page-copy-size: .95rem;
   --mz-page-eyebrow-size: .72rem;
   --mz-heading-line-gap: .35rem;
-  --mz-server-icon-size: clamp(3.75rem, 5.5vw, 4.875rem);
+  --mz-server-icon-size: clamp(3.25rem, 4.5vw, 4.25rem);
   --mz-server-heading-gap: 1rem;
   --mz-badge-height: 1.75rem;
   --mz-badge-padding: .625rem;
@@ -86,22 +89,136 @@ body.dashboard-app-body .dash-sidebar:hover::-webkit-scrollbar-thumb {
   background: #505050;
 }
 body.dashboard-app-body .dash-shell {
-  background: radial-gradient(circle at 88% 14%, rgba(160,160,160,.07), transparent 38%), radial-gradient(circle at 12% 90%, rgba(160,160,160,.035), transparent 35%), var(--mz-bg) !important;
+  background: radial-gradient(ellipse at 82% 0%, rgba(160,160,160,.055), transparent 54%), var(--mz-bg) !important;
 }
 body.dashboard-app-body .dash-main,
 body.dashboard-app-body .dash-content { background: transparent !important; }
 body.dashboard-app-body :is(.dash-side-nav a, .dash-current-server, .dash-switcher-server) {
   border-radius: var(--mz-radius);
 }
+body.dashboard-app-body .dash-side-nav a {
+  position: relative;
+  min-height: 2.5rem;
+  padding-inline: .95rem .65rem;
+  border: 1px solid transparent;
+  border-radius: var(--mz-chrome-radius);
+  color: #bdbdbd;
+  font-size: .9rem;
+  font-weight: 550;
+  line-height: 1.35;
+  background: transparent;
+  transition: color .15s ease, background-color .15s ease, border-color .15s ease;
+}
 body.dashboard-app-body .dash-side-nav a.is-active {
   background: var(--mz-raised);
-  border-color: var(--mz-border);
+  border-color: var(--mz-chrome-line);
   color: var(--mz-text);
+  font-weight: 720;
 }
 body.dashboard-app-body .dash-side-nav a:hover,
 body.dashboard-app-body .dash-switcher-server:hover {
   background: var(--mz-raised);
   color: var(--mz-text);
+}
+body.dashboard-app-body .dash-side-nav a.is-active::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 50%;
+  width: .2rem;
+  height: 1.15rem;
+  transform: translateY(-50%);
+  border-radius: 0 .2rem .2rem 0;
+  background: var(--mz-accent-hover);
+}
+body.dashboard-app-body .dash-side-nav a > span:empty { display: none; }
+body.dashboard-app-body .dash-side-nav { gap: .25rem; }
+body.dashboard-app-body .dash-side-nav small {
+  margin: .4rem .8rem .35rem;
+  color: var(--mz-muted);
+  font-size: .69rem;
+  font-weight: 650;
+  letter-spacing: .1em;
+}
+body.dashboard-app-body .dash-side-nav.muted {
+  border-color: var(--mz-chrome-line);
+  padding-top: .9rem;
+}
+body.dashboard-app-body .dash-current-server {
+  min-height: 3.75rem;
+  padding: .65rem;
+  border-radius: var(--mz-chrome-radius);
+}
+body.dashboard-app-body .dash-current-icon {
+  background: var(--mz-raised);
+  color: var(--mz-text);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-chrome-radius);
+  font-weight: 700;
+}
+body.dashboard-app-body .dash-current-server strong { font-size: .9rem; font-weight: 700; }
+body.dashboard-app-body .desktop-nav-links > a {
+  border-radius: var(--mz-chrome-radius);
+  font-weight: 600;
+  color: #bdbdbd;
+}
+body.dashboard-app-body .desktop-nav-links > a:is(:hover, .active) {
+  background: var(--mz-raised);
+  border-color: var(--mz-chrome-line);
+  color: var(--mz-text);
+  transform: none;
+}
+body.dashboard-app-body .demo-banner {
+  justify-content: flex-start;
+  align-items: center;
+  gap: .65rem 1rem;
+  background: var(--mz-surface);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-chrome-radius);
+  box-shadow: none;
+  padding: .65rem .9rem;
+}
+body.dashboard-app-body .demo-banner strong {
+  font-size: .85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+body.dashboard-app-body .demo-banner strong::before {
+  width: .4rem;
+  height: .4rem;
+  box-shadow: none;
+}
+body.dashboard-app-body .demo-banner span {
+  font-size: .82rem;
+  font-weight: 500;
+  color: #bdbdbd;
+}
+body.dashboard-app-body .dash-owner-toggle {
+  border-radius: var(--mz-chrome-radius);
+  background: var(--mz-surface);
+  border-color: var(--mz-border);
+  gap: .2rem;
+}
+body.dashboard-app-body .dash-owner-toggle button {
+  border-radius: calc(var(--mz-chrome-radius) - .2rem);
+  font-weight: 650;
+  border: 1px solid transparent;
+}
+body.dashboard-app-body .dash-owner-toggle button.is-active {
+  background: var(--mz-raised);
+  border-color: var(--mz-border);
+  color: var(--mz-text);
+}
+@media (max-width: 720px) {
+  body.dashboard-app-body .demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem .6rem;
+    padding: .6rem .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body.dashboard-app-body .dash-side-nav a { transition: none; }
 }
 body.dashboard-app-body .dash-server-switcher-menu {
   background: var(--mz-raised);
@@ -129,7 +246,7 @@ body.dashboard-app-body :is(button, a):focus-visible {
   body.dashboard-app-body {
     --mz-card-gap: .875rem;
     --mz-heading-space: 1rem;
-    --mz-page-title-size: clamp(1.6rem, 6.5vw, 2.15rem);
+    --mz-page-title-size: clamp(1.5rem, 6.2vw, 2rem);
     --mz-feature-title-size: clamp(1.2rem, 4.5vw, 1.5rem);
     --mz-page-copy-size: .9rem;
     --mz-page-eyebrow-size: .66rem;
@@ -157,7 +274,3 @@ body.dashboard-app-body .mobile-nav-link:is(:hover, :focus-visible, .active) {
 }
 body.dashboard-app-body .mobile-nav-link { font-weight: 600; }
 
-/* One decorative indicator for both static and dynamically inserted links. */
-body.dashboard-app-body .dash-side-nav a > span:empty { display: none; }
-body.dashboard-app-body .dash-side-nav a::before { content: ""; flex: 0 0 .375rem; height: .375rem; border-radius: 50%; background: currentColor; opacity: .45; }
-body.dashboard-app-body .dash-side-nav a.is-active::before { opacity: 1; }

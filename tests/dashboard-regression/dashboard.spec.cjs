@@ -495,6 +495,38 @@ test('Demo landing and settings remain responsive', async ({ page }) => {
   expect(writes).toEqual([]);
 });
 
+test('Refreshed dashboard chrome preserves view controls and responsive navigation', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  await page.goto('/demo/dashboard');
+  const heading = page.locator('.dash-landing-heading');
+  await expect(heading).toBeVisible();
+  await expect(heading.locator('[data-owner-mode="user"]')).toBeVisible();
+  await expect(heading.locator('[data-owner-mode="user"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.dash-topbar')).toBeHidden();
+  await expect(page.locator('.demo-banner')).toContainText('Real changes are disabled.');
+  await expect(page.locator('.demo-banner')).toHaveCSS('background-image', 'none');
+  await page.goto(base + '#overview');
+  const serverHeading = page.locator('.dash-server-title');
+  await expect(serverHeading).toBeVisible();
+  expect(await serverHeading.evaluate(el => {
+    const css = getComputedStyle(el);
+    const rect = el.getBoundingClientRect();
+    return css.backgroundImage.includes('linear-gradient') &&
+      rect.left >= 0 && rect.right <= document.documentElement.clientWidth + 1;
+  })).toBe(true);
+  if (page.viewportSize().width >= 981) {
+    const current = page.locator('.dash-side-nav[data-server-feature-nav] a[aria-current="page"]');
+    await expect(current).toBeVisible();
+    expect(await current.evaluate(el => parseFloat(getComputedStyle(el, '::before').width))).toBeGreaterThan(0);
+  } else {
+    const current = page.locator('.dash-tabs a[aria-current="page"]');
+    await expect(current).toBeVisible();
+    expect(await current.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none');
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('Desktop sidebar and main content occupy their intended columns', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop', 'Desktop grid only');
   await isolate(page);

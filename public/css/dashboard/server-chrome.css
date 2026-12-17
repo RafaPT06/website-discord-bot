@@ -23,61 +23,11 @@
     display: none !important;
   }
 
+  /* The shared server header owns the compact identity layout at every width. */
   body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-current-server > span:nth-child(2) {
     align-content: center;
   }
 
-  /* Reuse the existing metadata without duplicating a full pill row:
-     access sits beside the server name, member count remains below, and the
-     redundant Bot Installed badge is omitted. */
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-server-title > div {
-    min-width: 0;
-    display: grid !important;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    grid-template-areas:
-      "eyebrow eyebrow"
-      "title access"
-      "description description"
-      "members members";
-    align-items: center;
-    column-gap: .75rem;
-    row-gap: var(--mz-heading-line-gap);
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-server-title > div > span:first-child {
-    grid-area: eyebrow;
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-server-title h1 {
-    grid-area: title;
-    min-width: 0;
-    margin: 0 !important;
-    overflow-wrap: anywhere;
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-server-title p {
-    grid-area: description;
-    margin: 0 !important;
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-pills {
-    display: contents !important;
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-pills > span:first-child {
-    grid-area: members;
-    width: max-content;
-    margin-top: .2rem;
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-pills > span:nth-child(2) {
-    grid-area: access;
-    width: max-content;
-  }
-
-  body.dashboard-app-body .dash-shell[data-dashboard-server-shell] .dash-pills > span:nth-child(3) {
-    display: none !important;
-  }
 }
 
 /* Tablet and mobile keep the secondary navigation because the desktop sidebar
