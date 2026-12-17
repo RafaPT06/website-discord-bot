@@ -2,8 +2,11 @@ import assert from 'node:assert/strict';
 import { cardHeader, headingCopy, statusBadge, updateStatusBadge, countBadge, infoRow, serverIcon, editorPair } from '../public/js/components/dashboardCards.js';
 import { welcomePreview } from '../public/js/components/dashboardPreviews.js';
 import { renderDashboardHomePage, renderServerListRow } from '../public/js/pages/dashboard/Home.js';
-import { renderDashboardShell } from '../public/js/layouts/dashboardShell.js';
-import { renderDashboardBreadcrumb } from '../public/js/components/dashboardHeader.js';
+import { renderDashboardShell, renderDashboardPageShell } from '../public/js/layouts/dashboardShell.js';
+import { renderDashboardBreadcrumb, renderServerHeader, updateDashboardBreadcrumb, renderDashboardOwnerToggle } from '../public/js/components/dashboardHeader.js';
+import { serverNavigationItems } from '../public/js/components/serverNavigation.js';
+import { MAIN_NAV_ITEMS, renderMainNavLink } from '../public/js/components/navConfig.js';
+import { renderMobileNavDialog } from '../public/js/components/mobileDrawer.js';
 import { renderLogsStatus } from '../public/js/pages/dashboard/Logs.js';
 import { renderModerationStatus } from '../public/js/pages/dashboard/Moderation.js';
 import { configuredChannelLabel } from '../public/js/components/configurationStatus.js';
@@ -54,6 +57,45 @@ assert.match(serverShell, /<div class="dash-mobile-context">\s*<nav[\s\S]*?<\/na
 assert.ok(serverShell.includes('data-compact-server-switcher aria-haspopup="dialog" aria-expanded="false"'));
 assert.equal((serverShell.match(/data-compact-server-switcher/g) || []).length, 1);
 assert.ok(!renderDashboardShell(slots).includes('data-compact-server-switcher'));
+const shellServer = { id: 'demo-id', name: malicious, memberCount: 123 };
+const shellMenu = serverNavigationItems({ guildId: shellServer.id, coreHref: key => '/demo/server/demo-id#' + key, path: '/demo/server/demo-id' });
+const shellModel = {
+  server: shellServer, serverHref: '/demo/server/demo-id#overview', serverSections: shellMenu,
+  active: 'Logs', section: 'logs', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings',
+  ownerToggleMarkup: renderDashboardOwnerToggle('owner'), avatarMarkup: '<span>U</span>',
+  displayName: malicious, username: '@demo', content: '<section>Page content</section>',
+};
+const composedShell = renderDashboardPageShell(shellModel);
+assert.ok(composedShell.includes('data-dashboard-server-shell="demo-id"'));
+assert.equal((composedShell.match(/data-compact-server-switcher/g) || []).length, 1);
+assert.equal((composedShell.match(/data-dashboard-active-crumb /g) || []).length, 2);
+assert.equal((composedShell.match(/aria-current="page"/g) || []).length, 1);
+assert.match(composedShell, /href="\/demo\/server\/demo-id#logs" aria-current="page"/);
+assert.ok(composedShell.includes('<section>Page content</section>'));
+assert.ok(!composedShell.includes('<img src=x'));
+const heading = renderServerHeader({ server: shellServer, navigation: shellMenu, active: 'backups' });
+assert.equal((heading.match(/aria-current="page"/g) || []).length, 1);
+assert.match(heading, /data-backups-tab="true" aria-current="page"/);
+assert.ok(heading.includes('123 members'));
+assert.ok(!heading.includes('<img src=x'));
+const crumbs = [{}, {}], separators = [{}, {}];
+const crumbRoot = { querySelectorAll: selector => selector === '[data-dashboard-active-crumb]' ? crumbs : separators };
+updateDashboardBreadcrumb(crumbRoot, 'Overview', true);
+assert.ok([...crumbs, ...separators].every(node => node.hidden));
+updateDashboardBreadcrumb(crumbRoot, 'Logs');
+assert.ok([...crumbs, ...separators].every(node => !node.hidden));
+assert.ok(crumbs.every(node => node.textContent === 'Logs'));
+assert.match(renderDashboardOwnerToggle('owner'), /data-owner-mode="owner" class="is-active" aria-pressed="true"/);
+assert.match(renderDashboardOwnerToggle('owner'), /data-owner-mode="user" class="" aria-pressed="false"/);
+assert.match(renderDashboardOwnerToggle('user'), /data-owner-mode="user" class="is-active" aria-pressed="true"/);
+const dashboardNavItem = MAIN_NAV_ITEMS.find(item => item.route === '/dashboard');
+const settingsNavItem = MAIN_NAV_ITEMS.find(item => item.route === '/dashboard/settings');
+assert.equal(renderMainNavLink(dashboardNavItem), '<a href="/dashboard" data-nav-link data-route="/dashboard" data-auth-only hidden>Dashboard</a>');
+assert.equal(renderMainNavLink(dashboardNavItem, { demo: true, className: 'mobile-nav-link' }), '<a class="mobile-nav-link" href="/demo/dashboard" data-nav-link data-route="/dashboard">Dashboard</a>');
+assert.match(renderMainNavLink(settingsNavItem, { demo: true }), /href="\/demo\/settings"/);
+assert.ok(renderMobileNavDialog({ demo: true }).includes(renderMainNavLink(settingsNavItem, { demo: true, className: 'mobile-nav-link' })));
+assert.ok(!renderMainNavLink({ href: '/', route: '/', label: malicious }).includes('<img'));
+
 assert.equal(headingCopy('', 'Title', ''), '<h1>Title</h1>');
 assert.ok(serverIcon({ name: '<img>' }, 'dash-list-icon').includes('&lt;'));
 const installedRow = renderServerListRow({ id: 'a b', name: malicious, memberCount: 42, accessLabel: 'Manage Server' }, { type: 'installed', dashboardHref: '/demo/dashboard', demo: true });

@@ -677,6 +677,15 @@ test('Dashboard directory search and overview shortcuts preserve demo navigation
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('#Souless');
   await expect(summary).toHaveText('1 of 5 servers shown');
+  // The delegated toggle must remain usable after the shell is replaced.
+  await expect(page.locator('[data-owner-mode="owner"]:visible').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-owner-mode="user"]:visible').first().click();
+  await expect(search).toHaveValue('demo-souless');
+  await expect(rows).toHaveCount(0);
+  await expect(page.locator('[data-owner-mode="user"]:visible').first()).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-owner-mode="owner"]:visible').first().click();
+  await expect(rows).toHaveCount(1);
+  await expect(summary).toHaveText('1 of 5 servers shown');
   await search.fill('');
   await expect(rows).toHaveCount(5);
   await page.locator('a[data-dashboard-server-row]').filter({ hasText: '#Souless' }).click();

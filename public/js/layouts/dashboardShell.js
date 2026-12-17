@@ -1,4 +1,7 @@
 import { escapeHtml } from '../utils.js';
+import { serverIcon } from '../components/dashboardCards.js';
+import { renderDashboardBreadcrumb, renderDashboardTopbar } from '../components/dashboardHeader.js';
+import { renderDashboardCard, renderCurrentServerCard, renderDashboardSidebarNav } from '../components/dashboardSidebar.js';
 
 /**
  * Shared dashboard page shell, equivalent to a Laravel application layout.
@@ -43,4 +46,27 @@ export function renderDashboardShell({
       </div>
     </div>
   `;
+}
+
+/** Assemble all persistent dashboard chrome from a single view model.
+ * Pages provide only their content; auth state and routing stay in the controller.
+ */
+export function renderDashboardPageShell({
+  server = null, serverHref = null, serverSections = null, active = 'Dashboard',
+  section = 'dashboard', dashboardHref, settingsHref, demoBanner = '',
+  ownerToggleMarkup = '', avatarMarkup, displayName, username, content = '',
+}) {
+  const header = { dashboardHref, serverHref, serverName: server?.name, active };
+  return renderDashboardShell({
+    serverId: server?.id,
+    demoBanner,
+    dashboardHref,
+    serverCard: server ? renderCurrentServerCard({
+      serverHref, serverIconMarkup: serverIcon(server, 'dash-current-icon'), serverName: server.name,
+    }) : renderDashboardCard({ dashboardHref }),
+    navigation: renderDashboardSidebarNav({ serverSections, active: section, dashboardHref, settingsHref }),
+    topbar: renderDashboardTopbar({ ...header, ownerToggleMarkup, settingsHref, avatarMarkup, displayName, username }),
+    breadcrumb: renderDashboardBreadcrumb(header),
+    content,
+  });
 }

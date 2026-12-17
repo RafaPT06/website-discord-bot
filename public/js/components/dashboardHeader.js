@@ -1,4 +1,6 @@
-import { escapeHtml } from '../utils.js';
+import { escapeHtml, formatNumber } from '../utils.js';
+import { headingCopy, serverIcon } from './dashboardCards.js';
+import { renderNavigationLink } from './serverNavigation.js';
 
 /** Shared breadcrumb markup for desktop and mobile dashboard headers. */
 function breadcrumbItems({ dashboardHref, serverHref, serverName, active, rootLabel }) {
@@ -28,4 +30,29 @@ export function renderDashboardTopbar({
         <a class="dash-user-pill" href="${escapeHtml(settingsHref)}">${avatarMarkup}<span><strong>${escapeHtml(displayName)}</strong><small>${escapeHtml(username)}</small></span><em>OWNER</em></a>
       </div>
     </header>`;
+}
+
+/** Shared server heading and feature tabs, independent of dashboard state. */
+export function renderServerHeader({ server, navigation, active }) {
+  const members = typeof server.memberCount === 'number' ? `${formatNumber(server.memberCount)} members` : 'Members unavailable';
+  const pills = `<div class="dash-pills"><span>${escapeHtml(members)}</span><span>${escapeHtml(server.accessLabel || 'Manage Server')}</span><span>Bot Installed</span></div>`;
+  const tabs = navigation.map(item => renderNavigationLink({ ...item, active })).join('');
+  return `<section class="dash-server-title">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy("Server Dashboard", server.name, "Manage Meowz features for this server.")}${pills}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>`;
+}
+
+/** Keep both mounted breadcrumb variants in sync without replacing the shell. */
+export function updateDashboardBreadcrumb(root, active, isOverview = false) {
+  root.querySelectorAll('[data-dashboard-active-crumb]').forEach(crumb => {
+    crumb.textContent = active;
+    crumb.hidden = isOverview;
+  });
+  root.querySelectorAll('[data-dashboard-active-separator]').forEach(separator => {
+    separator.hidden = isOverview;
+  });
+}
+
+export function renderDashboardOwnerToggle(viewMode) {
+  return `<div class="dash-owner-toggle" role="group" aria-label="Dashboard view mode">${[
+    ['user', 'User View'], ['owner', 'Owner View'],
+  ].map(([mode, label]) => `<button type="button" data-owner-mode="${mode}" class="${viewMode === mode ? 'is-active' : ''}" aria-pressed="${viewMode === mode}">${label}</button>`).join('')}</div>`;
 }
