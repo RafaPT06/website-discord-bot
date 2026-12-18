@@ -15,6 +15,7 @@
   gap: .85rem;
   padding: var(--mz-card-padding, 1rem);
   min-width: 0;
+  container: music-card / inline-size;
 }
 .music-voice-card .dash-card-head { margin: 0; }
 .music-voice-card p { color: var(--mz-muted); line-height: 1.55; }
@@ -25,8 +26,14 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
   gap: .6rem;
 }
-.music-player-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5rem), 1fr)); }
-.music-voice-actions button { min-width: 0; white-space: normal; }
+/* Four playback controls and three connection controls use complete rows. */
+.music-player-controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.music-connection-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.music-voice-actions button { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+@container music-card (max-width: 24rem) {
+  .music-player-controls, .music-connection-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .music-connection-actions [data-music-voice-refresh] { grid-column: 1 / -1; }
+}
 .music-voice-message { font-size: .84rem; margin: 0; overflow-wrap: anywhere; }
 .music-voice-status { text-transform: capitalize; }
 .music-voice-loading { padding: 2rem; color: var(--mz-muted); }
@@ -65,11 +72,18 @@
   gap: var(--mz-card-gap);
   align-items: start;
 }
-.music-spotify-group { display: grid; gap: .65rem; min-width: 0; }
+.music-spotify-group { display: grid; gap: .65rem; min-width: 0; container: spotify-group / inline-size; }
 .music-spotify-search { display: grid; gap: .5rem; }
-.music-spotify-search-row { display: flex; flex-wrap: wrap; gap: .6rem; min-width: 0; }
-.music-spotify-search-row input { flex: 1 1 10rem; min-width: 0; }
-.music-spotify-search-row button { flex: 1 0 auto; }
+.music-spotify-search-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  gap: .6rem;
+  min-width: 0;
+}
+.music-spotify-search-row input { width: 100%; min-width: 0; }
+@container spotify-group (max-width: 25rem) {
+  .music-spotify-search-row { grid-template-columns: minmax(0, 1fr); }
+}
 .music-spotify-results { display: grid; gap: .6rem; min-width: 0; font-size: .86rem; color: var(--mz-muted); }
 .music-spotify-results:empty { display: none; }
 .music-spotify-track {
