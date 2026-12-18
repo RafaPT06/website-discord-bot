@@ -324,6 +324,83 @@ test('Extended feature cards and controls fit the dashboard', async ({ page }) =
   expect(writes).toEqual([]);
 });
 
+test('Dashboard form help and music action rows stay aligned at compact widths', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const widths = page.viewportSize().width === 390 ? [390, 320] : [page.viewportSize().width];
+
+  for (const width of widths) {
+    await page.setViewportSize({ width, height: page.viewportSize().height });
+    await page.goto(base + '#starboard');
+    const fields = page.locator('[data-starboard-form] .dash-editor-fields');
+    await expect(fields).toBeVisible();
+    const geometry = await fields.evaluate(grid => {
+      const [emoji, threshold] = [...grid.querySelectorAll('.dash-field')];
+      const rect = element => element.getBoundingClientRect();
+      return {
+        aligned: Math.abs(rect(emoji).top - rect(threshold).top) <= 1,
+        controlsAligned: Math.abs(rect(emoji.querySelector('input')).top - rect(threshold.querySelector('input')).top) <= 1,
+        help: [...grid.querySelectorAll('.dash-field > small')].map(el => getComputedStyle(el).textAlign),
+        ordered: rect(threshold).top >= rect(emoji).bottom - 1
+      };
+    });
+    expect(geometry.help.every(value => ['start', 'left'].includes(value))).toBe(true);
+    expect(geometry.aligned ? geometry.controlsAligned : geometry.ordered).toBe(true);
+
+    await page.goto(base + '#welcome');
+    const counter = page.locator('[data-count-for="welcomeMessage"]');
+    await expect(counter).toBeVisible();
+    expect(['end', 'right']).toContain(await counter.evaluate(el => getComputedStyle(el.parentElement).textAlign));
+
+    await page.goto(base + '#music-voice');
+    const music = page.locator('[data-music-voice-page]');
+    await expect(music).toBeVisible();
+    const layout = await music.evaluate(root => {
+      const rect = el => el.getBoundingClientRect();
+      const near = (a, b) => Math.abs(a - b) <= 2;
+      const columns = el => getComputedStyle(el).gridTemplateColumns.split(' ').length;
+      const playback = root.querySelector('.music-player-controls');
+      const connection = root.querySelector('.music-connection-actions');
+      const playerButtons = [...playback.querySelectorAll('button')];
+      const voiceButtons = [...connection.querySelectorAll('button')];
+      const playerRows = [...new Set(playerButtons.map(button => Math.round(rect(button).top)))];
+      const evenlySized = playerButtons.every(button => near(rect(button).width, rect(playerButtons[0]).width));
+      const refreshFull = near(rect(voiceButtons[2]).width, rect(connection).width);
+      const searches = [...root.querySelectorAll('.music-spotify-search-row')].map(row => {
+        const input = row.querySelector('input');
+        const button = row.querySelector('button');
+        const stacked = columns(row) === 1;
+        return {
+          stacked,
+          good: stacked
+            ? near(rect(input).width, rect(row).width) && near(rect(button).width, rect(row).width) && rect(button).top >= rect(input).bottom
+            : rect(input).right <= rect(button).left && rect(input).width > rect(button).width
+        };
+      });
+      const overflow = [...root.querySelectorAll('.dash-card, input:not([type=hidden]), button')].some(el => {
+        const bounds = rect(el);
+        return bounds.width > 0 && (bounds.left < rect(root).left - 2 || bounds.right > rect(root).right + 2);
+      });
+      return { playback: columns(playback), voice: columns(connection), playerRows: playerRows.length, evenlySized, refreshFull, searches, overflow };
+    });
+    expect([2, 4]).toContain(layout.playback);
+    expect(layout.playerRows).toBe(4 / layout.playback);
+    expect(layout.evenlySized).toBe(true);
+    expect([2, 3]).toContain(layout.voice);
+    if (layout.voice === 2) expect(layout.refreshFull).toBe(true);
+    expect(layout.searches).toHaveLength(2);
+    expect(layout.searches.every(search => search.good)).toBe(true);
+    expect(layout.overflow).toBe(false);
+    if (width <= 390) {
+      expect(layout.playback).toBe(2);
+      expect(layout.voice).toBe(2);
+      expect(layout.searches.every(search => search.stacked)).toBe(true);
+    }
+    await page.screenshot({ path: test.info().outputPath(`music-voice-polish-${width}.png`), fullPage: true, animations: 'disabled' });
+  }
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
+});
+
 test('Legacy light theme preference cannot change the dashboard theme', async ({ page }) => {
   await isolate(page);
   await page.addInitScript(() => {

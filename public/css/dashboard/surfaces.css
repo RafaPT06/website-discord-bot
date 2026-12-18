@@ -375,6 +375,7 @@ body.dashboard-app-body :is(.dash-feature-editor, .dash-editor-pair) {
 body.dashboard-app-body .dash-editor-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  align-items: start;
   gap: .75rem;
   min-width: 0;
 }

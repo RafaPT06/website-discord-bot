@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Responsive dashboard finishing touches",
+    "items": [
+      "Aligned grouped settings fields and their explanatory text while preserving right-aligned character counts.",
+      "Balanced playback and voice controls into complete rows on smaller cards and gave Spotify searches full-width inputs when space is limited.",
+      "Expanded cross-device checks for compact dashboard controls, including narrow 320px screens."
+    ]
+  },
+  {
+    "date": "2026-12-18",
     "title": "Advanced dashboard tools refresh",
     "items": [
       "Simplified the backup schedule into readable status rows, distinguished unsaved configuration from the saved schedule, and visibly disabled manual exports in demo mode.",

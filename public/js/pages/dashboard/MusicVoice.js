@@ -40,7 +40,7 @@ function voiceCard(data, demo) {
   return `<article class="dash-card music-voice-card" data-music-voice-connection>
     ${cardHeader('', 'Voice connection', '', `<span class="music-voice-status">${connected ? 'Connected' : 'Disconnected'}</span>`)}
     <label for="music-voice-channel">Voice channel</label><select id="music-voice-channel" data-music-voice-select>${renderVoiceOptions(data.channels, data.voice?.channelId)}</select>
-    <div class="music-voice-actions">
+    <div class="music-voice-actions music-connection-actions">
       <button type="button" class="dash-primary-btn" data-music-voice-join${disabled(demo)}>Join channel</button>
       <button type="button" class="dash-secondary-btn" data-music-voice-leave${disabled(demo || !connected)}>Disconnect</button>
       <button type="button" class="dash-secondary-btn" data-music-voice-refresh>Refresh</button>

@@ -154,7 +154,19 @@ body.dashboard-app-body button:is(.dash-primary-btn, .dash-secondary-btn, .dash-
 
 /* Shared settings form rhythm and visible keyboard focus for custom switches. */
 body.dashboard-app-body .dash-tab-content .dash-form-card { gap: 1rem !important; }
-body.dashboard-app-body .dash-tab-content .dash-field { gap: .45rem !important; min-width: 0; margin: 0 !important; }
+body.dashboard-app-body .dash-tab-content .dash-field {
+  gap: .45rem !important;
+  min-width: 0;
+  margin: 0 !important;
+  align-content: start;
+}
+/* Explanations follow the label's reading edge; only counts align to the end. */
+body.dashboard-app-body .dash-field > small {
+  text-align: start;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+body.dashboard-app-body .dash-field > small:has([data-count-for]) { text-align: end; }
 body.dashboard-app-body .dash-tab-content .dash-field > span { font-weight: 600; font-size: .875rem; }
 /* Setting rows put the label first and the switch at a stable right edge. */
 body.dashboard-app-body .dash-tab-content .dash-switch {
