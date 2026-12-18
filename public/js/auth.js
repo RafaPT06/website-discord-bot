@@ -1,6 +1,7 @@
 import { escapeHtml } from './utils.js';
 import { MAIN_NAV_ITEMS, renderMainNavLink } from './components/navConfig.js';
 import { setActiveRoute } from './navigation.js';
+import { parseDashboardRoute } from './components/serverNavigation.js';
 import { DEMO_USER, isDemoRoute } from './demoData.js';
 
 function authAreaEls() { return Array.from(document.querySelectorAll('[data-auth-area]')); }
@@ -44,8 +45,10 @@ function setAuthOnlyVisible(isVisible) {
 
   const dashboardSection = dashboardSectionEl();
   const dashboardGuest = dashboardGuestEl();
-  if (dashboardSection) dashboardSection.hidden = !isVisible;
-  if (dashboardGuest) dashboardGuest.hidden = isVisible;
+  // Local preferences are public; server pages still require authentication.
+  const showSettings = parseDashboardRoute(window.location).settings === true;
+  if (dashboardSection) dashboardSection.hidden = !isVisible && !showSettings;
+  if (dashboardGuest) dashboardGuest.hidden = isVisible || showSettings;
 }
 
 function closeProfileMenus(exceptWrap = null) {

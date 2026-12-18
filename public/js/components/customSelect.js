@@ -157,8 +157,9 @@ function enhance(select) {
   root.className = 'meowz-select';
   root.id = id;
   root.dataset.meowzSelect = '';
+  const labelledBy = select.getAttribute('aria-labelledby');
   root.innerHTML = `
-    <button type="button" class="meowz-select-trigger" data-meowz-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu" ${select.disabled ? 'disabled' : ''}>
+    <button type="button" class="meowz-select-trigger" data-meowz-select-trigger role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-menu" ${labelledBy ? `aria-labelledby="${escapeHtml(labelledBy)}"` : ''} ${select.disabled ? 'disabled' : ''}>
       <span class="meowz-select-leading" aria-hidden="true">${escapeHtml(getIcon(select))}</span>
       <span class="meowz-select-value" data-meowz-select-value>${escapeHtml(selected?.textContent?.trim() || 'Choose an option')}</span>
       <span class="meowz-select-chevron" aria-hidden="true">⌄</span>

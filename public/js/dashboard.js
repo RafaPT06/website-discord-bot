@@ -9,7 +9,7 @@ import {
 } from './components/dashboardPreviews.js';
 import { createLivePreviewController } from './components/livePreviewController.js';
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
-import { renderSettingsView } from './pages/dashboard/Settings.js';
+import { renderSettingsView, renderSettingsViewMode } from './pages/dashboard/Settings.js';
 import { renderLogsPage, renderLogsStatus } from './pages/dashboard/Logs.js';
 import { renderModerationPage, renderModerationStatus } from './pages/dashboard/Moderation.js';
 import { renderLevelingPage } from './pages/dashboard/Leveling.js';
@@ -41,7 +41,7 @@ import { dashboardDirectory, dashboardDirectoryScope } from './components/dashbo
 import { createDashboardServerData } from './components/dashboardServerData.js';
 import { getActiveUser } from './auth.js';
 import { isDemoRoute } from './demoData.js';
-import { applyTheme as applyStoredTheme, setStoredTheme } from './components/theme.js';
+import { getStoredLanguage } from './components/i18n.js';
 
 const els = {
   home: document.querySelector('[data-dashboard-home]'),
@@ -49,10 +49,8 @@ const els = {
   detailContent: document.querySelector('[data-server-detail-content]'),
 };
 
-const OWNER_VIEW_STORAGE_KEY = 'meowzDashboardViewMode';
-const DASHBOARD_PREFS_KEY = 'meowzDashboardPreferences';
-const VALID_THEMES = new Set(['dark', 'light']);
-const VALID_LANGUAGES = new Set(['en', 'pt', 'es', 'de', 'fr']);
+// Demo view choices must not change the real account's local preference.
+const OWNER_VIEW_STORAGE_KEY = isDemoMode() ? 'meowzDemoDashboardViewMode' : 'meowzDashboardViewMode';
 let viewMode = localStorage.getItem(OWNER_VIEW_STORAGE_KEY) === 'owner' ? 'owner' : 'user';
 const serverData = createDashboardServerData({
   getServer: getDashboardServer,
@@ -141,29 +139,6 @@ function dashboardBase() { return isDemoMode() ? '/demo/dashboard' : '/dashboard
 function settingsPath() { return isDemoMode() ? '/demo/settings' : '/dashboard/settings'; }
 function demoBadge() { return isDemoMode() ? '<div class="demo-banner" role="status"><strong>Demo Mode</strong><span>Read-only preview using fake data. Real changes are disabled.</span></div>' : ''; }
 function readOnlyDemoToast() { showStatusToast('info', 'Demo mode is read-only', 'Real changes are disabled in preview mode.'); }
-
-function readDashboardPrefs() {
-  try {
-    const prefs = JSON.parse(localStorage.getItem(DASHBOARD_PREFS_KEY) || '{}');
-    return {
-      theme: VALID_THEMES.has(prefs.theme) ? prefs.theme : (localStorage.getItem('meowzTheme') || 'dark'),
-      language: VALID_LANGUAGES.has(prefs.language) ? prefs.language : 'en',
-      compactCards: Boolean(prefs.compactCards),
-    };
-  } catch {
-    return { theme: localStorage.getItem('meowzTheme') || 'dark', language: 'en', compactCards: false };
-  }
-}
-function writeDashboardPrefs(next) {
-  const prefs = { ...readDashboardPrefs(), ...next };
-  localStorage.setItem(DASHBOARD_PREFS_KEY, JSON.stringify(prefs));
-  setStoredTheme(prefs.theme);
-  return prefs;
-}
-function applyTheme(theme = readDashboardPrefs().theme) {
-  return applyStoredTheme(theme);
-}
-applyTheme();
 
 function routeInfo() { return parseDashboardRoute(window.location); }
 
@@ -439,28 +414,6 @@ function attachGlobalSaveBar(server) {
     }
   });
 }
-function settingsPage(data = {}) {
-  const prefs = readDashboardPrefs();
-  return renderSettingsView(prefs, { isOwner: Boolean(data.isOwner), authenticated: Boolean(data.authenticated || activeUser()), demo: isDemoMode(), ownerToggle });
-}
-
-function attachDashboardSettings() {
-  const form = document.querySelector('[data-dashboard-settings]');
-  if (!form) return;
-  form.querySelectorAll('[data-theme-choice]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const theme = VALID_THEMES.has(btn.dataset.themeChoice) ? btn.dataset.themeChoice : 'dark';
-      writeDashboardPrefs({ theme });
-      form.querySelectorAll('[data-theme-choice]').forEach((item) => item.classList.toggle('is-active', item === btn));
-      showStatusToast('success', 'Theme updated', `${theme === 'dark' ? 'Dark' : 'Light'} mode selected.`);
-    });
-  });
-  form.querySelector('select[name="language"]')?.addEventListener('change', (event) => {
-    const language = VALID_LANGUAGES.has(event.target.value) ? event.target.value : 'en';
-    writeDashboardPrefs({ language });
-    showStatusToast('success', 'Language saved', 'Translations can be connected later.');
-  });
-}
 async function renderSettingsPage() {
   if (!els.home) return;
   const renderNonce = ++serverRenderNonce;
@@ -469,24 +422,27 @@ async function renderSettingsPage() {
   els.home.hidden = false;
   if (els.detail) els.detail.hidden = true;
   document.title = isDemoMode() ? 'Demo Settings — Meowz' : 'Settings — Meowz';
-  const authenticated = isAuthenticated();
-  els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: loadingCard('Loading settings...') });
 
-  if (!authenticated && !isDemoMode()) {
-    els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: settingsPage({ authenticated: false, isOwner: false }) });
-    attachDashboardSettings();
-    return;
-  }
+  // Render local settings immediately; only the view-mode control depends on
+  // a verified directory response. Never replace the language control on load.
+  const authenticated = canAccessProtected();
+  els.home.innerHTML = shell({
+    active: 'Settings', section: 'settings',
+    content: renderSettingsView({ language: getStoredLanguage() }, {
+      authenticated, accessPending: authenticated, ownerToggle,
+    }),
+  });
+  if (!authenticated) return;
 
   try {
     const data = await loadDirectory();
     if (renderNonce !== serverRenderNonce) return;
-    els.home.innerHTML = shell({ active: 'Settings', section: 'settings', showOwnerToggle: false, isOwner: Boolean(data.isOwner), content: settingsPage({ ...data, authenticated: true }) });
-    attachDashboardSettings();
+    const card = els.home.querySelector('[data-settings-view-mode]');
+    if (card) card.outerHTML = renderSettingsViewMode({ isOwner: Boolean(data.isOwner), ownerToggle });
   } catch (err) {
     if (renderNonce !== serverRenderNonce) return;
-    els.home.innerHTML = shell({ active: 'Settings', section: 'settings', content: settingsPage({ authenticated: true, isOwner: false }) });
-    attachDashboardSettings();
+    const card = els.home.querySelector('[data-settings-view-mode]');
+    if (card) card.outerHTML = renderSettingsViewMode({ accessUnavailable: true, ownerToggle });
     showStatusToast('error', 'Settings loaded with limited access', err.message || 'Could not verify owner mode.');
   }
 }
@@ -649,6 +605,11 @@ async function renderServerPage(id, section = 'overview') {
 const dispatchRoute = createDashboardRouteDispatcher({
   getLocation: () => window.location,
   onRoute(route) {
+    const showDashboard = route.settings || canAccessProtected();
+    const dashboard = document.querySelector('[data-dashboard]');
+    const guest = document.querySelector('[data-dashboard-guest]');
+    if (dashboard) dashboard.hidden = !showDashboard;
+    if (guest) guest.hidden = showDashboard;
     if (route.settings) return renderSettingsPage();
     if (!canAccessProtected()) {
       ++serverRenderNonce;
@@ -685,6 +646,15 @@ function handleOwnerMode(event) {
   viewMode = mode;
   localStorage.setItem(OWNER_VIEW_STORAGE_KEY, viewMode);
   showStatusToast('success', 'View mode changed', mode === 'owner' ? 'Owner view enabled.' : 'User preview enabled.');
+  if (button.closest('[data-settings-view-mode]')) {
+    // Update the same buttons in place; the next server page loads this mode.
+    button.closest('[data-settings-view-mode]').querySelectorAll('[data-owner-mode]').forEach(item => {
+      const active = item.dataset.ownerMode === viewMode;
+      item.classList.toggle('is-active', active);
+      item.setAttribute('aria-pressed', String(active));
+    });
+    return;
+  }
   void dispatchRoute({ force: true });
 }
 
