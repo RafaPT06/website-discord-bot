@@ -997,6 +997,7 @@ test('Shared server menu renders all catalog sections consistently', async ({ pa
       await expect(group.locator('a[aria-current="page"]')).toHaveAttribute('href', new RegExp('#' + active + '$'));
     }
     await expect(page.locator('.dash-side-nav:not([data-server-feature-nav]) a[data-starboard-tab], .dash-side-nav:not([data-server-feature-nav]) a[data-avatar-tracker-tab]')).toHaveCount(0);
+    await expect(page.locator('.dash-sidebar [data-dashboard-nav-group="Account"], .dash-sidebar a[href$="/settings"]')).toHaveCount(0);
   }
   await check('music-voice');
   await page.evaluate(() => { location.hash = 'logs'; });

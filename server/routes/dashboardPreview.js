@@ -1,4 +1,5 @@
 const express = require('express');
+const { discordAvatarUrl } = require('../services/discordProfile');
 const { requestBotApi, requestBotApiBuffer } = require('../api/botApi');
 const { requirePreviewAccess } = require('../middleware/access');
 
@@ -14,11 +15,7 @@ function guildIdFromRequest(req, payload = {}) {
   return match?.[1] || null;
 }
 
-function discordAvatar(user, size = 256) {
-  if (!user?.id || !user?.avatar) return null;
-  const ext = String(user.avatar).startsWith('a_') ? 'gif' : 'png';
-  return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=${size}`;
-}
+
 
 async function resolveDashboardMember(guildId, userId) {
   if (!guildId || !userId) return null;
@@ -48,7 +45,7 @@ router.post('/api/dashboard/preview/:kind', requirePreviewAccess, async (req, re
     const sessionName = sessionUser?.globalName || sessionUser?.global_name || sessionUser?.username || null;
     const resolvedName = member?.displayName || member?.globalName || member?.username || sessionName
       || payload.displayName || payload.userName || payload.username || 'Member';
-    const resolvedAvatar = member?.avatarUrl || discordAvatar(sessionUser) || payload.avatarUrl || null;
+    const resolvedAvatar = member?.avatarUrl || discordAvatarUrl(sessionUser, 256) || payload.avatarUrl || null;
 
     const result = await requestBotApiBuffer(`/api/previews/${encodeURIComponent(kind)}`, {
       method: 'POST',

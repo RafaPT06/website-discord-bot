@@ -1,14 +1,9 @@
 const express = require('express');
+const { discordAvatarUrl } = require('../services/discordProfile');
 const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
 const { requireAuth, requireDashboardServerAccess, getOwnerId, isBotOwner } = require('../middleware/access');
 
 const router = express.Router();
-function discordAvatar(user, size = 96) {
-  if (!user?.id || !user?.avatar) return null;
-  const ext = String(user.avatar).startsWith('a_') ? 'gif' : 'png';
-  return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=${size}`;
-}
-
 function mergeDefaultAccessUsers(req, data = {}) {
   const defaults = Array.isArray(data.defaultUsers) ? [...data.defaultUsers] : [];
   const seen = new Set(defaults.map((user) => String(user.userId || user.id || '')).filter(Boolean));
@@ -23,7 +18,7 @@ function mergeDefaultAccessUsers(req, data = {}) {
       userId: String(sessionUser.id),
       displayName: sessionUser.globalName || sessionUser.username || 'Current Manager',
       username: sessionUser.username ? `@${sessionUser.username}` : null,
-      avatarUrl: discordAvatar(sessionUser),
+      avatarUrl: discordAvatarUrl(sessionUser),
       source: isBotOwner(req.sessionData) ? 'bot_owner' : 'manage_server',
       removable: false,
     });

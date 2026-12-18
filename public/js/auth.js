@@ -1,4 +1,5 @@
 import { escapeHtml } from './utils.js';
+import { accountDisplayName as displayName, accountUsername as usernameText, renderAccountAvatar as renderAvatar, bindAccountAvatarEvents } from './components/accountIdentity.js';
 import { MAIN_NAV_ITEMS, renderMainNavLink } from './components/navConfig.js';
 import { setActiveRoute } from './navigation.js';
 import { parseDashboardRoute } from './components/serverNavigation.js';
@@ -10,31 +11,7 @@ function dashboardSectionEl() { return document.querySelector('[data-dashboard]'
 function dashboardGuestEl() { return document.querySelector('[data-dashboard-guest]'); }
 let activeUser = null;
 
-function avatarUrl(user, size = 96) {
-  if (!user?.id || !user?.avatar) return null;
-  const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
-  return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=${size}`;
-}
-
-function displayName(user) {
-  return user?.globalName || user?.username || 'Discord User';
-}
-
-function usernameText(user) {
-  return user?.username ? `@${user.username}` : '@discord';
-}
-
-function renderAvatar(user, className = 'nav-user-avatar', size = 96) {
-  const image = avatarUrl(user, size);
-  const name = displayName(user);
-  const fallback = escapeHtml(name.slice(0, 1).toUpperCase() || 'U');
-
-  if (!image) {
-    return `<span class="${className} ${className}-fallback" aria-hidden="true">${fallback}</span>`;
-  }
-
-  return `<span class="${className}" aria-hidden="true"><img src="${escapeHtml(image)}" alt="" loading="lazy" /></span>`;
-}
+bindAccountAvatarEvents();
 
 function setAuthOnlyVisible(isVisible) {
   document.body.classList.toggle('dashboard-signed-in', Boolean(isVisible));
@@ -78,7 +55,6 @@ function renderDashboard(user) {
 
   const name = displayName(user);
   const username = usernameText(user);
-  const avatar = avatarUrl(user, 128);
 
   const title = dashboardSection.querySelector('[data-dashboard-title]');
   const avatarEl = dashboardSection.querySelector('[data-dashboard-avatar]');
@@ -92,9 +68,8 @@ function renderDashboard(user) {
   if (idEl) idEl.textContent = user?.id || '—';
 
   if (avatarEl) {
-    avatarEl.textContent = avatar ? '' : (name.slice(0, 1).toUpperCase() || 'U');
-    avatarEl.classList.toggle('has-image', Boolean(avatar));
-    avatarEl.style.backgroundImage = avatar ? `url(${avatar})` : '';
+    avatarEl.innerHTML = renderAvatar(user, 'dashboard-identity-avatar');
+    avatarEl.style.backgroundImage = '';
   }
 }
 

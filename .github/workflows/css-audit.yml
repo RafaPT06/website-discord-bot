@@ -19,6 +19,7 @@ on:
       - 'scripts/test-feature-drafts.mjs'
       - 'scripts/test-feature-lifecycle.mjs'
       - 'scripts/test-restore-preview.mjs'
+      - 'scripts/test-discord-profile.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -42,6 +43,7 @@ on:
       - 'scripts/test-feature-drafts.mjs'
       - 'scripts/test-feature-lifecycle.mjs'
       - 'scripts/test-restore-preview.mjs'
+      - 'scripts/test-discord-profile.mjs'
       - 'views/**'
       - 'package.json'
       - '.github/workflows/css-audit.yml'
@@ -99,6 +101,9 @@ jobs:
 
       - name: Test shared dashboard card components
         run: node scripts/test-dashboard-cards.mjs
+
+      - name: Test Discord profile and avatar fallback
+        run: node scripts/test-discord-profile.mjs
 
       - name: Test website access controls
         run: node scripts/test-access.js
