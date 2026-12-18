@@ -1,77 +1,67 @@
-/* Dark-only Settings layout.
-   The removed theme card must not leave the remaining cards stranded in the
-   original two-column placement. */
-
-body.dashboard-app-body .dash-settings-page.dash-settings-dark-only {
+/* Settings uses the same card geometry and controls as the server dashboard,
+   with rows sized by their content instead of stretching unrelated cards. */
+body.dashboard-app-body .dash-settings-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-}
-
-body.dashboard-app-body .dash-settings-page.dash-settings-dark-only > .dash-card {
-  min-width: 0;
-  margin: 0 !important;
-}
-
-body.dashboard-app-body .dash-settings-page.dash-settings-dark-only > .dash-settings-future-card {
-  grid-column: 1 / -1;
+  max-width: 62rem;
   width: 100%;
-}
-
-body.dashboard-app-body .dash-settings-future-card .dash-feature-grid.compact {
-  width: 100%;
-  align-items: stretch;
-}
-
-body.dashboard-app-body .dash-settings-future-card .dash-feature-card {
   min-width: 0;
-  height: 100%;
+  container-type: inline-size;
 }
-
-/* View mode and Language share one desktop/tablet grid row. Stretch only
-   those form cards so both surfaces finish on the same baseline. */
-@media (min-width: 721px) {
-  body.dashboard-app-body .dash-settings-page.dash-settings-dark-only {
-    align-items: stretch;
-  }
-
-  body.dashboard-app-body .dash-settings-page.dash-settings-dark-only > .dash-form-card {
-    height: 100%;
-    align-self: stretch;
-  }
+body.dashboard-app-body .dash-settings-page > .settings-preference-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--mz-card-header-gap);
+  width: 100%;
+  min-width: 0;
 }
-
-@media (min-width: 1100px) {
-  body.dashboard-app-body .dash-settings-page.dash-settings-dark-only {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-
-  }
-
-  body.dashboard-app-body .dash-settings-future-card .dash-feature-grid.compact {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: clamp(.8rem, 1.2vw, 1rem) !important;
-  }
+body.dashboard-app-body .settings-preference-card .dash-card-head { margin: 0; grid-template-columns: minmax(0, 1fr); }
+.settings-preference-card .settings-control {
+  display: grid;
+  gap: .65rem;
+  min-width: 0;
+  align-content: start;
 }
-
-@media (min-width: 721px) and (max-width: 1099px) {
-  body.dashboard-app-body .dash-settings-page.dash-settings-dark-only {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  body.dashboard-app-body .dash-settings-future-card .dash-feature-grid.compact {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
-
-  body.dashboard-app-body .dash-settings-future-card .dash-feature-card:last-child {
-    grid-column: 1 / -1;
-  }
+.settings-preference-card .dash-field { margin: 0; min-width: 0; }
+.settings-preference-card .settings-control-note {
+  margin: 0;
+  color: var(--mz-muted);
+  font-size: .85rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
 }
-
-@media (max-width: 720px) {
-  body.dashboard-app-body .dash-settings-page.dash-settings-dark-only,
-  body.dashboard-app-body .dash-settings-future-card .dash-feature-grid.compact {
-    grid-template-columns: minmax(0, 1fr) !important;
-  }
-
-  body.dashboard-app-body .dash-settings-page.dash-settings-dark-only > .dash-form-card {
-    height: auto;
+.settings-preference-card .settings-access-label {
+  display: flex;
+  align-items: center;
+  min-height: var(--mz-control-height);
+  padding: .5rem var(--mz-control-padding-inline);
+  border: 1px solid var(--mz-border);
+  border-radius: var(--mz-control-radius);
+  background: var(--mz-raised);
+  color: var(--mz-text);
+  font-weight: 650;
+}
+body.dashboard-app-body .settings-control .dash-owner-toggle {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .25rem;
+  max-width: none;
+  padding: .25rem;
+}
+body.dashboard-app-body .settings-control .dash-owner-toggle button {
+  min-width: 0;
+  min-height: var(--mz-control-height);
+  padding: .5rem .3rem;
+  line-height: 1.3;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@container (min-width: 43rem) {
+  body.dashboard-app-body .dash-settings-page > .settings-preference-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    gap: clamp(1.25rem, 3vw, 2rem);
   }
 }

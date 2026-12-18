@@ -1,5 +1,14 @@
 [
   {
+    "date": "2026-12-18",
+    "title": "Account settings and preferences refresh",
+    "items": [
+      "Rebuilt the Settings page around responsive language and verified view-mode preferences, removing inactive future settings and obsolete theme controls.",
+      "Fixed signed-out access to local language settings without exposing protected server pages; language selection now stays usable while account access loads.",
+      "Unified language and dark-theme handling, kept owner mode restricted to verified owners, and separated demo view preferences from real account preferences."
+    ]
+  },
+  {
     "date": "2026-12-17",
     "title": "Shared navigation and account refresh",
     "items": [

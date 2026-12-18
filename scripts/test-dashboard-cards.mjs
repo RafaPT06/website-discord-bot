@@ -1,3 +1,4 @@
+import { renderSettingsView, renderSettingsViewMode } from '../public/js/pages/dashboard/Settings.js';
 import assert from 'node:assert/strict';
 import { cardHeader, headingCopy, statusBadge, updateStatusBadge, countBadge, infoRow, serverIcon, editorPair } from '../public/js/components/dashboardCards.js';
 import { welcomePreview } from '../public/js/components/dashboardPreviews.js';
@@ -104,6 +105,18 @@ assert.equal(renderMainNavLink(dashboardNavItem, { demo: true, className: 'mobil
 assert.match(renderMainNavLink(settingsNavItem, { demo: true }), /href="\/demo\/settings"/);
 assert.ok(renderMobileNavDialog({ demo: true }).includes(renderMainNavLink(settingsNavItem, { demo: true, className: 'mobile-nav-link' })));
 assert.ok(!renderMainNavLink({ href: '/', route: '/', label: malicious }).includes('<img'));
+
+const guestSettings = renderSettingsView({ language: 'pt' }, { authenticated: false });
+assert.match(guestSettings, /value="pt" selected/);
+assert.match(guestSettings, /data-dashboard-settings/);
+assert.doesNotMatch(guestSettings, /data-theme-choice|Future settings|data-owner-mode|data-settings-view-mode/);
+const pendingSettings = renderSettingsView({ language: 'en' }, { authenticated: true, accessPending: true });
+assert.match(pendingSettings, /Checking access/);
+assert.doesNotMatch(pendingSettings, /data-owner-mode/);
+assert.doesNotMatch(renderSettingsViewMode({ isOwner: false }), /data-owner-mode/);
+assert.doesNotMatch(renderSettingsViewMode({ accessUnavailable: true }), /data-owner-mode/);
+assert.match(renderSettingsViewMode({ isOwner: true, ownerToggle: () => renderDashboardOwnerToggle('owner') }), /data-owner-mode="owner" class="is-active" aria-pressed="true"/);
+
 
 assert.equal(headingCopy('', 'Title', ''), '<h1>Title</h1>');
 assert.ok(serverIcon({ name: '<img>' }, 'dash-list-icon').includes('&lt;'));

@@ -1,11 +1,37 @@
 import { headingCopy, cardHeader } from '../../components/dashboardCards.js';
 
-export function renderSettingsView(prefs, { isOwner, authenticated, demo, ownerToggle }) {
-  const languageOptions = [
-    ['en', 'English'], ['pt', 'Português'], ['es', 'Español'], ['de', 'Deutsch'], ['fr', 'Français'],
-  ].map(([value, label]) => `<option value="${value}" ${prefs.language === value ? 'selected' : ''}>${label}</option>`).join('');
+const LANGUAGES = [
+  ['en', 'English'], ['pt', 'Português'], ['es', 'Español'], ['de', 'Deutsch'], ['fr', 'Français'],
+];
 
-  const viewModeCard = authenticated ? `<article class="dash-card dash-form-card">${cardHeader("Dashboard Preferences", "View mode", "Choose how the dashboard lists servers.")}${isOwner ? `<div class="dash-setting-block"><strong>Owner/User view</strong><p>Owner View shows every server Meowz is installed in. User View shows the same list a normal manager sees.</p>${ownerToggle()}</div>` : `<div class="dash-note"><strong>User View</strong><span>Owner View is only available to the bot owner.</span></div>`}</article>` : '';
+export function renderSettingsViewMode({ isOwner = false, accessPending = false, accessUnavailable = false, ownerToggle }) {
+  const details = accessPending
+    ? '<p class="settings-control-note" role="status">Checking access...</p>'
+    : accessUnavailable
+      ? '<p class="settings-control-note" role="status">Could not verify owner mode.</p>'
+      : isOwner
+        ? `${ownerToggle()}<p class="settings-control-note">Owner View shows every server Meowz is installed in. User View shows the same list a normal manager sees.</p>`
+        : '<div class="settings-access-label">User View</div><p class="settings-control-note">Owner View is only available to the bot owner.</p>';
 
-  return `<section class="dash-page-title dash-heading-copy">${headingCopy("Account", "Settings", "Control dashboard preferences. Theme and language preferences are saved locally on this browser, even when you are not logged in.")}</section>${demo ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>This page is a read-only preview. Visual preferences can be changed locally, but server/account changes are disabled.</span></div>' : ''}<form class="dash-settings-page" data-dashboard-settings>${viewModeCard}<article class="dash-card dash-form-card">${cardHeader("Appearance", "Theme", "Choose the dashboard theme for this browser.")}<div class="dash-segmented" data-theme-toggle><button type="button" data-theme-choice="dark" class="${prefs.theme === 'dark' ? 'is-active' : ''}">Dark</button><button type="button" data-theme-choice="light" class="${prefs.theme === 'light' ? 'is-active' : ''}">Light</button></div></article><article class="dash-card dash-form-card">${cardHeader("Language", "Language", "The selector is ready for future translations. English remains the active dashboard copy for now.")}<label class="dash-field"><span>Dashboard language</span><select name="language">${languageOptions}</select></label></article><article class="dash-card"><span>Coming soon</span><h2>Future settings</h2><div class="dash-feature-grid compact"><div class="dash-feature-card"><strong>Notifications</strong><span>Control dashboard alerts and reminders.</span></div><div class="dash-feature-card"><strong>Privacy</strong><span>Manage account visibility and saved preferences.</span></div><div class="dash-feature-card"><strong>Experiments</strong><span>Try new dashboard features early.</span></div></div></article></form>`;
+  return `<article class="dash-card settings-preference-card" data-settings-view-mode>
+    ${cardHeader('', 'View mode', 'Choose how the dashboard lists servers.')}
+    <div class="settings-control">${details}</div>
+  </article>`;
+}
+
+export function renderSettingsView(prefs, { authenticated, ...viewMode }) {
+  const languageOptions = LANGUAGES.map(([value, label]) => `<option value="${value}" ${prefs.language === value ? 'selected' : ''}>${label}</option>`).join('');
+
+  return `
+    <section class="dash-page-title dash-heading-copy">${headingCopy('Account', 'Settings', 'Manage your website and dashboard preferences.')}</section>
+    <section class="dash-settings-page" data-dashboard-settings aria-label="Settings">
+      <article class="dash-card settings-preference-card">
+        ${cardHeader('', 'Language', 'Choose the language used across the Meowz website and dashboard.')}
+        <div class="settings-control">
+          <label class="dash-field"><span class="sr-only" id="settings-language-label">Dashboard language</span><select name="language" aria-labelledby="settings-language-label">${languageOptions}</select></label>
+          <p class="settings-control-note">Language changes apply immediately and are saved on this browser.</p>
+        </div>
+      </article>
+      ${authenticated ? renderSettingsViewMode(viewMode) : ''}
+    </section>`;
 }

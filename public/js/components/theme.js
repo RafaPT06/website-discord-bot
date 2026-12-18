@@ -3,8 +3,8 @@ const LEGACY_THEME_KEY = 'meowzTheme';
 const DARK_THEME = 'dark';
 
 function clearStoredThemePreference() {
-  localStorage.removeItem(LEGACY_THEME_KEY);
   try {
+    localStorage.removeItem(LEGACY_THEME_KEY);
     const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
     if (Object.prototype.hasOwnProperty.call(prefs, 'theme')) {
       delete prefs.theme;
@@ -35,4 +35,10 @@ export function setStoredTheme() {
 export function initTheme() {
   clearStoredThemePreference();
   applyTheme();
+  window.addEventListener('storage', (event) => {
+    if (event.key === LEGACY_THEME_KEY || event.key === PREFS_KEY || event.key === null) {
+      clearStoredThemePreference();
+      applyTheme();
+    }
+  });
 }
