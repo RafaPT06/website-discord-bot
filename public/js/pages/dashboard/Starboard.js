@@ -50,10 +50,12 @@ export function renderStarboardPage(guildId, data, settings) {
     ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
     <hr>
     ${renderChannelSelectField(channels, 'channelId', 'Starboard Channel', settings.channelId, { placeholder: 'Choose a channel', disabled: !settings.enabled, description: 'Only Discord text channels can be used.' })}
+    <div class="dash-editor-fields">
     <label class="dash-field"><span>Reaction Emoji</span><input name="emoji" value="${esc(settings.emoji)}" maxlength="64" autocomplete="off" inputmode="text" ${disabled}><small>Unicode emoji or a custom Discord emoji name. Pasted custom emoji markup is saved as its name.</small></label>
-    <label class="dash-field"><span>Reaction Threshold</span><input name="threshold" type="number" min="1" max="50" step="1" value="${esc(settings.threshold)}" ${disabled}><small>How many matching reactions a message needs before Meowz posts it.</small></label>
+    <label class="dash-field"><span>Reaction Threshold</span><input name="threshold" type="number" min="1" max="50" step="1" value="${esc(settings.threshold)}" ${disabled}><small>Matching reactions required to repost.</small></label>
+    </div>
     <div class="dash-note" data-starboard-disabled-note ${settings.enabled ? 'hidden' : ''}><strong>Starboard is off</strong><span>Enable Starboard to edit and save its channel, emoji and threshold.</span></div>
-    <div class="dash-note"><strong>No duplicate posts</strong><span>Each source message can only be added to Starboard once.</span></div>
+    <small class="preview-note">Each source message is reposted at most once.</small>
   </form>`;
   return `<section class="dash-feature-editor" data-starboard-page data-guild-id="${esc(guildId)}">
     ${editorPair(settingsCard, `<div data-starboard-preview>${renderStarboardPreview(settings, data.channels)}</div>`)}

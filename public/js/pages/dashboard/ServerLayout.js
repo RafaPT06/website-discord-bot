@@ -54,7 +54,7 @@ function renderOverrides(channel, roles) {
 function renderChannel(channel, roles) {
   const type = channelType(channel);
   const count = overrides(channel).length;
-  const content = `<span class="layout-channel-icon" aria-hidden="true">${channelIcon(type)}</span><div><strong>${esc(channel.name || 'channel')}</strong><small>${esc(type)}${count ? ' · ' + count + ' override' + (count === 1 ? '' : 's') : ''}</small></div><em>${count ? 'Permissions' : esc(position(channel) + 1)}</em>`;
+  const content = `<span class="layout-channel-icon" aria-hidden="true">${channelIcon(type)}</span><div><strong>${esc(channel.name || 'channel')}</strong><small>${esc(type)}${count ? ' · ' + count + ' override' + (count === 1 ? '' : 's') : ''}</small></div>${count ? '<em>Permissions <span aria-hidden="true">›</span></em>' : ''}`;
   const row = count
     ? `<button type="button" class="layout-channel has-permissions" data-layout-channel-permissions aria-expanded="false">${content}</button><div class="layout-permission-panel" hidden><div class="layout-permission-head"><strong>Permission overrides</strong><span>Raw Discord allow/deny bitfields</span></div>${renderOverrides(channel, roles)}</div>`
     : `<div class="layout-channel">${content}</div>`;
@@ -70,7 +70,7 @@ function renderRoles(roles) {
   return [...roles].sort((a, b) => position(b) - position(a)).map(role => {
     const color = Number(role.color);
     const dot = Number.isInteger(color) && color > 0 && color <= 0xffffff ? '#' + color.toString(16).padStart(6, '0') : 'currentColor';
-    return `<div class="layout-role"><span style="--role-color:${dot}"></span><div><strong>@${esc(role.name || 'role')}</strong><small>Position ${esc(role.position ?? 0)}${role.managed ? ' · Managed' : ''}</small></div>${role.permissions != null && role.permissions !== '' ? `<button type="button" class="layout-role-perms" data-role-permissions="${esc(role.permissions)}">Permissions</button>` : ''}</div>`;
+    return `<div class="layout-role"><span style="--role-color:${dot}"></span><div><strong>@${esc(role.name || 'role')}</strong><small>Position ${esc(role.position ?? 0)}${role.managed ? ' · Managed' : ''}</small></div>${role.permissions != null && role.permissions !== '' ? `<button type="button" class="layout-role-perms" data-role-permissions="${esc(role.permissions)}" data-role-name="${esc(role.name || 'role')}" aria-expanded="false" aria-controls="layout-role-permission-detail" aria-label="Permissions for @${esc(role.name || 'role')}">Permissions</button>` : ''}</div>`;
   }).join('') || '<div class="layout-empty">No roles were returned.</div>';
 }
 
@@ -87,10 +87,9 @@ export function renderServerLayoutPage(id, data = {}, { demo = false } = {}) {
   const snapshots = array(data.snapshots);
   const categories = layout.channels.filter(channel => channelType(channel) === 'category').length;
   return `<section class="server-layout-page" data-server-layout-page data-guild-id="${esc(id)}">
-    ${demo ? '<div class="dash-note demo-note"><strong>Demo Mode</strong><span>Server Layout uses fake structure and snapshots here. Creating snapshots is disabled.</span></div>' : ''}
     <div class="layout-hero">
       <div class="layout-stats">${stat('Categories', categories)}${stat('Channels', layout.channels.length - categories)}${stat('Roles', layout.roles.length)}${stat('Snapshots', snapshots.length)}</div>
-      <button type="button" class="dash-save-btn" data-create-layout-snapshot${demo ? ' disabled' : ''}>Create Snapshot</button>
+      <button type="button" class="dash-save-btn" data-create-layout-snapshot${demo ? ' disabled title="Snapshot creation is disabled in demo mode"' : ''}>Create Snapshot</button>
     </div>
     <div class="layout-main-grid">
       <article class="dash-card layout-structure-card">
@@ -101,7 +100,7 @@ export function renderServerLayoutPage(id, data = {}, { demo = false } = {}) {
         <article class="dash-card">
           ${cardHeader('Hierarchy', 'Roles', 'Highest roles are shown first. Permission values can be inspected without editing Discord.', countBadge(layout.roles.length))}
           <div class="layout-role-list">${renderRoles(layout.roles)}</div>
-          <div class="layout-role-permission-detail" data-role-permission-detail hidden></div>
+          <div class="layout-role-permission-detail" id="layout-role-permission-detail" data-role-permission-detail hidden></div>
         </article>
         <article class="dash-card">
           ${cardHeader('Restore points', 'Snapshots', 'Compare a saved structure with the server as it exists now.', '<button type="button" class="layout-refresh" data-refresh-layout aria-label="Refresh server layout">↻</button>')}
@@ -135,8 +134,8 @@ export function renderLayoutDiff(diff = {}, snapshot) {
   </article>`;
 }
 
-export function renderRolePermissionDetail(permissions) {
-  return `<strong>Discord permission bitfield</strong><code>${esc(permissions)}</code><small>Read-only raw value captured from Discord. Editing permissions will be introduced only through the restore/deploy preview workflow.</small>`;
+export function renderRolePermissionDetail(permissions, roleName = '') {
+  return `<strong>${roleName ? '@' + esc(roleName) + ' · ' : ''}Permission bitfield</strong><code>${esc(permissions)}</code><small>Read-only raw Discord permission value.</small>`;
 }
 
 export const renderLayoutLoading = () => '<div class="layout-loading"><strong>Loading server structure…</strong><span>Reading channels, roles and snapshots.</span></div>';

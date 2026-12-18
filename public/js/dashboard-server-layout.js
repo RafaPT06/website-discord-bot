@@ -21,8 +21,13 @@ function bind(id, data, host) {
   root.querySelectorAll('[data-role-permissions]').forEach(button => button.addEventListener('click', () => {
     const detail = root.querySelector('[data-role-permission-detail]');
     if (!detail) return;
-    detail.hidden = false;
-    detail.innerHTML = renderRolePermissionDetail(button.dataset.rolePermissions);
+    const wasOpen = button.getAttribute('aria-expanded') === 'true';
+    root.querySelectorAll('[data-role-permissions][aria-expanded="true"]').forEach(open => open.setAttribute('aria-expanded', 'false'));
+    detail.hidden = wasOpen;
+    if (wasOpen) return;
+    button.setAttribute('aria-expanded', 'true');
+    detail.innerHTML = renderRolePermissionDetail(button.dataset.rolePermissions, button.dataset.roleName);
+    button.closest('.layout-role').after(detail);
   }));
   root.querySelector('[data-create-layout-snapshot]')?.addEventListener('click', async event => {
     if (isDemo()) return;

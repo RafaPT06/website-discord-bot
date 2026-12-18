@@ -40,6 +40,6 @@ export function serverIcon(server, className = 'dash-server-icon') {
 }
 
 /** Pairs related cards in reading order; the shared layout adapts to content width. */
-export function editorPair(primary, companion) {
-  return `<div class="dash-editor-pair">${primary}${companion}</div>`;
+export function editorPair(primary, companion, { companionWide = false } = {}) {
+  return `<div class="dash-editor-pair${companionWide ? ' dash-editor-pair-wide-companion' : ''}">${primary}${companion}</div>`;
 }
