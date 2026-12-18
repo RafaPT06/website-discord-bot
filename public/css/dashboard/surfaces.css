@@ -239,10 +239,9 @@ body.dashboard-app-body .dash-tabs a.is-active {
 
 /* Feature grids respond to the available content width, not the viewport. */
 body.dashboard-app-body .dash-tab-content { container-type: inline-size; }
-body.dashboard-app-body :is(.backups-layout, .layout-main-grid, .music-voice-grid) { gap: var(--mz-card-gap); }
+body.dashboard-app-body :is(.layout-main-grid, .music-voice-grid) { gap: var(--mz-card-gap); }
 @container (max-width: 44rem) {
-  body.dashboard-app-body :is(.backups-layout, .layout-main-grid, .music-voice-grid) { grid-template-columns: minmax(0, 1fr); }
-  body.dashboard-app-body .backups-layout .dash-sticky-column { position: static; }
+  body.dashboard-app-body :is(.layout-main-grid, .music-voice-grid) { grid-template-columns: minmax(0, 1fr); }
   body.dashboard-app-body .layout-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
@@ -368,6 +367,9 @@ body.dashboard-app-body :is(.dash-feature-editor, .dash-editor-pair) {
 @container (min-width: 52rem) {
   body.dashboard-app-body .dash-editor-pair {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  body.dashboard-app-body .dash-editor-pair-wide-companion {
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
   }
 }
 body.dashboard-app-body .dash-editor-fields {

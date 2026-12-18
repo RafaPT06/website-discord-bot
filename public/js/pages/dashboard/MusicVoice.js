@@ -29,7 +29,7 @@ function playerCard(demo) {
     <div class="music-player-now"><span class="music-player-cover">♫</span><div><small>NOW PLAYING</small><strong data-player-current>Nothing playing</strong></div></div>
     <label for="music-player-track">Available tracks</label><select id="music-player-track" data-player-track><option value="">Loading music catalog…</option></select>
     <div class="music-voice-actions"><button type="button" class="dash-primary-btn" data-player-queue${locked}>Add to queue</button><button type="button" class="dash-secondary-btn" data-player-refresh>Refresh</button></div>
-    <div class="music-voice-actions">${controls.map(([action, label]) => `<button type="button" class="dash-secondary-btn" data-player-action="${action}"${locked}>${label}</button>`).join('')}</div>
+    <div class="music-voice-actions music-player-controls">${controls.map(([action, label]) => `<button type="button" class="dash-secondary-btn" data-player-action="${action}"${locked}>${label}</button>`).join('')}</div>
     <div class="music-player-queue"><h3>Up next</h3><ol data-player-queue-list></ol></div>
     <p class="music-voice-message" data-player-message role="status">${demo ? 'Demo player is read-only.' : 'Only tracks configured on the bot are playable.'}</p>
   </article>`;
@@ -61,14 +61,20 @@ function spotifySearchForm(kind, demo) {
 }
 
 function spotifyCard(demo) {
-  return `<article class="dash-card music-voice-card">
-    ${cardHeader('', 'Spotify catalog', 'Find tracks and open them in Spotify. Personal playlists and account linking are planned next.')}
+  return `<article class="dash-card music-voice-card music-spotify-card">
+    ${cardHeader('', 'Spotify catalog', 'Find tracks and public playlists.')}
+    <div class="music-spotify-grid">
+    <div class="music-spotify-group">
     ${spotifySearchForm('track', demo)}
-    <div class="music-spotify-results" data-spotify-results role="status">${demo ? 'Demo mode is read-only.' : 'Search Spotify tracks to see titles, artists and albums.'}</div>
+    <div class="music-spotify-results" data-spotify-results role="status"></div>
+    </div>
+    <div class="music-spotify-group">
     ${spotifySearchForm('playlist', demo)}
-    <div class="music-spotify-results" data-spotify-playlists role="status">${demo ? 'Sample mode — searching is disabled.' : 'Search public Spotify playlists.'}</div>
+    <div class="music-spotify-results" data-spotify-playlists role="status"></div>
     <div class="music-spotify-results" data-spotify-playlist-tracks role="status"></div>
-    <div class="music-voice-spotify-note">Spotify tracks open in Spotify. Meowz cannot stream Spotify audio into Discord voice.</div>
+    </div>
+    </div>
+    <div class="music-voice-spotify-note">${demo ? 'Searching is disabled in demo mode. ' : ''}Spotify tracks open in Spotify. Meowz cannot stream Spotify audio into Discord voice.</div>
   </article>`;
 }
 

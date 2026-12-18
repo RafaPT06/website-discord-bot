@@ -1,94 +1,21 @@
-.backups-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-  gap: var(--mz-card-gap);
-  align-items: start;
-}
-
-.backups-layout > .demo-note,
-.backup-feedback {
-  grid-column: 1 / -1;
-}
-
 .backup-status-card {
-  overflow: hidden;
-}
-
-.backup-status-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.backup-status-head h2,
-.backup-status-head p {
-  margin: 0;
-}
-
-.backup-status-head p {
-  margin-top: 0.35rem;
-}
-
-.backup-timeline {
   display: grid;
-  gap: 0.7rem;
-  margin: 1rem 0;
+  gap: var(--mz-card-gap);
+  min-width: 0;
 }
-
+.backup-status-card .dash-card-head { margin: 0; }
+.backup-timeline { display: grid; margin: 0; }
 .backup-timeline > div {
   display: grid;
-  gap: 0.2rem;
-  padding: 0.85rem 0.9rem;
-  border: 1px solid var(--mz-border);
-  border-radius: var(--mz-radius);
-  background: var(--mz-field);
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-items: start;
+  gap: .75rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--mz-border);
 }
-
-.backup-timeline small,
-.backup-timeline span {
-  color: var(--mz-muted);
-}
-
-.backup-timeline strong {
-  overflow-wrap: anywhere;
-}
-
-.backup-run-button {
-  width: 100%;
-  justify-content: center;
-}
-
-.backup-security-note {
-  border-color: rgba(245, 158, 11, 0.25);
-}
-
-.backup-feedback.is-error {
-  border-color: rgba(248, 113, 113, 0.35);
-}
-
-@container (max-width: 52rem) {
-  .backups-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .backups-layout .dash-sticky-column {
-    position: static;
-  }
-}
-
-@container (max-width: 38rem) {
-  .backup-status-head {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
-  .backup-status-head .status {
-    align-self: flex-start;
-  }
-
-  .backup-timeline > div {
-    padding: 0.8rem;
-  }
-}
+.backup-timeline > div:first-child { padding-top: 0; }
+.backup-timeline > div:last-child { padding-bottom: 0; border-bottom: 0; }
+.backup-timeline dt, .backup-timeline small { color: var(--mz-muted); }
+.backup-timeline dd { display: grid; gap: .2rem; margin: 0; text-align: right; overflow-wrap: anywhere; }
+.backup-run-button { width: 100%; justify-content: center; }
+.backup-feedback.is-error { border-color: rgba(248, 113, 113, .35); }

@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Advanced dashboard tools refresh",
+    "items": [
+      "Simplified the backup schedule into readable status rows, distinguished unsaved configuration from the saved schedule, and visibly disabled manual exports in demo mode.",
+      "Paired music player and voice controls on wider screens, organized Spotify searches side by side, and retained mobile-friendly controls.",
+      "Compact server structure metrics and inline role permissions, with more room for tracked Roblox users and related Starboard fields grouped together."
+    ]
+  },
+  {
+    "date": "2026-12-18",
     "title": "Account settings and preferences refresh",
     "items": [
       "Rebuilt the Settings page around responsive language and verified view-mode preferences, removing inactive future settings and obsolete theme controls.",

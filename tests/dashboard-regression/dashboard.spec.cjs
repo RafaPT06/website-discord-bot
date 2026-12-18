@@ -308,6 +308,16 @@ test('Extended feature cards and controls fit the dashboard', async ({ page }) =
         .map(node => ({ tag: node.tagName, className: node.className, left: node.getBoundingClientRect().left, right: node.getBoundingClientRect().right }))
         .filter(rect => rect.left < bounds.left - 2 || rect.right > bounds.right + 2);
     }), { message: section + ' feature bounds' }).toEqual([]);
+    if (section === 'backups') {
+      await expect(root.locator('[data-run-backup]')).toBeDisabled();
+      await expect(root.locator('.backup-timeline > div')).toHaveCount(4);
+    }
+    if (section === 'music-voice') {
+      await expect(root.locator('.music-spotify-group')).toHaveCount(2);
+      const fullWidth = await root.locator('.music-spotify-card').evaluate(card =>
+        Math.abs(card.getBoundingClientRect().width - card.parentElement.getBoundingClientRect().width) <= 2);
+      expect(fullWidth).toBe(true);
+    }
     await page.screenshot({ path: test.info().outputPath(section + '-feature.png'), fullPage: true, animations: 'disabled' });
   }
   expect(errors).toEqual([]);
@@ -1270,8 +1280,20 @@ test('Server Layout exposes only interactive permission rows and identifies demo
   await expect(panel).toContainText('Allow 1024');
   await channel.click();
   await expect(panel).toBeHidden();
-  await layout.locator('[data-role-permissions]').first().click();
-  await expect(layout.locator('[data-role-permission-detail] code')).toHaveText('8');
+  const roles = layout.locator('[data-role-permissions]');
+  const detail = layout.locator('[data-role-permission-detail]');
+  await roles.first().click();
+  await expect(roles.first()).toHaveAttribute('aria-expanded', 'true');
+  await expect(detail.locator('code')).toHaveText('8');
+  await expect(detail.locator('strong')).toContainText('@Admin');
+  await expect(roles.first().locator('xpath=../following-sibling::*[1]')).toHaveAttribute('data-role-permission-detail', '');
+  await roles.nth(1).click();
+  await expect(roles.first()).toHaveAttribute('aria-expanded', 'false');
+  await expect(roles.nth(1)).toHaveAttribute('aria-expanded', 'true');
+  await expect(detail.locator('strong')).toContainText('@Moderator');
+  await expect(detail.locator('code')).toHaveText('1099511627776');
+  await roles.nth(1).click();
+  await expect(detail).toBeHidden();
   await expect(layout.getByRole('button', { name: 'Refresh server layout' })).toBeVisible();
   await expect(layout.locator('[data-create-layout-snapshot]')).toBeDisabled();
   expect(errors).toEqual([]);

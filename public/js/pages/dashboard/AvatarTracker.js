@@ -48,9 +48,9 @@ export function renderAvatarTrackerPage(guildId, data, draft, { demo = false } =
     <button class="dash-save-btn" type="submit" ${channels.length ? '' : 'disabled'}>Add tracker</button>
   </form>`;
   const list = `<article class="dash-card avatar-tracker-list">
-    ${cardHeader('', 'Tracked users', 'Manage the saved notification channel and tracking status for each user.', countBadge(trackers.length))}
+    ${cardHeader('', 'Tracked users', 'Choose where each user’s avatar changes are announced.', countBadge(trackers.length))}
     <div class="avatar-tracker-list-head"><span>${trackers.filter(t => t.enabled).length} enabled</span><button type="button" class="dash-secondary-btn" data-avatar-refresh>Refresh list</button></div>
     ${tracked || emptyState('No tracked users', 'Add a Roblox user to start receiving avatar change notifications.')}
   </article>`;
-  return `<section class="dash-feature-editor avatar-tracker-page" data-avatar-page data-guild-id="${esc(guildId)}">${editorPair(add, list)}<div class="dash-note" data-avatar-pending role="status" hidden><strong>Updating Avatar Tracker…</strong><span>Wait for the current request to finish.</span></div></section>`;
+  return `<section class="dash-feature-editor avatar-tracker-page" data-avatar-page data-guild-id="${esc(guildId)}">${editorPair(add, list, { companionWide: true })}<div class="dash-note" data-avatar-pending role="status" hidden><strong>Updating Avatar Tracker…</strong><span>Wait for the current request to finish.</span></div></section>`;
 }

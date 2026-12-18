@@ -80,7 +80,7 @@ function bindPage(host, guildId, data) {
     const state = drafts.update(guildId, readForm(form));
     updateStatusBadge(form.querySelector('.status'), state.current.enabled);
     const statusHost = host.querySelector('[data-backups-status]');
-    if (statusHost) statusHost.innerHTML = renderBackupStatus(state.current, data.channels);
+    if (statusHost) statusHost.innerHTML = renderBackupStatus(state.current, data.channels, { demo: isDemo(), dirty: state.dirty });
   };
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', refresh);
@@ -184,7 +184,7 @@ const page = mountFeaturePage({
   invalidate: guildId => loadedByGuild.delete(guildId),
   render(host, guildId, data) {
     const state = drafts.ensure(guildId, data.settings);
-    host.innerHTML = renderBackupsPage(guildId, data, state.current, { demo: isDemo() });
+    host.innerHTML = renderBackupsPage(guildId, data, state.current, { demo: isDemo(), dirty: state.dirty });
     bindPage(host, guildId, data);
   },
 });
