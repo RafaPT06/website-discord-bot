@@ -2,17 +2,18 @@
    with rows sized by their content instead of stretching unrelated cards. */
 body.dashboard-app-body .dash-settings-page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  max-width: 62rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr));
+  align-items: stretch;
+  gap: var(--mz-card-gap);
+  max-width: 70rem;
   width: 100%;
   min-width: 0;
-  container-type: inline-size;
+  container: settings-page / inline-size;
 }
 body.dashboard-app-body .dash-settings-page > .settings-preference-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: start;
+  align-content: start;
   gap: var(--mz-card-header-gap);
   width: 100%;
   min-width: 0;
@@ -59,9 +60,74 @@ body.dashboard-app-body .settings-control .dash-owner-toggle button {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-@container (min-width: 43rem) {
-  body.dashboard-app-body .dash-settings-page > .settings-preference-card {
-    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
-    gap: clamp(1.25rem, 3vw, 2rem);
+/* Keep the account separate from server-specific preferences. */
+body.dashboard-app-body .settings-account-card {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: var(--mz-card-header-gap);
+  min-width: 0;
+}
+.settings-account-card .dash-card-head { margin: 0; }
+.settings-account-content {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.settings-account-identity {
+  display: flex;
+  align-items: center;
+  gap: .85rem;
+  min-width: 0;
+}
+.settings-profile-avatar {
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--mz-card-radius);
+  background: var(--mz-raised);
+  border: 1px solid var(--mz-border);
+  color: var(--mz-text);
+  font-weight: 750;
+  font-size: 1.55rem;
+}
+.settings-account-identity > div, .settings-account-id {
+  display: grid;
+  gap: .25rem;
+  align-content: center;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.settings-account-identity strong { font-size: 1.15rem; }
+.settings-account-identity span:not(.account-avatar-initial), .settings-account-id > span {
+  color: var(--mz-muted);
+  font-size: .85rem;
+}
+.settings-account-id strong { font-size: .9rem; font-variant-numeric: tabular-nums; user-select: all; }
+.settings-account-actions {
+  display: flex;
+  gap: .5rem;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.settings-account-actions > * {
+  flex: 1 1 8rem;
+  min-width: 0;
+  text-align: center;
+}
+.settings-account-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+@container settings-page (min-width: 42rem) {
+  .settings-account-content {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .8fr);
+    align-items: center;
   }
+  .settings-account-content:has(.settings-account-id) .settings-account-identity { grid-row: span 2; }
+  .settings-account-actions { justify-content: flex-start; }
+}
+body.dashboard-app-body .dash-settings-page:not(:has([data-settings-view-mode])) > .settings-preference-card {
+  grid-column: 1 / -1;
 }

@@ -40,6 +40,7 @@ import { mountAccessManager } from './components/accessController.js';
 import { dashboardDirectory, dashboardDirectoryScope } from './components/dashboardDirectory.js';
 import { createDashboardServerData } from './components/dashboardServerData.js';
 import { getActiveUser } from './auth.js';
+import { accountAvatarUrl, renderAccountAvatar } from './components/accountIdentity.js';
 import { isDemoRoute } from './demoData.js';
 import { getStoredLanguage } from './components/i18n.js';
 
@@ -147,23 +148,15 @@ function isAuthenticated() { return Boolean(activeUser()) && !isDemoMode(); }
 function canAccessProtected() { return isDemoMode() || isAuthenticated(); }
 function activeName() { const u = activeUser(); return u?.globalName || u?.username || 'Rafa'; }
 function activeUsername() { const u = activeUser(); return u?.username ? `@${u.username}` : '@atuaprima_'; }
-function userAvatarUrl(user = activeUser(), size = 96) {
-  if (!user?.id || !user?.avatar) return null;
-  const ext = user.avatar.startsWith('a_') ? 'gif' : 'png';
-  return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=${size}`;
-}
 function avatarHtml(className = 'dash-user-avatar') {
-  const u = activeUser();
-  const img = userAvatarUrl(u, 128);
-  const letter = escapeHtml(activeName().slice(0, 1).toUpperCase() || 'U');
-  return img ? `<span class="${className}"><img src="${escapeHtml(img)}" alt="" /></span>` : `<span class="${className}">${letter}</span>`;
+  return renderAccountAvatar(activeUser(), className);
 }
 
 const livePreviews = createLivePreviewController({ request: requestDashboardPreview });
 
 function previewIdentity() {
   const user = activeUser();
-  return { userName: activeName(), userId: user?.id || null, avatarUrl: userAvatarUrl(user, 256), demo: isDemoMode() };
+  return { userName: activeName(), userId: user?.id || null, avatarUrl: accountAvatarUrl(user, 256), demo: isDemoMode() };
 }
 
 function sectionPath(server, section = 'overview') {
@@ -429,8 +422,17 @@ async function renderSettingsPage() {
   els.home.innerHTML = shell({
     active: 'Settings', section: 'settings',
     content: renderSettingsView({ language: getStoredLanguage() }, {
-      authenticated, accessPending: authenticated, ownerToggle,
+      authenticated, user: activeUser(), demo: isDemoMode(), accessPending: authenticated, ownerToggle,
     }),
+  });
+  const copy = els.home.querySelector('[data-copy-account-id]');
+  copy?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(copy.dataset.copyAccountId);
+      showStatusToast('success', 'User ID copied', 'Discord user ID copied to clipboard.');
+    } catch {
+      showStatusToast('error', 'Could not copy user ID', 'Select and copy the displayed ID instead.');
+    }
   });
   if (!authenticated) return;
 

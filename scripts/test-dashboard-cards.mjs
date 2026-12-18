@@ -1,3 +1,4 @@
+import { accountAvatarUrl, renderAccountAvatar } from '../public/js/components/accountIdentity.js';
 import { renderSettingsView, renderSettingsViewMode } from '../public/js/pages/dashboard/Settings.js';
 import assert from 'node:assert/strict';
 import { cardHeader, headingCopy, statusBadge, updateStatusBadge, countBadge, infoRow, serverIcon, editorPair } from '../public/js/components/dashboardCards.js';
@@ -117,6 +118,21 @@ assert.doesNotMatch(renderSettingsViewMode({ isOwner: false }), /data-owner-mode
 assert.doesNotMatch(renderSettingsViewMode({ accessUnavailable: true }), /data-owner-mode/);
 assert.match(renderSettingsViewMode({ isOwner: true, ownerToggle: () => renderDashboardOwnerToggle('owner') }), /data-owner-mode="owner" class="is-active" aria-pressed="true"/);
 
+
+const account = { id: '123456789012345678', avatar: 'a_' + 'a'.repeat(32), username: 'test_user', globalName: '<img>' };
+assert.match(accountAvatarUrl(account), /\.gif\?size=128$/);
+assert.match(accountAvatarUrl(account, 96), /size=128$/);
+assert.equal(accountAvatarUrl({ ...account, avatar: '../bad' }), null);
+assert.match(renderAccountAvatar(account), /data-avatar-proxy="\/api\/me\/avatar/);
+assert.match(renderAccountAvatar(account), /referrerpolicy="no-referrer"/);
+assert.match(renderAccountAvatar(account), /&lt;/);
+assert.doesNotMatch(renderAccountAvatar({ ...account, avatar: null }), /<img/);
+const accountSettings = renderSettingsView({ language: 'en' }, { authenticated: true, user: account, accessPending: true });
+assert.match(accountSettings, /data-settings-account/);
+assert.match(accountSettings, /data-copy-account-id="123456789012345678"/);
+assert.match(accountSettings, /href="\/auth\/logout"/);
+assert.doesNotMatch(accountSettings, /<img>/);
+assert.doesNotMatch(renderSettingsView({ language: 'en' }, { authenticated: true, user: account, demo: true }), /data-copy-account-id|\/auth\/logout/);
 
 assert.equal(headingCopy('', 'Title', ''), '<h1>Title</h1>');
 assert.ok(serverIcon({ name: '<img>' }, 'dash-list-icon').includes('&lt;'));

@@ -181,3 +181,22 @@
   .public-site > .site-footer { grid-template-columns: 1fr; text-align: left; }
   .public-site > .site-footer .site-footer-links { grid-row: auto; justify-content: flex-start; }
 }
+
+/* Account image failures never expose the browser's broken-image icon. */
+.account-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+.account-avatar > [data-account-avatar-image] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+.account-avatar > [data-account-avatar-image].is-loaded { opacity: 1; }
+.account-avatar:has(> [data-account-avatar-image].is-loaded) > .account-avatar-initial { visibility: hidden; }

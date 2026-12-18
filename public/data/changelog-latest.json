@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-18",
+    "title": "Account profile and settings improvements",
+    "items": [
+      "Use supported Discord avatar sizes and refresh signed-in profile details so avatar changes no longer depend on logging in again.",
+      "Added a same-origin avatar fallback and safe initials when an image cannot be loaded.",
+      "Separated account settings from server navigation and added a Discord account overview, copyable user ID, sign-out action, and responsive preference cards."
+    ]
+  },
+  {
+    "date": "2026-12-18",
     "title": "Responsive dashboard finishing touches",
     "items": [
       "Aligned grouped settings fields and their explanatory text while preserving right-aligned character counts.",

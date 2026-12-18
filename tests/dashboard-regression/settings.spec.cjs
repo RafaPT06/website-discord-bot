@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 const user = { id: '123456789012345678', username: 'test_user', globalName: 'Test User', avatar: null };
 
-async function fixture(page, { authenticated = false, isOwner = false, delayDirectory, unavailable = false } = {}) {
+async function fixture(page, { authenticated = false, isOwner = false, delayDirectory, unavailable = false, profile = user } = {}) {
   const calls = [], writes = [], errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.route('**/*', async route => {
@@ -11,7 +11,7 @@ async function fixture(page, { authenticated = false, isOwner = false, delayDire
     if (url.pathname.startsWith('/api/')) {
       calls.push(url.pathname);
       if (!['GET', 'HEAD', 'OPTIONS'].includes(route.request().method())) writes.push(url.pathname);
-      if (url.pathname === '/api/me') return route.fulfill({ json: authenticated ? { authenticated, user } : { authenticated } });
+      if (url.pathname === '/api/me') return route.fulfill({ json: authenticated ? { authenticated, user: profile } : { authenticated } });
       if (url.pathname === '/api/dashboard/guilds') {
         if (delayDirectory) await delayDirectory;
         return unavailable ? route.fulfill({ status: 503, json: { error: 'Offline fixture' } })
@@ -38,7 +38,7 @@ async function changeLanguage(page, lang) {
 async function assertBounds(page) {
   expect(await form(page).evaluate(root => {
     const rect = root.getBoundingClientRect();
-    return [...root.querySelectorAll('.settings-preference-card, .settings-control, .meowz-select-trigger, .dash-owner-toggle button')].every(el => {
+    return [...root.querySelectorAll('.settings-account-card, .settings-preference-card, .settings-control, .settings-account-actions, .meowz-select-trigger, .dash-owner-toggle button')].every(el => {
       const r = el.getBoundingClientRect();
       return r.left >= rect.left - 1 && r.right <= rect.right + 1 && el.scrollWidth <= el.clientWidth + 2;
     });
@@ -144,4 +144,60 @@ test('Demo view preference stays separate from the real account', async ({ page 
   expect(calls.filter(path => path.startsWith('/api/dashboard/'))).toEqual([]);
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
+});
+
+test('Signed-in profile uses a valid Discord image, retries same-origin, and falls back safely', async ({ page }, testInfo) => {
+  const avatar = 'a'.repeat(32);
+  const { errors, writes } = await fixture(page, { authenticated: true, isOwner: true, profile: { ...user, avatar, globalName: 'Profile Tester' } });
+  // A tiny valid image keeps browser image loading deterministic without calling Discord.
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRysAAAAASUVORK5CYII=', 'base64');
+  let direct = true, proxy = true;
+  const requestedSizes = [];
+  await page.route('https://cdn.discordapp.com/avatars/**', route => {
+    requestedSizes.push(new URL(route.request().url()).searchParams.get('size'));
+    return direct ? route.fulfill({ contentType: 'image/png', body: png }) : route.abort();
+  });
+  await page.route('**/api/me/avatar?*', route => proxy
+    ? route.fulfill({ contentType: 'image/png', body: png })
+    : route.fulfill({ status: 404, body: '' }));
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { window.__copiedAccountId = value; }
+    } });
+  });
+  await page.goto('/dashboard/settings');
+  const account = form(page).locator('[data-settings-account]');
+  await expect(account.locator('[data-settings-display-name]')).toHaveText('Profile Tester');
+  await expect(account.locator('[data-settings-user-id]')).toHaveText(user.id);
+  const picture = account.locator('[data-account-avatar-image]');
+  await expect(picture).toHaveClass(/is-loaded/);
+  expect(requestedSizes.length).toBeGreaterThan(0);
+  expect(requestedSizes.every(size => ['64', '128', '256'].includes(size))).toBe(true);
+  const mobile = await page.locator('[data-menu-toggle]').isVisible();
+  if (mobile) await page.locator('[data-menu-toggle]').click();
+  else await page.locator('[data-profile-toggle]').click();
+  const nav = page.locator(mobile ? '[data-auth-scope="mobile"]' : '[data-auth-scope="desktop"]');
+  const menuImages = nav.locator('[data-account-avatar-image]');
+  await expect(menuImages).toHaveCount(mobile ? 1 : 2);
+  for (const image of await menuImages.all()) await expect(image).toHaveClass(/is-loaded/);
+  await page.keyboard.press('Escape');
+  await account.locator('[data-copy-account-id]').click();
+  expect(await page.evaluate(() => window.__copiedAccountId)).toBe(user.id);
+  await expect(account.getByRole('link', { name: 'Logout' })).toHaveAttribute('href', '/auth/logout');
+  direct = false;
+  await page.reload();
+  await expect(picture).toHaveClass(/is-loaded/);
+  await expect(picture).toHaveAttribute('src', /\/api\/me\/avatar\?/);
+  proxy = false;
+  await page.reload();
+  await expect(account.locator('[data-account-avatar-image]')).toHaveCount(0);
+  await expect(account.locator('.account-avatar-initial')).toHaveText('P');
+  await assertBounds(page);
+  if (page.viewportSize().width === 390) {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await assertBounds(page);
+  }
+  await page.screenshot({ path: testInfo.outputPath('account-settings.png'), fullPage: true, animations: 'disabled' });
+  expect(errors).toEqual([]);
+  expect(writes).toEqual([]);
 });

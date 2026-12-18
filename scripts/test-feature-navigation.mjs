@@ -58,6 +58,9 @@ assert.ok(!renderNavigationLink({ key: 'logs', href: '" onclick="bad', label: '<
 const sidebarMarkup = renderDashboardSidebarNav({ serverSections: catalog, active: 'starboard', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings' });
 assert.equal((sidebarMarkup.match(/data-[a-z-]+-tab="true"/g) || []).length, 5);
 assert.ok(sidebarMarkup.includes('data-server-feature-nav'));
+assert.ok(!sidebarMarkup.includes('data-dashboard-nav-group="Account"'));
+assert.ok(!sidebarMarkup.includes('href="/demo/settings"'));
+assert.ok(renderDashboardSidebarNav({ active: 'settings', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings' }).includes('href="/demo/settings"'));
 assert.ok(!renderDashboardSidebarNav({ active: 'settings', dashboardHref: '/demo/dashboard', settingsHref: '/demo/settings' }).includes('data-server-feature-nav'));
 assert.ok(!renderNavigationLink({ key: 'logs', active: 'logs', href: '" onclick="bad', label: '<img>' }).includes('<img>'));
 

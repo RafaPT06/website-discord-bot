@@ -33,8 +33,7 @@ export function renderDashboardSidebarNav({
   if (serverSections) {
     const sections = serverSections.map((item) => ({ ...item, active }));
     return navGroup('Dashboard', sections, false, true)
-      + navGroup('Resources', resources, true)
-      + navGroup('Account', [{ href: settingsHref, key: 'settings', active, label: 'Settings' }], true);
+      + navGroup('Resources', resources, true);
   }
   return navGroup('Dashboard', [
     { href: dashboardHref, key: 'dashboard', active, label: 'Overview' },

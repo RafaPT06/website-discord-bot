@@ -1,6 +1,7 @@
 const express = require('express');
 const { requestBotApi, requestBotApiBuffer, getBotApiDiagnostics } = require('../api/botApi');
 const { readSession } = require('../authSession');
+const { getCurrentDiscordUser, fetchDiscordAvatar, discordAvatarUrl } = require('../services/discordProfile');
 const { getOwnerId: resolveOwnerId, isBotOwner: checkOwner, hasManageGuild, requireAuth, requirePreviewAccess } = require('../middleware/access');
 
 const router = express.Router();
@@ -280,9 +281,7 @@ async function requestDiscordGuildUserSearch(guildId, query, limit = 8) {
 function normalizeMemberSearchResult(member) {
   const user = member?.user || member;
   if (!user?.id) return null;
-  const avatar = user.avatar
-    ? `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${String(user.avatar).startsWith('a_') ? 'gif' : 'png'}?size=96`
-    : null;
+  const avatar = discordAvatarUrl(user);
   return {
     userId: String(user.id),
     username: user.username ? `@${user.username}` : null,
@@ -378,10 +377,28 @@ router.get('/status', (req, res) => {
   res.json({ ok: true, status: 'online', name: 'Meowz Website', updatedAt: new Date().toISOString() });
 });
 
-router.get('/me', (req, res) => {
+router.get('/me', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const session = readSession(req);
   if (!session?.user) return res.json({ authenticated: false, user: null });
-  return res.json({ authenticated: true, user: session.user });
+  return res.json({ authenticated: true, user: await getCurrentDiscordUser(session) });
+});
+
+router.get('/me/avatar', async (req, res) => {
+  res.set({ 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
+  const session = readSession(req);
+  if (!session?.user) return res.sendStatus(401);
+  try {
+    const user = await getCurrentDiscordUser(session);
+    // The query is a cache key, never a remote URL or an arbitrary Discord account.
+    if (!user?.avatar || req.query.id !== String(user.id) || req.query.hash !== user.avatar) return res.sendStatus(404);
+    const image = await fetchDiscordAvatar(user);
+    if (!image) return res.sendStatus(404);
+    res.set({ 'Content-Type': image.type, 'Cache-Control': 'private, max-age=120', Vary: 'Cookie' });
+    return res.send(image.body);
+  } catch {
+    return res.sendStatus(502);
+  }
 });
 
 router.get('/bot-stats', async (req, res) => {

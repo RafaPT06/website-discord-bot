@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const express = require('express');
+const { formatDiscordUser, getCurrentDiscordUser } = require('../services/discordProfile');
 const {
   setOAuthState,
   readOAuthState,
@@ -30,16 +31,6 @@ function getRedirectUri(req) {
 function redirectWithError(res, message) {
   const encoded = encodeURIComponent(message || 'Discord login failed.');
   return res.redirect(`/?auth=error&message=${encoded}`);
-}
-
-function formatDiscordUser(user) {
-  return {
-    id: user.id,
-    username: user.username,
-    globalName: user.global_name || null,
-    avatar: user.avatar || null,
-    accentColor: user.accent_color || null,
-  };
 }
 
 router.get('/discord', (req, res) => {
@@ -125,10 +116,11 @@ router.get('/logout', (req, res) => {
   return res.redirect('/?logout=success');
 });
 
-router.get('/me', (req, res) => {
+router.get('/me', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
   const session = readSession(req);
   if (!session?.user) return res.json({ authenticated: false, user: null });
-  return res.json({ authenticated: true, user: session.user });
+  return res.json({ authenticated: true, user: await getCurrentDiscordUser(session) });
 });
 
 module.exports = { router };
