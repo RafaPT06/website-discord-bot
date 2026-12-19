@@ -181,3 +181,6 @@ body.public-site.sheet-open { overflow: hidden; }
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
+
+/* Commands restricted by an explicit allowlist, not a server-wide admin role. */
+.public-site .visibility-badge.restricted { color: #ffe5a7; border-color: rgba(255,197,87,.32); background: rgba(255,197,87,.08); }

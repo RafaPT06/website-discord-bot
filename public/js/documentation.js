@@ -23,7 +23,8 @@ function isMobileScreen() { return mobileDetail.matches; }
 function visibilityLabel(value) {
   if (value === 'owner') return 'Owner';
   if (value === 'admin') return 'Admin';
-  return 'Public';
+  if (value === 'restricted') return 'Restricted';
+  return value === 'public' ? 'Public' : 'Unknown';
 }
 
 function optionText(command) {
@@ -136,6 +137,10 @@ function renderCommandDetail(command) {
         <span class="command-chip">${command.dm ? 'DMs allowed' : 'Server only'}</span>
       </div>
     </div>
+
+    ${typeof command.accessDescription === 'string' && command.accessDescription.trim()
+      ? `<div class="detail-section"><h4>Access</h4><p class="detail-muted">${escapeHtml(command.accessDescription)}</p></div>`
+      : ''}
 
     <div class="detail-section">
       <div class="detail-section-head">
