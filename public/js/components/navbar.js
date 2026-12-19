@@ -1,3 +1,4 @@
+import { renderBrandImage } from './brand.js';
 import { isDemoRoute } from '../demoData.js';
 import { MAIN_NAV_ITEMS, renderMainNavLink } from './navConfig.js';
 import { renderMobileNavDialog } from './mobileDrawer.js';
@@ -21,7 +22,7 @@ export function renderNavbar() {
   return `
     <header class="nav" data-global-navbar>
       <a class="brand" href="${demo ? '/demo/dashboard' : '/'}" aria-label="Meowz home">
-        <span class="brand-icon" data-bot-avatar-small>M</span>
+        ${renderBrandImage('brand-icon')}
         <span data-bot-name-short>Meowz</span>
       </a>
       ${renderDesktopNav(demo)}

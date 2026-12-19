@@ -104,7 +104,7 @@
   place-items: center;
   border: 1px solid var(--border);
   border-radius: .65rem;
-  background: var(--panel-strong) center/cover;
+  background: var(--panel-strong) url("/assets/icons/meowz-mark.png") center/cover no-repeat;
   color: var(--primary-2);
   font-size: 1.15rem;
   font-weight: 800;

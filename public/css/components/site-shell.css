@@ -1,4 +1,5 @@
 /* Shared navigation chrome. Dashboard and public pages keep their own widths. */
+.meowz-brand-image { object-fit: cover; flex-shrink: 0; }
 .nav[data-global-navbar] .desktop-nav-links {
   display: flex;
   flex: 1 1 auto;

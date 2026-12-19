@@ -1,3 +1,4 @@
+import { renderBrandImage } from '../components/brand.js';
 import { escapeHtml } from '../utils.js';
 import { serverIcon } from '../components/dashboardCards.js';
 import { renderDashboardBreadcrumb, renderDashboardTopbar } from '../components/dashboardHeader.js';
@@ -27,7 +28,7 @@ export function renderDashboardShell({
     <div class="dash-shell" ${serverId ? `data-dashboard-server-shell="${escapeHtml(serverId)}"` : ''}>${demoBanner}
       <aside class="dash-sidebar" aria-label="Dashboard navigation">
         <div class="dash-brand-row">
-          <a class="dash-brand" href="${escapeHtml(dashboardHref)}"><span class="dash-brand-mark">M</span><strong>Meowz</strong></a>
+          <a class="dash-brand" href="${escapeHtml(dashboardHref)}">${renderBrandImage('dash-brand-mark')}<strong>Meowz</strong></a>
           <a class="dash-round-action" href="/">+</a>
         </div>
         ${serverCard}

@@ -22,7 +22,7 @@ function renderPages(read) {
     if (page.themeColor) meta.push('  <meta name="theme-color" content="' + escapeAttribute(page.themeColor) + '" />');
     if (!page.legacy) meta.push('  <meta name="color-scheme" content="dark" />');
     if (page.shell) meta.push('  <meta name="twitter:card" content="summary_large_image" />');
-    if (!page.legacy) meta.push('  <link rel="icon" type="image/png" href="/favicon.png" />');
+    if (!page.legacy) meta.push('  <link rel="icon" type="image/png" sizes="128x128" href="/assets/icons/meowz-mark.png" />');
     const values = {
       htmlStyle: page.htmlStyle ? ' style="color-scheme: dark;"' : '',
       title: escapeAttribute(page.title),

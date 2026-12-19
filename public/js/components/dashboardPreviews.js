@@ -1,3 +1,4 @@
+import { renderBrandImage } from './brand.js';
 import { escapeHtml, formatNumber } from '../utils.js';
 import { DEMO_LEVELING } from '../demoData.js';
 import { textChannels, normalizeChannelValue } from './forms.js';
@@ -29,7 +30,7 @@ export function welcomePreview(server, settings, kind, { livePreviewShell, previ
   return `<article class="dash-card dash-preview dash-editor-preview" data-welcome-preview="${kind}">
     ${cardHeader('', `${label} preview`, 'Updates as you edit, before saving.')}
     <div class="dash-discord-message ${joining ? '' : 'goodbye'}">
-      <div class="bot-avatar">M</div>
+      ${renderBrandImage('bot-avatar')}
       <div>
         <div class="msg-head"><strong>Meowz</strong><em>APP</em><small>${selectedChannelName(server, settings[`${kind}ChannelId`], joining ? 'welcome' : 'bye')}</small></div>
         <p data-preview-message>${escapeHtml(message)}</p>

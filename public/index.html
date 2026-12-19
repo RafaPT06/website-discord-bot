@@ -7,13 +7,18 @@
   <meta name="description" content="Meowz is a modern Discord bot with live stats, AI image editing, leveling and utilities." />
   <meta property="og:title" content="Meowz | Discord Bot" />
   <meta property="og:description" content="A modern Discord bot with live stats, slash command docs, AI image editing, leveling and utilities." />
-  <meta property="og:image" content="https://meowz.up.railway.app/preview.png" />
+  <meta property="og:image" content="https://meowz.up.railway.app/assets/images/meowz-share.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Meowz — two silver-outlined cats beneath a charcoal moon." />
+  <meta name="twitter:image" content="https://meowz.up.railway.app/assets/images/meowz-share.png" />
+  <meta name="twitter:image:alt" content="Meowz — two silver-outlined cats beneath a charcoal moon." />
   <meta property="og:url" content="https://meowz.up.railway.app/" />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#080808" />
   <meta name="color-scheme" content="dark" />
   <meta name="twitter:card" content="summary_large_image" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="128x128" href="/assets/icons/meowz-mark.png" />
   <link rel="stylesheet" href="/css/main.css" />
   <link rel="stylesheet" href="/css/components/modal.css" />
   <link rel="stylesheet" href="/css/responsive/tablet.css" />
@@ -28,7 +33,7 @@
   <div class="bg-glow bg-glow-one"></div>
   <div class="bg-glow bg-glow-two"></div>
   <header class="nav" data-global-navbar>
-    <a class="brand" href="/" aria-label="Meowz home"><span class="brand-icon" data-bot-avatar-small>M</span><span data-bot-name-short>Meowz</span></a>
+    <a class="brand" href="/" aria-label="Meowz home"><img class="brand-icon meowz-brand-image" src="/assets/icons/meowz-mark.png" width="128" height="128" alt="" /><span data-bot-name-short>Meowz</span></a>
     <button class="mobile-menu-button" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
     <nav class="nav-links" data-nav-links aria-label="Main navigation">
       <a href="/" data-nav-link data-route="/">Home</a>
@@ -71,7 +76,7 @@
     </section>
     <section class="section bot-card home-stats" aria-label="Bot live statistics">
       <div class="bot-top">
-        <div class="bot-avatar" data-bot-avatar aria-hidden="true">M</div>
+        <div class="bot-avatar" data-bot-avatar aria-hidden="true"></div>
         <div class="bot-identity"><h2 data-bot-name>Meowz</h2><p data-bot-tag>Connecting to API</p></div>
         <p class="updated" data-updated>Loading live stats...</p>
       </div>

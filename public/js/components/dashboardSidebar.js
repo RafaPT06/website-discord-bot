@@ -1,9 +1,10 @@
+import { renderBrandImage } from './brand.js';
 import { escapeHtml } from '../utils.js';
 import { renderNavigationLink } from './serverNavigation.js';
 
 /** Reusable sidebar identity card for the dashboard's server list. */
 export function renderDashboardCard({ dashboardHref }) {
-  return `<a class="dash-current-server" href="${escapeHtml(dashboardHref)}"><span class="dash-current-icon">M</span><span><strong>Meowz Dashboard</strong><small>Server manager</small></span></a>`;
+  return `<a class="dash-current-server" href="${escapeHtml(dashboardHref)}">${renderBrandImage('dash-current-icon')}<span><strong>Meowz Dashboard</strong><small>Server manager</small></span></a>`;
 }
 
 /** Reusable current-server card; caller supplies the existing icon renderer. */
