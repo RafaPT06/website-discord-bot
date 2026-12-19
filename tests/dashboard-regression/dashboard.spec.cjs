@@ -558,7 +558,8 @@ test('Documentation preserves browsing state across responsive command details',
   }));
   Object.assign(commands[11], {
     description: 'Configure a member’s level, role, amount and optional notification in this server.',
-    visibility: 'admin',
+    visibility: 'restricted',
+    accessDescription: 'Only approved users can run this command.',
     options: [
       { name: 'member', description: 'Choose a member', required: true },
       { name: 'amount', description: 'Choose the amount', required: true },
@@ -602,7 +603,9 @@ test('Documentation preserves browsing state across responsive command details',
   await expect(detail.locator('[data-copy-command]')).toHaveAttribute('data-copy-command', '/command-12 <member> <amount> [role] [notification-channel] [reason]');
   await expect(detail.locator('.detail-section code')).toHaveText('/command-12 <member> <amount> [role] [notification-channel] [reason]');
   await expect(detail.locator('.detail-option')).toHaveCount(5);
-  await expect(detail.locator('.visibility-badge')).toHaveText('Admin');
+  await expect(detail.locator('.visibility-badge')).toHaveText('Restricted');
+  await expect(detail.getByRole('heading', { name: 'Access' })).toBeVisible();
+  await expect(detail.getByText('Only approved users can run this command.')).toBeVisible();
   await expect.poll(checkCatalogBounds).toBe(true);
   await expect(page).toHaveURL(/#command-command-12$/);
   if (page.viewportSize().width > 768) {

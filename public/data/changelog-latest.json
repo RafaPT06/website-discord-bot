@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-19",
+    "title": "Homepage and command access reliability",
+    "items": [
+      "Keep the homepage browser title in the shared page configuration so generated pages remain in sync and website audits pass.",
+      "Show restricted command access and detailed permission requirements in the command browser when supplied by Meowz."
+    ]
+  },
+  {
     "date": "2026-12-18",
     "title": "Account profile and settings improvements",
     "items": [
