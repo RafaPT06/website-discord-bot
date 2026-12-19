@@ -1,4 +1,5 @@
 import { getBotStats } from './api.js';
+import { BRAND_MARK_URL } from './components/brand.js';
 import { formatNumber, setText } from './utils.js';
 
 const statEls = {
@@ -14,7 +15,6 @@ const statEls = {
   footerBotName: document.querySelector('[data-footer-bot-name]'),
   botTag: document.querySelector('[data-bot-tag]'),
   avatar: document.querySelector('[data-bot-avatar]'),
-  avatarSmall: document.querySelectorAll('[data-bot-avatar-small]'),
   updated: document.querySelector('[data-updated]'),
   statusPill: document.querySelector('[data-status-pill]'),
   inviteLink: document.querySelector('[data-invite-link]'),
@@ -75,20 +75,17 @@ function setBotName(name) {
   setText(statEls.footerBotName, safeName);
 }
 
-function setAvatar(url, fallbackName) {
-  const letter = (fallbackName || 'M').trim().charAt(0).toUpperCase() || 'M';
-  for (const el of [statEls.avatar, ...statEls.avatarSmall]) {
-    if (!el) continue;
-    if (url) {
-      el.style.backgroundImage = `url('${url}')`;
-      el.textContent = '';
-      el.classList.add('has-image');
-    } else {
-      el.style.backgroundImage = '';
-      el.textContent = letter;
-      el.classList.remove('has-image');
-    }
-  }
+function setAvatar(value) {
+  const avatar = statEls.avatar;
+  if (!avatar) return;
+  let url;
+  try { url = new URL(value); } catch { /* Missing live avatar. */ }
+  // The navigation uses the local brand mark; only the live stats card follows
+  // Discord's current avatar. Keep the local image underneath a failed CDN load.
+  avatar.style.backgroundImage = url?.protocol === 'https:' &&
+    ['cdn.discordapp.com', 'media.discordapp.net'].includes(url.hostname)
+    ? `url(${JSON.stringify(url.href)}), url(${JSON.stringify(BRAND_MARK_URL)})`
+    : '';
 }
 
 export async function loadBotStats() {
@@ -99,7 +96,7 @@ export async function loadBotStats() {
     const botName = data.botName || data.name || 'Meowz';
     const state = statusFromData(data);
     setBotName(botName);
-    setAvatar(data.avatarUrl, botName);
+    setAvatar(data.avatarUrl);
     setText(statEls.servers, formatNumber(data.servers));
     setText(statEls.users, formatNumber(data.users));
     setText(statEls.commands, formatNumber(data.commands));

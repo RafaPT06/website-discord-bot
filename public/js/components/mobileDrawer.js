@@ -1,3 +1,4 @@
+import { renderBrandImage } from './brand.js';
 import { MAIN_NAV_ITEMS, renderMainNavLink } from './navConfig.js';
 
 export function renderMobileNavDialog({ demo = false, initialAuthHtml = '' } = {}) {
@@ -9,7 +10,7 @@ export function renderMobileNavDialog({ demo = false, initialAuthHtml = '' } = {
       <div class="mobile-nav-surface" data-mobile-nav-surface>
         <div class="mobile-nav-head">
           <a class="mobile-nav-brand" href="${demo ? '/demo/dashboard' : '/'}" aria-label="Meowz home">
-            <span class="brand-icon" data-bot-avatar-small>M</span>
+            ${renderBrandImage('brand-icon')}
             <strong id="mobile-nav-title" data-bot-name-short>Meowz</strong>
           </a>
           <button class="mobile-nav-close" type="button" data-menu-close aria-label="Close navigation">

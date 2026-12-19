@@ -25,6 +25,10 @@ test('Guest navigation preserves settings, current route and public footer', asy
   const mobile = await menuToggle.isVisible();
   if (mobile) await menuToggle.click();
   const host = page.locator(mobile ? '[data-mobile-nav-dialog]' : '[data-global-navbar]');
+  const brand = host.locator('img.meowz-brand-image');
+  await expect(brand).toBeVisible();
+  await expect(brand).toHaveAttribute('src', '/assets/icons/meowz-mark.png');
+  await expect.poll(() => brand.evaluate(img => img.naturalWidth)).toBe(128);
   await expect(host.getByRole('link', { name: 'Login with Discord' })).toHaveAttribute('href', '/auth/discord');
   await expect(host.getByRole('link', { name: 'Settings' })).toHaveAttribute('href', '/dashboard/settings');
   await expect(host.getByRole('link', { name: 'Documentation' })).toHaveAttribute('aria-current', 'page');
@@ -99,5 +103,25 @@ test('Demo account has its own routes and no real logout', async ({ page }, test
   await expect(page.locator(mobile ? '[data-mobile-nav-dialog] [data-route="/dashboard"]' : '.desktop-nav-links [data-route="/dashboard"]')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('.site-footer-links')).toBeHidden();
   await page.screenshot({ path: testInfo.outputPath('demo-navigation.png'), animations: 'disabled' });
+  expect(errors).toEqual([]);
+});
+
+test('Brand assets and homepage fallback stay consistent when Discord is unavailable', async ({ page }) => {
+  const errors = await fixture(page);
+  await page.goto('/');
+  const brand = page.locator('[data-global-navbar] img.meowz-brand-image');
+  await expect.poll(() => brand.evaluate(img => img.naturalWidth)).toBe(128);
+  await expect(page.locator('link[rel="icon"]')).toHaveAttribute('href', '/assets/icons/meowz-mark.png');
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://meowz.up.railway.app/assets/images/meowz-share.png');
+  await expect(page.locator('[data-stat="status"]')).toHaveText('Unavailable');
+  await expect(page.locator('[data-bot-avatar]')).toHaveCSS('background-image', /meowz-mark\.png/);
+  const preview = await page.request.get('/assets/images/meowz-share.png');
+  expect(preview.ok()).toBeTruthy();
+  const png = await preview.body();
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(630);
+  const legacy = await page.request.get('/preview.png');
+  expect(legacy.ok()).toBeTruthy();
+  expect(Buffer.compare(png, await legacy.body())).toBe(0);
   expect(errors).toEqual([]);
 });

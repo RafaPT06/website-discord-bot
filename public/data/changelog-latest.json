@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-19",
+    "title": "Unified Meowz branding",
+    "items": [
+      "Use the Discord bot's twin-cat emblem across the website navigation, browser icon and dashboard message previews, including when live stats are unavailable.",
+      "Replace the old purple link preview with the monochrome moonlit banner and provide accurate social image metadata."
+    ]
+  },
+  {
+    "date": "2026-12-19",
     "title": "Homepage and command access reliability",
     "items": [
       "Keep the homepage browser title in the shared page configuration so generated pages remain in sync and website audits pass.",

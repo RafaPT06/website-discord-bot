@@ -51,12 +51,17 @@ try {
   assert.equal(invite.getAttribute('aria-disabled'), 'true');
   assert.equal(element('[data-bot-tag]').textContent, 'Live stats unavailable');
   assert.ok(skeleton.classList.cleared);
-  await refresh(200, fixture);
+  const avatar = element('[data-bot-avatar]');
+  const avatarUrl = 'https://cdn.discordapp.com/avatars/123/abc.png';
+  await refresh(200, { ...fixture, avatarUrl });
+  assert.ok(avatar.style.backgroundImage.includes(avatarUrl));
+  assert.ok(avatar.style.backgroundImage.includes('/assets/icons/meowz-mark.png'), 'Local brand mark stays under the CDN image');
   checkState('online', 'Bot online', 'Live');
   assert.equal(element('[data-stat="users"]').textContent, '1,234');
   assert.equal(invite.href, validInvite);
   assert.equal(invite.getAttribute('aria-disabled'), null);
   await refresh(200, { ...fixture, online: false });
+  assert.equal(avatar.style.backgroundImage, '', 'Missing live avatar restores the CSS brand mark');
   checkState('offline', 'Bot offline', 'Offline');
   await refresh(503, { ok: false, error: 'Fixture: private diagnostic' });
   checkState('unavailable', 'Bot status unavailable', 'Unavailable');
@@ -66,7 +71,8 @@ try {
   await refresh(200, { ...fixture, online: undefined, status: 'online', updatedAt: 'invalid' });
   checkState('online', 'Bot online', 'Live');
   assert.equal(element('[data-updated]').textContent, 'Live stats received');
-  await refresh(200, { ...fixture, inviteUrl: 'https://example.test/not-a-discord-invite' });
+  await refresh(200, { ...fixture, inviteUrl: 'https://example.test/not-a-discord-invite', avatarUrl: 'https://example.test/untrusted.png' });
+  assert.equal(avatar.style.backgroundImage, '', 'Untrusted avatar URLs do not override the brand mark');
   assert.equal(invite.getAttribute('aria-disabled'), 'true');
   assert.equal(invite.href, undefined);
   console.log('Public bot stats tests passed');
