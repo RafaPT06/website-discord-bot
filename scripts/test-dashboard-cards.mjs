@@ -346,3 +346,42 @@ assert.ok(rewardError.includes('data-retry-level-resources'));
 assert.ok(rewardError.includes('&lt;offline&gt;'));
 assert.ok(!rewardError.includes('No reward roles configured.'));
 assert.match(renderLevelingRewards({ roles: rewardRoles, rewards: duplicateNameRewards }, { readOnly: true }), /data-create-guild-role disabled/);
+
+// Server setup checks are independent, saved-only reads and distinguish disabled,
+// incomplete and unavailable data. A configured destination need not be deliverable.
+import { runServerSetupCheck, renderSetupCheckResults } from '../public/js/components/serverSetupCheck.js';
+const setupServer = { id: 'check-test', channels: [{ id: 'valid', name: '<channel>', type: 0 }] };
+const setupCalls = [];
+const setupSettings = {
+  welcome: { welcomeEnabled: true, welcomeChannelId: 'valid', goodbyeEnabled: false },
+  leveling: { enabled: true, channelId: null },
+  logs: { enabled: true, channelId: 'deleted', messageEvents: true },
+  moderation: { enabled: true, automodEnabled: true, blockedWords: ' , \n ' },
+};
+const checked = await runServerSetupCheck(setupServer, async (id, section, options) => {
+  setupCalls.push({ id, section, options });
+  return { ok: true, guildId: id, settings: setupSettings[section] };
+});
+assert.deepEqual(setupCalls.map(call => call.section), ['welcome', 'leveling', 'logs', 'moderation']);
+assert.ok(setupCalls.every(call => call.id === 'check-test' && call.options.force === true));
+assert.deepEqual(checked.map(row => row.state), ['enabled', 'disabled', 'enabled', 'review', 'review']);
+assert.match(checked[2].detail, /optional/);
+assert.match(checked[3].detail, /missing from the loaded channel list/);
+assert.match(checked[4].detail, /no words/);
+const checkedHtml = renderSetupCheckResults(checked, [{ key: 'welcome', href: '/demo/server/demo-id#welcome' }]);
+assert.match(checkedHtml, /&lt;channel&gt;/);
+assert.doesNotMatch(checkedHtml, /<channel>/);
+assert.match(checkedHtml, /href="\/demo\/server\/demo-id#welcome"/);
+const failures = await runServerSetupCheck(setupServer, async (_id, section) => {
+  if (section === 'welcome') throw new Error('unavailable');
+  if (section === 'logs') return { ok: true, fallback: true, settings: { enabled: false } };
+  if (section === 'moderation') return { ok: true, guildId: 'other', settings: { enabled: false } };
+  return { ok: true, settings: { enabled: false } };
+});
+assert.deepEqual(failures.map(row => row.state), ['unavailable', 'unavailable', 'disabled', 'unavailable', 'unavailable']);
+const logNoEvents = await runServerSetupCheck(setupServer, async (_id, section) => ({
+  ok: true, settings: section === 'logs' ? { enabled: true, channelId: 'valid', messageEvents: false, memberEvents: false, moderationEvents: false, voiceEvents: false } : {},
+}));
+assert.equal(logNoEvents[3].state, 'review');
+assert.match(logNoEvents[3].detail, /event/);
+console.log('Server setup check tests passed');

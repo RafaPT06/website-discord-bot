@@ -1055,6 +1055,22 @@ test('Dashboard directory search and overview shortcuts preserve demo navigation
   await expect(links).toHaveCount(10);
   await expect(page.locator('[data-overview-shortcut="welcome"]')).toHaveAttribute('href', '/demo/server/demo-souless#welcome');
   await expect(page.locator('[data-overview-shortcut="starboard"]')).toHaveAttribute('data-starboard-tab', 'true');
+  const toolSearch = page.getByRole('searchbox', { name: 'Search tools' });
+  await toolSearch.fill('XP');
+  await expect(page.locator('[data-overview-shortcut]:visible')).toHaveCount(1);
+  await expect(page.locator('[data-overview-shortcut="leveling"]')).toBeVisible();
+  await toolSearch.fill('nothing-matches-test');
+  await expect(page.locator('[data-overview-shortcut]:visible')).toHaveCount(0);
+  await expect(page.locator('[data-overview-no-match]')).toBeVisible();
+  await toolSearch.clear();
+  await expect(page.locator('[data-overview-shortcut]:visible')).toHaveCount(10);
+  await expect(page.locator('[data-overview-no-match]')).toBeHidden();
+  await expect(page.locator('[data-setup-feature]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Run setup check' }).click();
+  await expect(page.locator('[data-setup-feature]')).toHaveCount(5);
+  await expect(page.locator('[data-setup-feature="moderation"] [data-setup-state]')).toHaveText('Disabled');
+  await expect(page.locator('[data-setup-feature="welcome"] [data-setup-state]')).toHaveText('Enabled');
+  await expect(page.locator('[data-setup-summary]')).toHaveText('No incomplete settings found');
   await page.screenshot({ path: test.info().outputPath('server-overview.png'), fullPage: true, animations: 'disabled' });
   expect(await links.evaluateAll(elements => elements.every(element => {
     const rect = element.getBoundingClientRect();
@@ -2284,4 +2300,61 @@ test('Dashboard request cache cannot restore a role read started before deletion
     expect(reads).toBe(2);
     expect(errors).toEqual([]);
   } finally { release(); }
+});
+
+test('Setup check loads saved configuration only on demand and preserves pending edits', async ({ page }) => {
+  const { errors, writes } = await isolate(page);
+  const id = '111111111111111111';
+  const channelId = '222222222222222222';
+  const server = { id, name: 'Setup fixture', memberCount: 2, manageable: true, channels: [{ id: channelId, name: 'welcome', type: 0 }] };
+  const reads = [];
+  const saved = {
+    welcome: { welcomeEnabled: true, goodbyeEnabled: false, welcomeChannelId: channelId },
+    leveling: { enabled: false },
+    logs: { enabled: true, channelId: null, messageEvents: true, memberEvents: false, moderationEvents: false, voiceEvents: false },
+    moderation: { enabled: false },
+  };
+  let failModeration = true;
+  await page.route('**/api/me', route => route.fulfill({ json: { authenticated: true, user: { id: '999999999999999999', username: 'Tester' } } }));
+  await page.route(/\/api\/dashboard\/guilds(?:\?.*)?$/, route => route.fulfill({ json: { ok: true, installed: [server], available: [] } }));
+  await page.route('**/api/dashboard/servers/' + id, route => route.fulfill({ json: { ok: true, server } }));
+  await page.route(new RegExp('/api/dashboard/servers/' + id + '/(welcome|leveling|logs|moderation)$'), route => {
+    const section = new URL(route.request().url()).pathname.split('/').pop();
+    if (route.request().method() !== 'GET') {
+      writes.push(route.request().method() + ' ' + section);
+      return route.fulfill({ status: 405, json: { error: 'Unexpected write' } });
+    }
+    reads.push(section);
+    if (section === 'moderation' && failModeration) return route.fulfill({ status: 503, json: { error: 'Unavailable fixture' } });
+    return route.fulfill({ json: { ok: true, guildId: id, settings: saved[section] } });
+  });
+  await page.goto('/dashboard/server/' + id + '#overview');
+  const button = page.locator('[data-run-setup-check]');
+  await expect(button).toBeVisible();
+  expect(reads).toEqual([]);
+  await button.click();
+  const status = key => page.locator('[data-setup-feature="' + key + '"] [data-setup-state]');
+  await expect(status('welcome')).toHaveText('Enabled');
+  await expect(status('goodbye')).toHaveText('Disabled');
+  await expect(status('logs')).toHaveText('Review');
+  await expect(status('moderation')).toHaveText('Unavailable');
+  await expect(page.locator('[data-setup-summary]')).toHaveText('1 to review · 1 unavailable');
+  expect(reads.slice().sort()).toEqual(['leveling','logs','moderation','welcome']);
+  await page.getByRole('link', { name: 'Edit Logging' }).click();
+  const form = page.locator('[data-settings-form="logs"]');
+  await expect(form).toBeVisible();
+  await form.locator('input[name="enabled"]').evaluate(el => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
+  await expect(page.locator('[data-global-save-bar]')).toContainText('Logs');
+  await page.evaluate(() => { location.hash = 'overview'; });
+  await expect(button).toBeVisible();
+  failModeration = false;
+  await button.click();
+  await expect(status('logs')).toHaveText('Review');
+  await expect(status('moderation')).toHaveText('Disabled');
+  await expect(page.locator('[data-setup-summary]')).toHaveText('1 to review');
+  await page.getByRole('link', { name: 'Edit Logging' }).click();
+  await expect(form.locator('input[name="enabled"]')).not.toBeChecked();
+  await expect(page.locator('[data-global-save-bar]')).toContainText('Logs');
+  expect(writes).toEqual([]);
+  expect(errors).toEqual([]);
 });

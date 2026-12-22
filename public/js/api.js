@@ -135,9 +135,9 @@ function demoSettings(section) {
 
 export const invalidateDashboardReads = jsonRequestClient.invalidateGuild;
 
-export function getServerSettings(guildId, section) {
+export function getServerSettings(guildId, section, { force = false } = {}) {
   if (isDemoRoute()) return demoSettings(section);
-  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/${encodeURIComponent(section)}`, { cacheMs: 8000 });
+  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/${encodeURIComponent(section)}`, { cacheMs: 8000, force });
 }
 
 export async function saveServerSettings(guildId, section, payload) {
