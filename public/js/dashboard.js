@@ -14,7 +14,7 @@ import { renderLogsPage, renderLogsStatus } from './pages/dashboard/Logs.js';
 import { renderModerationPage, renderModerationStatus } from './pages/dashboard/Moderation.js';
 import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
-import { renderOverviewPage } from './pages/dashboard/Overview.js';
+import { renderOverviewPage, mountOverviewPage } from './pages/dashboard/Overview.js';
 import { renderDashboardHomePage, mountDashboardHomePage } from './pages/dashboard/Home.js';
 import { renderServerHeader, updateServerHeader, updateDashboardBreadcrumb, renderDashboardOwnerToggle } from './components/dashboardHeader.js';
 import { renderDashboardPageShell } from './layouts/dashboardShell.js';
@@ -522,6 +522,7 @@ function attachActiveSection(server, active) {
   attachSettingsForm(server, active);
   attachGlobalSaveBar(server);
   attachSimulationControls(server);
+  if (active === 'overview') mountOverviewPage(document.querySelector('.dash-overview-page'), server, { navigation: serverMenuItems(server), loadSettings: getServerSettings });
   if (active === 'ai-image-access') attachAiPage(server);
   if (active === 'moderation') attachModerationAccess(server);
   const form = document.querySelector(`[data-settings-form="${CSS.escape(active)}"]`);
