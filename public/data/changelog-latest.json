@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-23",
+    "title": "Shared system channel configuration",
+    "items": [
+      "Configure or reset deploy, Roblox, error and feed channels directly from Bot diagnostics in the server Overview.",
+      "Keep system channel changes and feed level synchronized with Discord slash commands and the setup wizard, with bot permission checks and safe activity history.",
+      "The website rechecks live Discord membership and command permissions before saving. Demo remains read-only."
+    ]
+  },
+  {
+    "date": "2026-12-23",
     "title": "Shared command usage and panel activity",
     "items": [
       "Review recorded command usage, failures, response times and recent control-panel events from the dashboard Logs tab.",

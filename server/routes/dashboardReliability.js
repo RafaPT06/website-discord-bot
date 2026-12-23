@@ -91,7 +91,61 @@ function apiError(res, err, fallback) {
   });
 }
 
-// Keep the web dashboard read-only and scoped to the current installed guild.
+const SYSTEM_KEYS = ['deploy', 'roblox', 'errors', 'feed'];
+function safeDestination(item) {
+  if (!SYSTEM_KEYS.includes(item?.key)) return null;
+  return {
+    key: item.key,
+    state: ['enabled', 'disabled', 'not_configured', 'unavailable'].includes(item.state) ? item.state : 'unavailable',
+    channelId: /^\d{15,25}$/.test(String(item.channelId || '')) ? String(item.channelId) : null,
+    ...(item.key === 'feed' && [1, 2, 3].includes(item.level) ? { level: item.level } : {}),
+  };
+}
+
+// A manager can request a channel edit, but the bot also rechecks the
+// session user's actual Discord membership and command-specific permissions.
+router.put('/dashboard/servers/:guildId/system-destinations/:key', requireAuth, requireDashboardServerAccess, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const key = req.params.key;
+  const body = req.body;
+  const actorId = req.sessionData?.user?.id;
+  if (!/^\d{15,25}$/.test(String(actorId || ''))) return res.status(403).json({ ok: false, error: 'Could not verify your identity.' });
+  if (!body || typeof body !== 'object' || Array.isArray(body) || body.demo === true || ![...SYSTEM_KEYS, 'feed-level'].includes(key)) {
+    return res.status(400).json({ ok: false, error: 'Invalid system settings request.' });
+  }
+  let payload;
+  if (key === 'feed-level') {
+    if (![1, 2, 3].includes(body.level)) return res.status(400).json({ ok: false, error: 'Feed level must be 1, 2 or 3.' });
+    payload = { level: body.level };
+  } else {
+    if (body.channelId !== null && (typeof body.channelId !== 'string' || !/^\d{15,25}$/.test(body.channelId))) {
+      return res.status(400).json({ ok: false, error: 'Invalid channel ID.' });
+    }
+    payload = { channelId: body.channelId };
+  }
+  try {
+    const data = await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/system-destinations/${key}`, {
+      method: 'PUT', timeoutMs: 12000, body: JSON.stringify({ ...payload, actorId: String(actorId) }),
+    });
+    if (data?.ok !== true || String(data.guildId) !== String(req.guildId)) throw new Error('Invalid settings response.');
+    const destination = safeDestination(data.destination);
+    return res.json({ ok: true, guildId: req.guildId,
+      destination: destination?.key === (key === 'feed-level' ? 'feed' : key) ? destination : null,
+      auditRecorded: data.auditRecorded === true,
+    });
+  } catch (err) {
+    const status = [400, 403, 409].includes(err.statusCode) ? err.statusCode : 503;
+    const message = {
+      400: 'This channel is unavailable or Meowz lacks the required channel permissions. Choose another channel.',
+      403: 'Your Discord permissions do not allow this change.',
+      409: 'Configure a feed channel before changing its level.',
+      503: 'Could not confirm the change. Run diagnostics again before retrying.',
+    }[status];
+    return res.status(status).json({ ok: false, error: message });
+  }
+});
+
+// Keep diagnostics read-only and scoped to the current installed guild.
 // This intentionally does not forward owner-only panel data or upstream errors.
 router.get('/dashboard/servers/:guildId/panel-diagnostics', requireAuth, requireDashboardServerAccess, async (req, res) => {
   res.set('Cache-Control', 'no-store');
@@ -101,14 +155,7 @@ router.get('/dashboard/servers/:guildId/panel-diagnostics', requireAuth, require
     const permissions = (Array.isArray(data.permissions) ? data.permissions : [])
       .filter(item => ['ViewChannel', 'SendMessages', 'EmbedLinks', 'AttachFiles', 'ManageChannels'].includes(item?.key))
       .map(item => ({ key: item.key, granted: typeof item.granted === 'boolean' ? item.granted : null }));
-    const destinations = (Array.isArray(data.destinations) ? data.destinations : [])
-      .filter(item => ['deploy', 'roblox', 'errors', 'feed'].includes(item?.key))
-      .map(item => ({
-        key: item.key,
-        state: ['enabled', 'disabled', 'not_configured', 'unavailable'].includes(item.state) ? item.state : 'unavailable',
-        channelId: /^\d{15,25}$/.test(String(item.channelId || '')) ? String(item.channelId) : null,
-        ...(item.key === 'feed' && [1, 2, 3].includes(item.level) ? { level: item.level } : {}),
-      }));
+    const destinations = (Array.isArray(data.destinations) ? data.destinations : []).map(safeDestination).filter(Boolean);
     return res.json({
       ok: true, guildId: req.guildId, permissions, destinations,
       commandCount: Number.isInteger(data.commandCount) && data.commandCount >= 0 ? data.commandCount : null,
@@ -136,7 +183,7 @@ router.get('/dashboard/servers/:guildId/panel-activity', requireAuth, requireDas
       ? { command: row.command, avgMs: row.avgMs, maxMs: row.maxMs, samples: row.samples } : null);
     const recentErrors = select(data.recentErrors, 5, row => command(row?.command) && validTime(row.createdAt)
       ? { command: row.command, createdAt: row.createdAt } : null);
-    const events = select(data.events, 12, row => ['setup', 'setup_wizard', 'deploy_test', 'feed_test', 'logs_clear', 'error'].includes(row?.kind) && validTime(row.createdAt)
+    const events = select(data.events, 12, row => ['setup', 'setup_wizard', 'deploy_test', 'feed_test', 'logs_clear', 'error', 'deploy_channel_changed', 'roblox_channel_changed', 'error_channel_changed', 'feed_channel_changed', 'feed_level_changed'].includes(row?.kind) && validTime(row.createdAt)
       ? { kind: row.kind, createdAt: row.createdAt } : null);
     return res.json({ ok: true, guildId: req.guildId, topCommands, slowCommands, recentErrors, events,
       checkedAt: validTime(data.checkedAt) ? data.checkedAt : null });

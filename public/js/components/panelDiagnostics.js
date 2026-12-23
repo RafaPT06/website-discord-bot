@@ -1,5 +1,6 @@
 import { cardHeader } from './dashboardCards.js';
 import { escapeHtml } from '../utils.js';
+import { renderSystemDestinationEditor, mountSystemDestinationEditor } from './systemDestinationEditor.js';
 
 const PERMISSIONS = [
   ['ViewChannel', 'View Channels'],
@@ -44,7 +45,7 @@ export function normalizePanelDiagnostics(server, data) {
     const channel = (Array.isArray(server.channels) ? server.channels : []).find(row => String(row?.id) === String(item.channelId));
     const details = [channel?.name ? '#' + channel.name : 'Saved channel ID: ' + item.channelId];
     if (key === 'feed' && [1, 2, 3].includes(item.level)) details.push('Level ' + item.level);
-    return { key, label, status: state, detail: details.join(' · ') };
+    return { key, label, status: state, detail: details.join(' · '), channelId: String(item.channelId), ...(key === 'feed' && [1, 2, 3].includes(item.level) ? { level: item.level } : {}) };
   });
   return { permissions, destinations, commandCount: Number.isInteger(data.commandCount) && data.commandCount >= 0 ? data.commandCount : null };
 }
@@ -58,10 +59,11 @@ export function renderPanelDiagnosticsCard(server) {
   </article>`;
 }
 
-export function renderPanelDiagnosticsResults(model) {
+export function renderPanelDiagnosticsResults(model, server) {
   return `<div class="dash-grid two"><section><h3>Bot permissions</h3>${model.permissions.map(diagnosticRow).join('')}</section>
     <section><h3>Saved system destinations</h3>${model.destinations.map(diagnosticRow).join('')}</section></div>
-    <small class="preview-note">Commands loaded: ${model.commandCount ?? 'Unavailable'}</small>`;
+    <small class="preview-note">Commands loaded: ${model.commandCount ?? 'Unavailable'}</small>
+    ${server ? renderSystemDestinationEditor(server, model.destinations) : ''}`;
 }
 
 export function mountPanelDiagnostics(root, server, loadDiagnostics) {
@@ -79,7 +81,8 @@ export function mountPanelDiagnostics(root, server, loadDiagnostics) {
     try {
       const model = normalizePanelDiagnostics(server, await loadDiagnostics(server.id));
       if (!root.isConnected) return;
-      results.innerHTML = renderPanelDiagnosticsResults(model);
+      results.innerHTML = renderPanelDiagnosticsResults(model, server);
+      mountSystemDestinationEditor(results, server, { normalize: normalizePanelDiagnostics, renderDiagnosticRow: diagnosticRow, refreshButton: button, onSaved: () => { summary.textContent = 'Settings updated · Run again to refresh checks'; } });
       const review = [...model.permissions, ...model.destinations].filter(row => ['review', 'not_configured'].includes(row.status)).length;
       const unavailable = [...model.permissions, ...model.destinations].filter(row => row.status === 'unavailable').length + (model.commandCount === null ? 1 : 0);
       summary.textContent = [server.demo ? 'Demo results' : 'Diagnostics checked', review ? review + ' to review' : unavailable ? 'Check incomplete' : 'No issues identified', unavailable ? unavailable + ' unavailable' : ''].filter(Boolean).join(' · ');

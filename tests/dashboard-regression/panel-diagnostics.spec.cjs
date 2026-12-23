@@ -24,6 +24,9 @@ test('Overview panel diagnostics is opt-in, responsive and read-only in demo mod
   await expect(card.locator('[data-panel-row="feed"]')).toContainText('#general · Level 2');
   await expect(card.locator('[data-panel-row="roblox"]')).toContainText('Not configured');
   await expect(card.locator('[data-panel-summary]')).toContainText('Demo results');
+  await expect(card.locator('[data-system-editor]')).toContainText('Demo preview only');
+  await expect(card.locator('[data-system-save="deploy"]')).toBeDisabled();
+  await expect(card.locator('[data-system-save="feed-level"]')).toBeDisabled();
   const overflow = await card.evaluate(el => el.scrollWidth > el.clientWidth + 2);
   expect(overflow).toBe(false);
   await card.getByRole('button', { name: 'Run again' }).click();

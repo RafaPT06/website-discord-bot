@@ -264,3 +264,9 @@ body.dashboard-app-body .dash-panel-activity .dash-grid { align-items: start; ga
 body.dashboard-app-body .dash-panel-activity h3 { margin: .9rem 0 .25rem; font-size: .9rem; color: var(--mz-text); }
 body.dashboard-app-body .dash-panel-activity .dash-setup-row { grid-template-columns: minmax(0, 1fr) auto; }
 body.dashboard-app-body .dash-panel-activity .dash-setup-row > strong { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+
+/* System channel controls share the existing field and dropdown design. */
+body.dashboard-app-body .dash-system-editor { margin-top: var(--mz-card-gap); }
+body.dashboard-app-body .dash-system-editor-row { min-width: 0; display: grid; gap: .65rem; align-content: start; padding: .8rem; border: 1px solid var(--mz-border); border-radius: .75rem; }
+body.dashboard-app-body .dash-system-editor-row .dash-secondary-btn { justify-self: start; }
+body.dashboard-app-body .dash-system-feedback { color: var(--mz-muted); font-size: .85rem; overflow-wrap: anywhere; min-height: 1.1em; }
