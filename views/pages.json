@@ -27,6 +27,10 @@
     "/css/dashboard/avatar-tracker.css",
     "/css/dashboard/landing.css"
   ],
+  "sharedDashboardLateStyles": [
+    "/css/dashboard/leveling-role-manager.css",
+    "/css/dashboard/leveling-role-actions.css"
+  ],
   "pages": {
     "404": {
       "title": "404 — Meowz",
@@ -72,7 +76,6 @@
       "htmlStyle": true,
       "scripts": [
         "/js/language.js",
-        "/js/dashboard-simulation-guard.js",
         "/js/owner-server-controls.js",
         "/js/owner-puzzle-nav.js",
         "/js/dashboard-server-switcher.js",
@@ -95,7 +98,6 @@
       "htmlStyle": true,
       "scripts": [
         "/js/language.js",
-        "/js/dashboard-simulation-guard.js",
         "/js/dashboard-server-switcher.js",
         "/js/dashboard-avatar-tab.js",
         "/js/dashboard-starboard.js",

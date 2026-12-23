@@ -22,6 +22,7 @@ on:
       - 'scripts/test-dashboard-utilities.mjs'
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
+      - 'scripts/test-simulation-controls.mjs'
       - 'scripts/test-feature-lifecycle.mjs'
       - 'scripts/test-restore-preview.mjs'
       - 'scripts/test-discord-profile.mjs'
@@ -51,6 +52,7 @@ on:
       - 'scripts/test-dashboard-utilities.mjs'
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
+      - 'scripts/test-simulation-controls.mjs'
       - 'scripts/test-feature-lifecycle.mjs'
       - 'scripts/test-restore-preview.mjs'
       - 'scripts/test-discord-profile.mjs'
@@ -93,6 +95,9 @@ jobs:
 
       - name: Test shared feature drafts
         run: node scripts/test-feature-drafts.mjs
+
+      - name: Test simulation save and navigation lifecycle
+        run: node scripts/test-simulation-controls.mjs
 
       - name: Test shared channel options
         run: node scripts/test-channel-options.mjs

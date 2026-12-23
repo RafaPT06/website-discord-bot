@@ -63,6 +63,14 @@ export function createDashboardDrafts({
     return true;
   }
 
+  function status(guildId) {
+    const current = state(guildId);
+    return {
+      pending: current.dirty.size > 0 || featureRegistry.dirty(guildId).length > 0,
+      busy: current.saving || featureRegistry.isBusy(guildId),
+    };
+  }
+
   function renderBar(guildId) {
     const current = state(guildId);
     const sections = [...Array.from(current.dirty).map(sectionTitle), ...featureRegistry.dirty(guildId).map(feature => feature.label)];
@@ -77,14 +85,17 @@ export function createDashboardDrafts({
     const current = state(guildId);
     const dirty = [...current.dirty];
     const featureBatch = featureRegistry.capture(guildId);
-    if ((!dirty.length && !featureBatch.length) || current.saving) return;
+    if (current.saving) return { ok: false, reason: 'busy', pending: status(guildId).pending };
+    if (!dirty.length && !featureBatch.length) {
+      return { ok: !featureRegistry.isBusy(guildId), reason: featureRegistry.isBusy(guildId) ? 'busy' : 'clean', pending: false };
+    }
     if (isDemo()) {
       notify('info', 'Demo mode is read-only', 'Real changes are disabled in preview mode.');
-      return;
+      return { ok: false, reason: 'demo', pending: true };
     }
     if (!featureRegistry.begin(guildId)) {
       notify('info', 'Another action is running', 'Wait for it to finish before saving changes.');
-      return;
+      return { ok: false, reason: 'busy', pending: true };
     }
     current.saving = true;
     const failed = [];
@@ -113,8 +124,10 @@ export function createDashboardDrafts({
         console.error(label + ' save failed:', error);
         failed.push(label + ': ' + (error?.message || 'Try again later.'));
       }
+      const pending = status(guildId).pending;
       if (failed.length) notify('error', 'Some settings failed to save', failed.join(', '));
-      else notify('success', 'Server settings saved', current.dirty.size || featureRegistry.dirty(guildId).length ? 'Newer edits remain unsaved.' : 'All pending changes were saved.');
+      else notify('success', 'Server settings saved', pending ? 'Newer edits remain unsaved.' : 'All pending changes were saved.');
+      return { ok: failed.length === 0, reason: failed.length ? 'failed' : pending ? 'newer-edits' : 'saved', pending };
     } finally {
       current.saving = false;
       featureRegistry.end(guildId);
@@ -122,5 +135,5 @@ export function createDashboardDrafts({
     }
   }
 
-  return { state, rememberOriginal, currentDraft, setDraft, discard, renderBar, save };
+  return { state, status, rememberOriginal, currentDraft, setDraft, discard, renderBar, save };
 }
