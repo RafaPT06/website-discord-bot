@@ -17,6 +17,8 @@ on:
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-public-stats.mjs'
+      - 'scripts/test-visible-refresh.mjs'
+      - 'scripts/test-asset-delivery.js'
       - 'scripts/test-dashboard-utilities.mjs'
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
@@ -44,6 +46,8 @@ on:
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-public-stats.mjs'
+      - 'scripts/test-visible-refresh.mjs'
+      - 'scripts/test-asset-delivery.js'
       - 'scripts/test-dashboard-utilities.mjs'
       - 'scripts/test-channel-options.mjs'
       - 'scripts/test-feature-drafts.mjs'
@@ -101,6 +105,11 @@ jobs:
 
       - name: Test public bot stats
         run: node scripts/test-public-stats.mjs
+
+      - name: Test static asset compression and visible-page refresh
+        run: |
+          node scripts/test-asset-delivery.js
+          node scripts/test-visible-refresh.mjs
 
       - name: Test shared feature navigation
         run: node scripts/test-feature-navigation.mjs

@@ -76,6 +76,16 @@ test.describe('Meowz public website monitor', () => {
     }, { timeout: 45000 }).toBe(true);
   });
 
+  test('public stylesheet is delivered compressed and revalidated', async ({ request }) => {
+    const response = await request.get(BASE_URL + '/css/main.css', { headers: { 'Accept-Encoding': 'br, gzip' } });
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-encoding']).toMatch(/^(?:br|gzip)$/);
+    expect(response.headers()['vary']).toMatch(/accept-encoding/i);
+    expect(response.headers()['cache-control']).toContain('max-age=0');
+    expect(response.headers()['content-type']).toContain('text/css');
+    expect((await response.text()).length).toBeGreaterThan(10000);
+  });
+
   test('protected server diagnostics reject anonymous users', async ({ request }) => {
     const response = await request.get(BASE_URL + '/api/dashboard/servers/111111111111111111/panel-diagnostics');
     expect(response.status()).toBe(401);

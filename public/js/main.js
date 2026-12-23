@@ -13,7 +13,7 @@ function setFooterYear() {
   });
 }
 
-async function bootPageModules() {
+async function bootPublicModules() {
   const jobs = [];
 
   if (document.querySelector('[data-stat]') || document.querySelector('[data-status-pill]')) {
@@ -34,8 +34,12 @@ async function bootPageModules() {
     jobs.push(import('./changelog.js').then(({ loadChangelog }) => loadChangelog()));
   }
 
+  await Promise.allSettled(jobs);
+}
+
+async function bootDashboardModules() {
   if (document.querySelector('[data-dashboard]') || document.querySelector('[data-dashboard-guest]')) {
-    jobs.push(Promise.all([
+    await Promise.allSettled([Promise.all([
       import('./dashboard.js'),
       import('./components/dashboardDialogMarkup.js'),
       import('./components/dashboardDialog.js'),
@@ -43,10 +47,8 @@ async function bootPageModules() {
       dialogMarkup.initDashboardDialogMarkup();
       dialog.initDashboardDialog();
       dashboard.initDashboard();
-    }));
+    })]);
   }
-
-  await Promise.allSettled(jobs);
 }
 
 async function boot() {
@@ -57,8 +59,11 @@ async function boot() {
   initNavigation();
   setFooterYear();
   initStatusToasts();
+  // Public content does not need the session check. Protected dashboard modules
+  // still wait for auth to finish before they are initialized.
+  const publicModules = bootPublicModules();
   await initAuth();
-  await bootPageModules();
+  await Promise.all([publicModules, bootDashboardModules()]);
   initSiteUpdateMonitor();
 }
 

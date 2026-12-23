@@ -20,6 +20,7 @@ const { router: accountManagerRouter } = require('./routes/accountManager');
 const { notFoundHandler } = require('./middleware/notFound');
 const { protectBrowserRequests, apiErrorHandler } = require('./middleware/requestProtection');
 const { upgradeLegacySession } = require('./authSession');
+const { createStaticTextDelivery } = require('./middleware/staticTextDelivery');
 
 const SITE_VERSION = String(
   process.env.RAILWAY_GIT_COMMIT_SHA
@@ -72,6 +73,7 @@ function createApp() {
   app.get('/changelog', (req, res) => res.sendFile(path.join(publicPath, 'changelog.html')));
 
   app.use(discordBackgroundRouter);
+  app.use(createStaticTextDelivery(publicPath));
   app.use(express.static(publicPath));
 
   app.use(dashboardPreviewRouter);

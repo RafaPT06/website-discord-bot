@@ -159,9 +159,14 @@ export async function initAuth() {
     return { authenticated: false, user: DEMO_USER, demo: true };
   }
 
+  // A stalled session request must not keep the entire shell in its loading state.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    const res = await fetch('/api/me', { credentials: 'include' });
+    const res = await fetch('/api/me', { credentials: 'include', cache: 'no-store', signal: controller.signal });
+    if (!res.ok) throw new Error('Session status unavailable.');
     const data = await res.json();
+    if (controller.signal.aborted) throw new Error('Session status timed out.');
 
     if (data?.authenticated && data?.user) {
       renderLoggedIn(data.user);
@@ -176,6 +181,8 @@ export async function initAuth() {
     renderLoggedOut();
     window.dispatchEvent(new CustomEvent('meowz:auth-ready', { detail: { authenticated: false, user: null } }));
     return { authenticated: false, user: null };
+  } finally {
+    clearTimeout(timeout);
   }
 }
 

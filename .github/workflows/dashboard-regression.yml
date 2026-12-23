@@ -16,6 +16,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Real HTTP asset delivery regression
+        run: node scripts/test-asset-delivery.js --http
       - name: Discord permission cache regression
         run: node --test tests/discord-guilds.test.cjs
       - name: Browser JavaScript syntax and undefined variables

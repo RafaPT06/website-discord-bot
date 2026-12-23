@@ -183,7 +183,7 @@ function auditRules(file, source, selectorRegistry) {
 function collectStylesheetReferences() {
   const sourceFiles = walk(PUBLIC_DIR, (file) => /\.(?:html|js)$/i.test(file));
   const references = new Map();
-  const pattern = /(?:href\s*=\s*["']|\.href\s*=\s*["']|href:\s*["'])(\/css\/[^"']+\.css)/g;
+  const pattern = /(?:href\s*=\s*["']|\.href\s*=\s*["']|href:\s*["']|ensureStyle\(\s*["'][^"']+["']\s*,\s*["'])(\/css\/[^"']+\.css)/g;
 
   for (const file of sourceFiles) {
     const source = fs.readFileSync(file, 'utf8');
