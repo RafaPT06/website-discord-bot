@@ -1,7 +1,8 @@
 import { featureDrafts } from './components/featureDrafts.js';
 import { createDashboardDrafts } from './components/dashboardDrafts.js';
-import { getFormValues, payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
-import { updateStatusBadge } from './components/dashboardCards.js';
+import { payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
+import { mountDashboardSettingsForm } from './components/dashboardSettingsForm.js';
+import { createDashboardSimulationControls } from './components/dashboardSimulationControls.js';
 import { syncServerNavigation, normalizeServerSection as normalizeSection, serverSectionTitle as sectionTitle, getServerSection, parseDashboardRoute, createDashboardRouteDispatcher, serverNavigationItems } from './components/serverNavigation.js';
 import {
   simulationPanel, welcomePreview as renderWelcomePreview, livePreviewShell,
@@ -116,31 +117,33 @@ const settingsDrafts = createDashboardDrafts({
 });
 const {
   state: serverDraftState, rememberOriginal, currentDraft, setDraft, discard: discardDrafts,
-  save: saveDirtyTabs, renderBar: globalSaveBarHtml,
+  save: saveDirtyTabs, renderBar: globalSaveBarHtml, status: draftStatus,
 } = settingsDrafts;
+
+const simulationControls = createDashboardSimulationControls({
+  isDemo: isDemoMode,
+  getDraftStatus: draftStatus,
+  save: saveDirtyTabs,
+  simulate: simulateDashboardEvent,
+  notify: showStatusToast,
+  isActiveTarget(guildId, section) {
+    const route = routeInfo();
+    return activeServerShellId === guildId && route.id === guildId && route.section === section;
+  },
+});
 
 function renderGlobalSaveBar(guildId) {
   const host = document.querySelector('[data-server-save-host]');
   if (!host || activeServerShellId !== guildId) return;
   host.innerHTML = globalSaveBarHtml(guildId);
+  simulationControls.sync(els.detailContent?.querySelector('[data-server-tab-content]'), guildId);
 }
 featureDrafts.subscribe(renderGlobalSaveBar);
-
-function syncSectionStatus(form, section) {
-  if (!form) return;
-  const names = section === 'welcome' ? ['welcomeEnabled', 'goodbyeEnabled'] : ['enabled'];
-  for (const name of names) {
-    const input = form.querySelector(`input[name="${name}"]`);
-    const status = input?.closest('.dash-card')?.querySelector('.dash-card-head .status');
-    if (input) updateStatusBadge(status, input.checked);
-  }
-}
 
 function isDemoMode() { return isDemoRoute(); }
 function dashboardBase() { return isDemoMode() ? '/demo/dashboard' : '/dashboard'; }
 function settingsPath() { return isDemoMode() ? '/demo/settings' : '/dashboard/settings'; }
 function demoBadge() { return isDemoMode() ? '<div class="demo-banner" role="status"><strong>Demo Mode</strong><span>Read-only preview using fake data. Real changes are disabled.</span></div>' : ''; }
-function readOnlyDemoToast() { showStatusToast('info', 'Demo mode is read-only', 'Real changes are disabled in preview mode.'); }
 
 function routeInfo() { return parseDashboardRoute(window.location); }
 
@@ -263,8 +266,7 @@ function welcomePage(server) {
 function welcomePreview(server, settings, kind) {
   return renderWelcomePreview(server, settings, kind, { livePreviewShell, previewName: activeName() });
 }
-function updateWelcomePreview(server, form) {
-  const settings = getFormValues(form);
+function updateWelcomePreview(server, form, settings) {
   for (const kind of ['welcome', 'goodbye']) {
     const preview = form.querySelector(`[data-welcome-preview="${kind}"]`);
     if (!preview) continue;
@@ -292,11 +294,10 @@ function levelingPage(server) {
   const previewStats = levelPreviewStats(s, { demo: isDemoMode() });
   return renderLevelingPage(server, s, server.levelingResources, previewStats, { livePreviewShell, simulationPanel, readOnly: isDemoMode() });
 }
-function updateLevelingPreview(server, form) {
+function updateLevelingPreview(server, form, settings) {
   const host = form.querySelector('[data-live-preview="level-up"]');
   const meta = form.querySelector('[data-level-preview-meta]');
   if (!host || !meta) return;
-  const settings = getFormValues(form);
   const identity = previewIdentity();
   const stats = levelPreviewStats(settings, identity);
   meta.innerHTML = renderLevelPreviewMeta(stats);
@@ -329,63 +330,39 @@ function attachModerationAccess(server) {
 }
 function attachSettingsForm(server, section) {
   const form = document.querySelector(`[data-settings-form="${section}"]`);
-  if (!form) return;
-  const refreshFormPreview = () => {
-    form.querySelectorAll('textarea[maxlength]').forEach((textarea) => {
-      const counter = form.querySelector(`[data-count-for="${textarea.name}"]`);
-      if (counter) counter.textContent = textarea.value.length;
-    });
-    const values = getFormValues(form);
-    setDraft(server.id, section, payloadForSection(section, values));
-    syncSectionStatus(form, section);
-    if (section === 'welcome') updateWelcomePreview(server, form);
-    if (section === 'leveling') updateLevelingPreview(server, form);
-    if (section === 'logs') {
-      const host = form.querySelector('[data-logs-status]');
-      if (host) host.innerHTML = renderLogsStatus(server, values);
-    }
-    if (section === 'moderation') {
-      const host = form.closest('[data-moderation-page]')?.querySelector('[data-moderation-status]');
-      if (host) host.innerHTML = renderModerationStatus(server, values);
-    }
-  };
-  syncSectionStatus(form, section);
-  form.addEventListener('input', refreshFormPreview);
-  form.addEventListener('change', refreshFormPreview);
-  form.querySelectorAll('[data-insert-variable]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const target = btn.dataset.insertTarget || 'welcomeMessage';
-      const textarea = form.querySelector(`textarea[name="${CSS.escape(target)}"]`);
-      if (!textarea) return;
-      const v = btn.dataset.insertVariable || '';
-      const start = textarea.selectionStart ?? textarea.value.length;
-      const end = textarea.selectionEnd ?? textarea.value.length;
-      if (textarea.maxLength >= 0 && textarea.value.length - (end - start) + v.length > textarea.maxLength) {
-        showStatusToast('info', 'Message limit reached', 'Remove some text before inserting this variable.');
-        return;
+  mountDashboardSettingsForm(form, {
+    section,
+    notify: showStatusToast,
+    onDraft: values => setDraft(server.id, section, values),
+    onSubmit: () => saveDirtyTabs(server.id),
+    onPreview(values) {
+      if (section === 'welcome') updateWelcomePreview(server, form, values);
+      if (section === 'leveling') updateLevelingPreview(server, form, values);
+      if (section === 'logs') {
+        const host = form.querySelector('[data-logs-status]');
+        if (host) host.innerHTML = renderLogsStatus(server, values);
       }
-      textarea.value = `${textarea.value.slice(0,start)}${v}${textarea.value.slice(end)}`;
-      textarea.focus(); textarea.selectionStart = textarea.selectionEnd = start + v.length;
-      textarea.dispatchEvent(new Event('input', { bubbles:true }));
-    });
-  });
-  if (section === 'leveling') mountLevelingRoleManager(form, {
-    guildId: server.id,
-    initial: server.levelingResources,
-    readOnly: isDemoMode(),
-    async onResourcesChanged(resources, mountedForm) {
-      serverData.updateLevelingResources(server.id, resources);
-      const route = routeInfo();
-      if (!mountedForm.isConnected && route?.id === server.id && route.section === 'leveling') {
-        return renderServerPage(server.id, 'leveling');
+      if (section === 'moderation') {
+        const host = form.closest('[data-moderation-page]')?.querySelector('[data-moderation-status]');
+        if (host) host.innerHTML = renderModerationStatus(server, values);
       }
     },
+    mountExtra() {
+      if (section !== 'leveling') return;
+      mountLevelingRoleManager(form, {
+        guildId: server.id,
+        initial: server.levelingResources,
+        readOnly: isDemoMode(),
+        async onResourcesChanged(resources, mountedForm) {
+          serverData.updateLevelingResources(server.id, resources);
+          const route = routeInfo();
+          if (!mountedForm.isConnected && route?.id === server.id && route.section === 'leveling') {
+            return renderServerPage(server.id, 'leveling');
+          }
+        },
+      });
+    },
   });
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    await saveDirtyTabs(server.id);
-  });
-  refreshFormPreview();
 }
 
 
@@ -471,44 +448,6 @@ function updatePersistentServerChrome(section) {
   updateServerHeader(els.detailContent, active);
   updateDashboardBreadcrumb(els.detailContent, sectionTitle(active), active === 'overview');
 }
-function attachSimulationControls(server) {
-  const host = document.querySelector('[data-server-tab-content]');
-  if (!host || host.dataset.simulationsAttached === 'true') return;
-  host.dataset.simulationsAttached = 'true';
-  host.addEventListener('click', async (event) => {
-    const button = event.target.closest('[data-simulation-event]');
-    if (!button || !host.contains(button)) return;
-    if (isDemoMode()) { readOnlyDemoToast(); return; }
-    const panel = button.closest('[data-simulation-panel]');
-    const result = panel?.querySelector('[data-simulation-result]');
-    const simulationEvent = button.dataset.simulationEvent;
-    const original = button.textContent;
-    button.disabled = true;
-    button.textContent = 'Running...';
-    panel?.querySelectorAll('[data-simulation-event]').forEach((item) => { if (item !== button) item.disabled = true; });
-    try {
-      const state = serverDraftState(server.id);
-      if (state.dirty.size) showStatusToast('info', 'Using saved settings', 'Save pending changes first when you want the Discord simulation to use them.');
-      const data = await simulateDashboardEvent(server.id, simulationEvent);
-      if (result) {
-        result.hidden = false;
-        result.className = 'dash-simulation-result is-success';
-        result.textContent = data.message || 'Simulation completed.';
-      }
-      showStatusToast('success', 'Simulation completed', data.message || 'The bot completed the test.');
-    } catch (err) {
-      if (result) {
-        result.hidden = false;
-        result.className = 'dash-simulation-result is-error';
-        result.textContent = err.message || 'Simulation failed.';
-      }
-      showStatusToast('error', 'Simulation failed', err.message || 'Could not run the test event.');
-    } finally {
-      button.textContent = original;
-      panel?.querySelectorAll('[data-simulation-event]').forEach((item) => { item.disabled = false; });
-    }
-  });
-}
 
 function attachActiveSection(server, active) {
   if (server.settingsLoadError) {
@@ -522,13 +461,11 @@ function attachActiveSection(server, active) {
   }
   attachSettingsForm(server, active);
   attachGlobalSaveBar(server);
-  attachSimulationControls(server);
+  simulationControls.mount(els.detailContent?.querySelector('[data-server-tab-content]'), server.id);
   if (active === 'logs') mountPanelActivity(document.querySelector('[data-panel-activity]'), server);
   if (active === 'overview') mountOverviewPage(document.querySelector('.dash-overview-page'), server, { navigation: serverMenuItems(server), loadSettings: getServerSettings });
   if (active === 'ai-image-access') attachAiPage(server);
   if (active === 'moderation') attachModerationAccess(server);
-  const form = document.querySelector(`[data-settings-form="${CSS.escape(active)}"]`);
-  if (form) syncSectionStatus(form, active);
 }
 
 async function renderServerPage(id, section = 'overview') {

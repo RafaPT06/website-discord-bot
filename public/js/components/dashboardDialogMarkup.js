@@ -1,15 +1,4 @@
-function ensureStyle(id, href) {
-  if (document.getElementById(id)) return;
-  const link = document.createElement('link');
-  link.id = id;
-  link.rel = 'stylesheet';
-  link.href = href;
-  document.head.appendChild(link);
-}
-
 export function initDashboardDialogMarkup() {
-  ensureStyle('meowz-leveling-role-manager-css', '/css/dashboard/leveling-role-manager.css');
-  ensureStyle('meowz-leveling-role-actions-css', '/css/dashboard/leveling-role-actions.css');
   if (document.querySelector('[data-dashboard-action-dialog]')) return;
 
   const dialog = document.createElement('dialog');

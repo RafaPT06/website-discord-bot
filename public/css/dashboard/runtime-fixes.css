@@ -33,10 +33,3 @@ body.dashboard-app-body > .footer-card {
   margin-top: auto;
   z-index: 5;
 }
-
-@media (max-width: 980px) {
-  body.dashboard-app-body .dash-side-nav.muted [data-starboard-tab],
-  body.dashboard-app-body .dash-side-nav.muted [data-backups-tab] {
-    display: none !important;
-  }
-}

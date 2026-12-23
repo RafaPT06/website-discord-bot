@@ -1509,21 +1509,11 @@ body.modal-open { overflow: hidden; }
     background: rgba(255,255,255,.06);
   }
 
-  .profile-dropdown {
-    position: static;
-    margin-top: 10px;
-    box-shadow: none;
-    background: rgba(255,255,255,.045);
-    border-radius: 16px;
-  }
 
   .profile-dropdown-user {
     display: none;
   }
 
-  .profile-dropdown a {
-    min-height: 48px;
-  }
 }
 
 
@@ -1854,9 +1844,6 @@ body.modal-open { overflow: hidden; }
   scrollbar-width: none;
 }
 
-.server-section-tabs::-webkit-scrollbar {
-  display: none;
-}
 
 .server-section-tabs a {
   flex: 0 0 auto;
@@ -2712,8 +2699,6 @@ body.modal-open { overflow: hidden; }
 }
 @media (max-width: 720px) {
   .owner-view-panel { display: grid; padding: 15px; }
-  .owner-view-toggle { width: 100%; }
-  .owner-view-toggle button { flex: 1; }
   .welcome-designer-card,
   .welcome-preview-card { padding: 20px; }
   .discord-preview-message { grid-template-columns: 38px 1fr; gap: 10px; }
@@ -3318,7 +3303,6 @@ body.dashboard-app-body {
 .dash-note span { color: rgba(255,255,255,.62); line-height: 1.45; }
 .dash-access-row { display: grid; grid-template-columns: 44px minmax(0,1fr) auto; gap: 10px; align-items: center; padding: 10px; }
 .dash-access-avatar { width: 44px; height: 44px; border-radius: 14px; overflow: hidden; display: grid; place-items: center; background: linear-gradient(135deg,#626262,#a1a1a1); color: #ffffff; font-weight: 950; }
-.dash-access-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .dash-access-row small { color: rgba(255,255,255,.58); }
 .dash-access-row button { min-height: 34px; border-radius: 10px; border: 1px solid rgba(255,92,122,.22); background: rgba(255,92,122,.08); color: #fb7185; font-weight: 900; }
 .dash-access-row button:disabled { color: rgba(255,255,255,.42); border-color: rgba(255,255,255,.08); background: rgba(255,255,255,.04); }
@@ -3339,7 +3323,6 @@ body.dashboard-app-body {
   .dash-mobile-drawer a.danger { color: #fb7185; }
   .dash-content { width: min(100% - 24px, 760px); padding: 34px 0 40px; }
   .dash-grid.two, .dash-designer { grid-template-columns: 1fr; }
-  .dash-preview { position: static; }
   .dash-feature-grid { grid-template-columns: 1fr; }
   .dash-tabs { margin: 0 0 18px; padding-bottom: 8px; }
 }
@@ -3763,7 +3746,6 @@ body.menu-open { overflow: hidden !important; }
     font-weight: 850 !important;
   }
   .nav[data-global-navbar] .auth-area { display: grid !important; gap: 12px !important; width: 100% !important; }
-  .nav[data-global-navbar] .profile-menu-wrap { display: none !important; }
   .nav[data-global-navbar] .mobile-account-panel { display: grid !important; gap: 12px !important; }
   body.menu-open::after {
     content: "";
@@ -4354,10 +4336,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     z-index: 80 !important;
   }
 
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
-    pointer-events: auto !important;
-  }
 
   .nav[data-global-navbar] .nav-links > a,
   .nav[data-global-navbar] .auth-area > a,
@@ -4449,13 +4427,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     min-width: 0 !important;
   }
 
-  body.menu-open .dash-content,
-  body.menu-open main,
-  body.menu-open .page-shell {
-    transform: none !important;
-    filter: none !important;
-    opacity: 1 !important;
-  }
 }
 
 @media (max-width: 420px) {
@@ -4470,10 +4441,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
    Keep the drawer fluid, but force nav links to stay grouped and prevent
    active links from growing into card-sized blocks on tall mobile screens. */
 @media (max-width: 720px) {
-  body.menu-open {
-    overflow: hidden !important;
-    touch-action: none !important;
-  }
 
   .nav[data-global-navbar] {
     z-index: 90 !important;
@@ -4515,10 +4482,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     transition: transform .24s ease !important;
   }
 
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
-    pointer-events: auto !important;
-  }
 
   .nav[data-global-navbar] .nav-links > a,
   .nav[data-global-navbar] .auth-area > a,
@@ -4593,10 +4556,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
    heights. Desktop navigation is intentionally untouched. */
 .mobile-drawer-close { display: none; }
 @media (max-width: 720px) {
-  body.menu-open {
-    overflow: hidden !important;
-    touch-action: none !important;
-  }
 
   .nav[data-global-navbar] {
     width: min(100% - clamp(1rem, 4vw, 1.5rem), 70rem) !important;
@@ -4672,10 +4631,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     z-index: 80 !important;
   }
 
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
-    pointer-events: auto !important;
-  }
 
   .nav[data-global-navbar] .nav-links::before {
     content: "Menu" !important;
@@ -4773,15 +4728,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     content: "Account" !important;
   }
 
-  .nav[data-global-navbar] .mobile-account-panel {
-    display: flex !important;
-    flex-direction: column !important;
-    gap: clamp(.3rem, .8dvh, .45rem) !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-  }
 
   .nav[data-global-navbar] .mobile-account-header {
     flex: 0 0 auto !important;
@@ -4810,16 +4756,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     white-space: nowrap !important;
   }
 
-  body.menu-open::after {
-    content: "" !important;
-    position: fixed !important;
-    inset: 0 !important;
-    z-index: 45 !important;
-    background: rgba(6,6,6,.56) !important;
-    backdrop-filter: blur(clamp(.25rem, 1.4vw, .5rem)) !important;
-    -webkit-backdrop-filter: blur(clamp(.25rem, 1.4vw, .5rem)) !important;
-    pointer-events: none !important;
-  }
 
   body.menu-open .dash-content,
   body.menu-open main,
@@ -4928,10 +4864,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     z-index: 130 !important;
   }
 
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
-    pointer-events: auto !important;
-  }
 
   .nav[data-global-navbar] .nav-links::before {
     content: "Menu" !important;
@@ -5416,7 +5348,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     width: clamp(1rem, 4.4vw, 1.25rem) !important;
     margin-block: .18rem !important;
   }
-  body.menu-open { overflow: hidden !important; }
   body.menu-open::after {
     background: rgba(4,4,4, .62) !important;
     backdrop-filter: blur(10px) !important;
@@ -5448,10 +5379,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     pointer-events: none !important;
     transition: transform .22s ease !important;
     z-index: 90 !important;
-  }
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
-    pointer-events: auto !important;
   }
   .nav[data-global-navbar] .nav-links::before {
     content: 'MENU';
@@ -5628,7 +5555,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     transition: transform .22s ease !important;
     backdrop-filter: blur(16px) !important;
   }
-  .nav[data-global-navbar] .nav-links.is-open { transform: translateX(0) !important; pointer-events: auto !important; }
   body::after {
     content: "";
     position: fixed;
@@ -5728,7 +5654,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     flex: 0 0 auto !important;
   }
   .nav[data-global-navbar] .auth-area { width: 100% !important; display: block !important; }
-  .nav[data-global-navbar] .profile-menu-wrap { display: none !important; }
   .mobile-account-panel {
     display: flex !important;
     flex-direction: column !important;
@@ -5748,9 +5673,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     min-width: 0 !important;
   }
   .mobile-account-avatar { width: 2.1rem !important; height: 2.1rem !important; border-radius: .65rem !important; flex: 0 0 auto !important; }
-  .mobile-account-header div { min-width: 0 !important; }
-  .mobile-account-header strong,
-  .mobile-account-header span { display: block !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
   .mobile-account-header strong { font-size: .92rem !important; line-height: 1.1 !important; }
   .mobile-account-header span { font-size: .78rem !important; color: var(--muted) !important; }
   .mobile-account-panel .logout-link,
@@ -5770,7 +5692,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
 
 /* ===== 2026-07-08 structural cleanup: single mobile drawer + compact dashboard ===== */
 @media (max-width: 720px) {
-  body.menu-open { overflow: hidden !important; }
   body.menu-open::after {
     content: "";
     position: fixed;
@@ -5935,7 +5856,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     border-top: 1px solid rgba(255,255,255,.08) !important;
   }
   .nav[data-global-navbar] .auth-area { display: block !important; width: 100% !important; }
-  .nav[data-global-navbar] .profile-menu-wrap { display: none !important; }
   .nav[data-global-navbar] .mobile-account-panel {
     display: grid !important;
     gap: clamp(.35rem, 1.2dvh, .5rem) !important;
@@ -6345,7 +6265,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   }
   .mobile-drawer-account > small:first-of-type { display: block !important; }
   .nav[data-global-navbar] .auth-area { display: block !important; width: 100% !important; margin: .35rem 0 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
-  .nav[data-global-navbar] .profile-menu-wrap { display: none !important; }
   .nav[data-global-navbar] .mobile-account-panel { display: flex !important; flex-direction: column !important; gap: .45rem !important; width: 100% !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
   .mobile-account-header {
     display: grid !important;
@@ -6394,9 +6313,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   box-shadow: 0 .75rem 1.75rem rgba(0,0,0,.16) !important;
 }
 
-[data-server-save-host]:empty {
-  display: none !important;
-}
 
 @media (max-width: 820px) {
   .nav,
@@ -6483,9 +6399,6 @@ body.dashboard-app-body > .nav[data-global-navbar],
   pointer-events: auto !important;
 }
 
-[data-server-save-host]:empty {
-  display: none !important;
-}
 
 [data-server-save-host] .dash-save-bar,
 .dash-save-bar[data-global-save-bar],
@@ -6661,7 +6574,6 @@ body.dashboard-app-body > .nav[data-global-navbar],
   width: 100%;
   margin: 0 0 clamp(1rem, 2.4vw, 1.35rem) !important;
 }
-[data-server-save-host]:empty { display: none !important; }
 [data-server-save-host] .dash-save-bar,
 .dash-save-bar[data-global-save-bar] {
   position: relative !important;

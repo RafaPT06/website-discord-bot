@@ -14,6 +14,7 @@ function renderPages(read) {
     const styles = page.stylesGroup === 'dashboard' ? [...config.sharedDashboardStyles] : [...page.styles];
     if (page.ownerControls) styles.splice(styles.indexOf('/css/responsive/desktop.css'), 0, '/css/dashboard/owner-controls.css');
     if (page.shell) styles.push('/css/components/site-shell.css');
+    if (page.stylesGroup === 'dashboard') styles.push(...config.sharedDashboardLateStyles);
     const scripts = [...page.scripts];
     if (page.shell) scripts.unshift('/js/main.js');
     const meta = [];
