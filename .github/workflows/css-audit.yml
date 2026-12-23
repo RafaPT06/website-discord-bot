@@ -123,6 +123,9 @@ jobs:
       - name: Test website access controls
         run: node scripts/test-access.js
 
+      - name: Test session, request and bot API security
+        run: node scripts/test-request-security.js
+
       - name: Verify generated page layouts
         run: npm run check:pages
 

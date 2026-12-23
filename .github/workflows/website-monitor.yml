@@ -2,6 +2,7 @@ name: Meowz Website Monitor
  
 on:
   push:
+    branches: [main]
   workflow_dispatch:
   schedule:
     # 10:00 Europe/Lisbon during WEST/summer time. Change to 10:00 UTC in winter if needed.
@@ -19,7 +20,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - name: Install dependencies
@@ -28,11 +29,16 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Wait for the deployed commit
+        if: github.event_name == 'push'
+        env:
+          MONITOR_URL: https://meowz.up.railway.app
+        run: node scripts/wait-for-deployment.js
+
       - name: Run website monitor
         env:
           MEOWZ_BASE_URL: https://meowz.up.railway.app
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          MONITOR_WAIT_MS: 7000
         run: npm run monitor
 
       - name: Upload monitor screenshots and summary

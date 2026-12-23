@@ -52,18 +52,19 @@ router.get('/discord', (req, res) => {
 
     return res.redirect(`${DISCORD_AUTHORIZE_URL}?${params.toString()}`);
   } catch (err) {
-    return redirectWithError(res, err.message);
+    return redirectWithError(res, 'Discord login is unavailable. Try again.');
   }
 });
 
 router.get('/discord/callback', async (req, res) => {
   try {
     const { code, state, error } = req.query;
-    if (error) return redirectWithError(res, String(error));
-    if (!code || !state) return redirectWithError(res, 'Missing OAuth code or state.');
-
     const savedState = readOAuthState(req);
     clearOAuthState(res);
+    if (error) return redirectWithError(res, 'Discord login was canceled or refused.');
+    if (typeof code !== 'string' || !code || code.length > 2048 || typeof state !== 'string' || !state || state.length > 128) {
+      return redirectWithError(res, 'Missing or invalid OAuth code or state.');
+    }
 
     if (!savedState?.state || savedState.state !== state) {
       return redirectWithError(res, 'Invalid OAuth state. Try logging in again.');
@@ -75,6 +76,8 @@ router.get('/discord/callback', async (req, res) => {
 
     const tokenResponse = await fetch(`${DISCORD_API}/oauth2/token`, {
       method: 'POST',
+      signal: AbortSignal.timeout(10000),
+      redirect: 'error',
       headers: { 'content-type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({
         client_id: clientId,
@@ -86,11 +89,17 @@ router.get('/discord/callback', async (req, res) => {
     });
 
     const tokenData = await tokenResponse.json().catch(() => null);
-    if (!tokenResponse.ok) {
-      return redirectWithError(res, tokenData?.error_description || tokenData?.error || 'Could not exchange Discord code.');
+    if (!tokenResponse.ok || typeof tokenData?.access_token !== 'string' || !tokenData.access_token) {
+      return redirectWithError(res, 'Could not exchange Discord code. Try logging in again.');
+    }
+    const lifetime = tokenData.expires_in == null ? null : Number(tokenData.expires_in);
+    if (lifetime !== null && (!Number.isFinite(lifetime) || lifetime <= 0)) {
+      return redirectWithError(res, 'Invalid Discord token expiry. Try logging in again.');
     }
 
     const userResponse = await fetch(`${DISCORD_API}/users/@me`, {
+      signal: AbortSignal.timeout(10000),
+      redirect: 'error',
       headers: { authorization: `Bearer ${tokenData.access_token}` },
     });
 
@@ -103,11 +112,11 @@ router.get('/discord/callback', async (req, res) => {
       user: formatDiscordUser(userData),
       accessToken: tokenData.access_token,
       tokenType: tokenData.token_type || 'Bearer',
-      expiresAt: tokenData.expires_in ? Date.now() + Number(tokenData.expires_in) * 1000 : null,
+      expiresAt: lifetime === null ? null : Date.now() + lifetime * 1000,
     });
     return res.redirect('/dashboard?auth=success');
   } catch (err) {
-    return redirectWithError(res, err.message);
+    return redirectWithError(res, 'Discord login is unavailable. Try again.');
   }
 });
 

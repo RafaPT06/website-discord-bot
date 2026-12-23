@@ -18,6 +18,8 @@ const { router: puzzleToolsRouter } = require('./routes/puzzleTools');
 const { router: ownerPuzzleLibraryRouter } = require('./routes/ownerPuzzleLibrary');
 const { router: accountManagerRouter } = require('./routes/accountManager');
 const { notFoundHandler } = require('./middleware/notFound');
+const { protectBrowserRequests, apiErrorHandler } = require('./middleware/requestProtection');
+const { upgradeLegacySession } = require('./authSession');
 
 const SITE_VERSION = String(
   process.env.RAILWAY_GIT_COMMIT_SHA
@@ -32,6 +34,8 @@ function createApp() {
   const publicPath = path.join(__dirname, '..', 'public');
 
   app.disable('x-powered-by');
+  app.use(protectBrowserRequests);
+  app.use(upgradeLegacySession);
   app.use('/api/private-tools', express.json({ limit: '10mb' }));
   app.use(ownerPuzzleLibraryRouter);
   app.use(puzzleToolsRouter);
@@ -84,6 +88,7 @@ function createApp() {
   app.use('/auth', authRouter);
 
   app.get('*', notFoundHandler(publicPath));
+  app.use(apiErrorHandler);
 
   return app;
 }

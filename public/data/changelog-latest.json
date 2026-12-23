@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-23",
+    "title": "Session protection and service reliability",
+    "items": [
+      "Protect new Discord sessions with authenticated encryption and migrate existing sessions without extending their lifetime.",
+      "Verify browser request origins and server preview permissions, keeping demo previews separate from real member data.",
+      "Limit bot API requests through the full response, provide safer failure messages, and check actual bot readiness in the live monitor."
+    ]
+  },
+  {
+    "date": "2026-12-23",
     "title": "Shared system channel configuration",
     "items": [
       "Configure or reset deploy, Roblox, error and feed channels directly from Bot diagnostics in the server Overview.",
