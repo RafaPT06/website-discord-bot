@@ -107,7 +107,7 @@ upstream = {
   topCommands: [{ command: 'help', uses: 4, failures: 1, userId: 'PRIVATE' }, { command: '<script>', uses: 2, failures: 0 }, { command: 'cat', uses: 2, failures: 3 }],
   slowCommands: [{ command: 'cat', avgMs: 42, maxMs: 50, samples: 3 }, { command: 'help', avgMs: 99, maxMs: 50, samples: 2 }],
   recentErrors: [{ command: 'help', createdAt: date, error: 'SECRET' }, { command: 'cat', createdAt: 'invalid' }],
-  events: [{ kind: 'feed_test', createdAt: date, message: 'SECRET', actorId: 'PRIVATE' }, { kind: 'backup', createdAt: date }],
+  events: [{ kind: 'feed_test', createdAt: date, message: 'SECRET', actorId: 'PRIVATE' }, { kind: 'backup', createdAt: date }, { kind: 'deploy_channel_changed', createdAt: date, actorId: 'PRIVATE' }],
   topUsers: [{ userId: 'PRIVATE', uses: 20 }],
 };
 await route({ guildId }, res);
@@ -117,7 +117,7 @@ assert.equal(status, 200);
 assert.deepEqual(body.topCommands, [{ command: 'help', uses: 4, failures: 1 }]);
 assert.deepEqual(body.slowCommands, [{ command: 'cat', avgMs: 42, maxMs: 50, samples: 3 }]);
 assert.deepEqual(body.recentErrors, [{ command: 'help', createdAt: date }]);
-assert.deepEqual(body.events, [{ kind: 'feed_test', createdAt: date }]);
+assert.deepEqual(body.events, [{ kind: 'feed_test', createdAt: date }, { kind: 'deploy_channel_changed', createdAt: date }]);
 assert.doesNotMatch(JSON.stringify(body), /PRIVATE|SECRET|backup|topUsers/);
 upstream = { ...upstream, topCommands: null, events: [] };
 await route({ guildId }, res);

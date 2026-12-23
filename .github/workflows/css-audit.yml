@@ -13,6 +13,7 @@ on:
       - 'scripts/test-dashboard-cards.mjs'
       - 'scripts/test-panel-diagnostics.mjs'
       - 'scripts/test-panel-activity.mjs'
+      - 'scripts/test-system-channel-editor.mjs'
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-public-stats.mjs'
@@ -39,6 +40,7 @@ on:
       - 'scripts/test-dashboard-cards.mjs'
       - 'scripts/test-panel-diagnostics.mjs'
       - 'scripts/test-panel-activity.mjs'
+      - 'scripts/test-system-channel-editor.mjs'
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-public-stats.mjs'
@@ -111,6 +113,9 @@ jobs:
 
       - name: Test shared Discord panel activity
         run: node scripts/test-panel-activity.mjs
+
+      - name: Test system channel editor
+        run: node scripts/test-system-channel-editor.mjs
 
       - name: Test Discord profile and avatar fallback
         run: node scripts/test-discord-profile.mjs

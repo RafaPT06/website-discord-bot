@@ -3,6 +3,11 @@ import { escapeHtml, formatNumber } from '../utils.js';
 import { getPanelActivity } from '../api.js';
 
 const EVENT_LABELS = Object.freeze({
+  deploy_channel_changed: 'Deploy channel changed',
+  roblox_channel_changed: 'Roblox alert channel changed',
+  error_channel_changed: 'Error alert channel changed',
+  feed_channel_changed: 'Feed channel changed',
+  feed_level_changed: 'Feed level changed',
   setup: 'System channels configured',
   setup_wizard: 'System channels configured',
   deploy_test: 'Deploy test sent',

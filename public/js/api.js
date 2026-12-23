@@ -83,6 +83,15 @@ export function getPanelDiagnostics(guildId) {
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/panel-diagnostics`, { cacheMs: 0, timeoutMs: 10000 });
 }
 
+// A single destination is changed at a time; the session identity is
+// attached by the website server, never taken from caller-supplied data.
+export function updateSystemDestination(guildId, key, payload) {
+  if (isDemoRoute()) return Promise.reject(new Error('Demo mode is read-only.'));
+  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/system-destinations/${encodeURIComponent(key)}`, {
+    method: 'PUT', body: JSON.stringify(payload), timeoutMs: 16000,
+  });
+}
+
 // Activity is fetched only on demand. The demo remains entirely local.
 export function getPanelActivity(guildId) {
   if (isDemoRoute()) {
