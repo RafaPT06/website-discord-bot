@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-23",
+    "title": "Faster public pages and asset delivery",
+    "items": [
+      "Load home statistics, documentation and changelog content independently of the login check while keeping protected server pages gated.",
+      "Serve public CSS, JavaScript and JSON with Brotli or gzip when supported, retaining immediately revalidated responses and identity delivery for other clients.",
+      "Pause public statistics and command refreshes in hidden tabs and resume when needed; remove obsolete light-mode rules without changing the dark design."
+    ]
+  },
+  {
+    "date": "2026-12-23",
     "title": "Session protection and service reliability",
     "items": [
       "Protect new Discord sessions with authenticated encryption and migrate existing sessions without extending their lifetime.",

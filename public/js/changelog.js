@@ -16,24 +16,32 @@ let currentPage = 1;
 const PAGE_SIZE = 8;
 
 async function fetchChangelogSource(url) {
-  const response = await fetch(url, {
-    cache: 'no-store',
-    headers: { accept: 'application/json' },
-  });
-
-  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-  const text = await response.text();
-  if (!text.trim()) return [];
-
-  let entries;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
   try {
-    entries = JSON.parse(text);
-  } catch {
-    throw new Error(`${url} did not return valid JSON`);
-  }
+    const response = await fetch(url, {
+      cache: 'no-cache',
+      signal: controller.signal,
+      headers: { accept: 'application/json' },
+    });
 
-  if (!Array.isArray(entries)) throw new Error(`${url} did not return a changelog list`);
-  return entries;
+    if (!response.ok) throw new Error(`${url} returned ${response.status}`);
+    const text = await response.text();
+    if (controller.signal.aborted) throw new Error('Changelog request timed out.');
+    if (!text.trim()) return [];
+
+    let entries;
+    try {
+      entries = JSON.parse(text);
+    } catch {
+      throw new Error(`${url} did not return valid JSON`);
+    }
+
+    if (!Array.isArray(entries)) throw new Error(`${url} did not return a changelog list`);
+    return entries;
+  } finally {
+    clearTimeout(timeout);
+  }
 }
 
 function normalizeEntry(entry) {

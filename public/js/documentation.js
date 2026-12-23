@@ -1,4 +1,5 @@
 import { getBotCommands } from './api.js';
+import { startVisibleRefresh } from './components/visibleRefresh.js';
 import { appState, PAGE_SIZE } from './state.js';
 import { escapeHtml, setText } from './utils.js';
 import { getPaginationPages } from './pagination.js';
@@ -395,13 +396,13 @@ function initResponsiveDetailRefresh() {
   });
 }
 
+let stopRefresh = null;
 export function initDocumentation() {
-  if (!els.body) return;
+  if (!els.body || stopRefresh) return;
   initSearch();
   initCategoryTabs();
   initPagination();
   initCommandSelection();
   initResponsiveDetailRefresh();
-  loadCommands();
-  setInterval(loadCommands, 60000);
+  stopRefresh = startVisibleRefresh(loadCommands, 60000);
 }

@@ -153,18 +153,6 @@ body.dashboard-app-body .dash-simulation-actions > button {
   margin: 0 !important;
 }
 
-:root[data-theme="light"] body.dashboard-app-body .dash-simulation-card :is(p, .preview-note) {
-  color: #6a6a6a !important;
-  text-shadow: none !important;
-}
-
-:root[data-theme="light"] body.dashboard-app-body .dash-preview :is(.preview-note, .dash-live-preview-state span),
-:root[data-theme="light"] body.dashboard-app-body .dash-discord-message p,
-:root[data-theme="light"] body.dashboard-app-body .dash-discord-message small {
-  color: #6a6a6a !important;
-  text-shadow: none !important;
-}
-
 /* Desktop shell and sidebar: remove the accidental grid gutter and keep help reachable. */
 @media (min-width: 981px) {
   body.dashboard-app-body .dash-shell {

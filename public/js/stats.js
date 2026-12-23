@@ -1,4 +1,5 @@
 import { getBotStats } from './api.js';
+import { startVisibleRefresh } from './components/visibleRefresh.js';
 import { BRAND_MARK_URL } from './components/brand.js';
 import { formatNumber, setText } from './utils.js';
 
@@ -119,8 +120,8 @@ export async function loadBotStats() {
   }
 }
 
+let stopRefresh = null;
 export function initStats() {
   if (statEls.footerYear) statEls.footerYear.textContent = new Date().getFullYear();
-  loadBotStats();
-  setInterval(loadBotStats, 30000);
+  if (!stopRefresh) stopRefresh = startVisibleRefresh(loadBotStats, 30000);
 }
