@@ -2,6 +2,7 @@ import { cardHeader, editorPair, infoRow, statusBadge } from '../../components/d
 import { configuredChannelLabel, configurationStatusRow } from '../../components/configurationStatus.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, switchGroup, channelSelectField, saveBtn } from '../../components/forms.js';
+import { renderPanelActivityCard } from '../../components/panelActivity.js';
 
 const LOG_EVENTS = [
   { key: 'messageEvents', alias: 'messages', title: 'Message Logs', label: 'Message logs', description: 'Track message edits and deletions.' },
@@ -43,5 +44,6 @@ export function renderLogsPage(server, s, { simulationPanel }) {
   return `<form class="dash-feature-editor" data-settings-form="logs" data-guild-id="${escapeHtml(server.id)}">
     ${editorPair(settings, status)}
     ${simulationPanel('Send log examples', 'Send safe sample embeds for each saved log category.', [{ event: 'log-member', label: 'Member Join' }, { event: 'log-message', label: 'Message Delete' }, { event: 'log-moderation', label: 'Moderation' }, { event: 'log-voice', label: 'Voice Activity' }])}
-  </form>`;
+  </form>
+  ${renderPanelActivityCard(server)}`;
 }

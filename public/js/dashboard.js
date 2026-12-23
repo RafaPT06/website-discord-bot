@@ -11,6 +11,7 @@ import { createLivePreviewController } from './components/livePreviewController.
 import { renderAiPage } from './pages/dashboard/AiImageAccess.js';
 import { renderSettingsView, renderSettingsViewMode } from './pages/dashboard/Settings.js';
 import { renderLogsPage, renderLogsStatus } from './pages/dashboard/Logs.js';
+import { mountPanelActivity } from './components/panelActivity.js';
 import { renderModerationPage, renderModerationStatus } from './pages/dashboard/Moderation.js';
 import { renderLevelingPage } from './pages/dashboard/Leveling.js';
 import { renderWelcomePage } from './pages/dashboard/Welcome.js';
@@ -522,6 +523,7 @@ function attachActiveSection(server, active) {
   attachSettingsForm(server, active);
   attachGlobalSaveBar(server);
   attachSimulationControls(server);
+  if (active === 'logs') mountPanelActivity(document.querySelector('[data-panel-activity]'), server);
   if (active === 'overview') mountOverviewPage(document.querySelector('.dash-overview-page'), server, { navigation: serverMenuItems(server), loadSettings: getServerSettings });
   if (active === 'ai-image-access') attachAiPage(server);
   if (active === 'moderation') attachModerationAccess(server);

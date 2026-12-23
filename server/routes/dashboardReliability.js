@@ -119,6 +119,32 @@ router.get('/dashboard/servers/:guildId/panel-diagnostics', requireAuth, require
   }
 });
 
+// Manager-only activity: return only bounded aggregate metrics and known
+// panel event categories. Never forward user rankings, messages or errors.
+router.get('/dashboard/servers/:guildId/panel-activity', requireAuth, requireDashboardServerAccess, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const data = await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/panel-activity`, { timeoutMs: 6500 });
+    if (data?.ok !== true || String(data.guildId) !== String(req.guildId)) throw new Error('Invalid activity response.');
+    const command = value => typeof value === 'string' && /^[a-z0-9_-]{1,32}$/.test(value);
+    const count = value => Number.isSafeInteger(value) && value >= 0;
+    const validTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
+    const select = (rows, max, convert) => Array.isArray(rows) ? rows.slice(0, max).map(convert).filter(Boolean) : null;
+    const topCommands = select(data.topCommands, 10, row => command(row?.command) && count(row.uses) && count(row.failures) && row.failures <= row.uses
+      ? { command: row.command, uses: row.uses, failures: row.failures } : null);
+    const slowCommands = select(data.slowCommands, 8, row => command(row?.command) && count(row.avgMs) && count(row.maxMs) && count(row.samples) && row.avgMs <= row.maxMs
+      ? { command: row.command, avgMs: row.avgMs, maxMs: row.maxMs, samples: row.samples } : null);
+    const recentErrors = select(data.recentErrors, 5, row => command(row?.command) && validTime(row.createdAt)
+      ? { command: row.command, createdAt: row.createdAt } : null);
+    const events = select(data.events, 12, row => ['setup', 'setup_wizard', 'deploy_test', 'feed_test', 'logs_clear', 'error'].includes(row?.kind) && validTime(row.createdAt)
+      ? { kind: row.kind, createdAt: row.createdAt } : null);
+    return res.json({ ok: true, guildId: req.guildId, topCommands, slowCommands, recentErrors, events,
+      checkedAt: validTime(data.checkedAt) ? data.checkedAt : null });
+  } catch {
+    return res.status(503).json({ ok: false, error: 'Bot activity unavailable. Try again later.' });
+  }
+});
+
 router.get('/dashboard/servers/:guildId/leveling', requireAuth, requireDashboardServerAccess, async (req, res) => {
   try {
     return res.json(await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/leveling`, { timeoutMs: 6500 }));

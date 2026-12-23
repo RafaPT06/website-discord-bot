@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-23",
+    "title": "Shared command usage and panel activity",
+    "items": [
+      "Review recorded command usage, failures, response times and recent control-panel events from the dashboard Logs tab.",
+      "Share the same guild-scoped aggregate data with Discord’s private panel, keeping owner-only activity, user rankings and raw diagnostic messages out of the website.",
+      "Load activity on demand with explicit unavailable and empty states, plus simulated read-only demo data."
+    ]
+  },
+  {
+    "date": "2026-12-23",
     "title": "Shared Discord panel diagnostics",
     "items": [
       "View the same server-level bot permissions and saved deployment, Roblox, error and feed destinations as Discord's private control panel.",
