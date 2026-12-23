@@ -1,5 +1,13 @@
 [
   {
+    "date": "2026-12-23",
+    "title": "Shared Discord panel diagnostics",
+    "items": [
+      "View the same server-level bot permissions and saved deployment, Roblox, error and feed destinations as Discord's private control panel.",
+      "Run a fresh read-only check from Overview, distinguish missing or unavailable results, and explore fake diagnostics in demo mode without contacting the bot."
+    ]
+  },
+  {
     "date": "2026-12-22",
     "title": "Server overview setup check",
     "items": [

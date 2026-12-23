@@ -66,6 +66,23 @@ export function getDashboardServer(guildId) {
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}`, { cacheMs: 10000, timeoutMs: 9000 });
 }
 
+// Always read fresh saved diagnostics. Demo mode never contacts the bot API.
+export function getPanelDiagnostics(guildId) {
+  if (isDemoRoute()) return Promise.resolve({
+    ok: true, guildId, demo: true, commandCount: DEMO_BOT_STATS.commands, checkedAt: new Date().toISOString(),
+    permissions: ['ViewChannel', 'SendMessages', 'EmbedLinks', 'AttachFiles', 'ManageChannels'].map(key => ({
+      key, granted: key !== 'ManageChannels',
+    })),
+    destinations: [
+      { key: 'deploy', state: 'enabled', channelId: 'demo-ch-logs' },
+      { key: 'roblox', state: 'not_configured', channelId: null },
+      { key: 'errors', state: 'disabled', channelId: 'demo-ch-mod-logs' },
+      { key: 'feed', state: 'enabled', channelId: 'demo-ch-general', level: 2 },
+    ],
+  });
+  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/panel-diagnostics`, { cacheMs: 0, timeoutMs: 10000 });
+}
+
 export function searchGuildUsers(guildId, query, limit = 8) {
   const q = String(query || '').trim();
   if (isDemoRoute()) {

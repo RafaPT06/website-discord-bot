@@ -250,3 +250,9 @@ body.dashboard-app-body .dash-setup-status {
 body.dashboard-app-body .dash-setup-status.is-enabled { color: var(--mz-status-on-text); border-color: var(--mz-status-on-border); background: var(--mz-status-on-bg); }
 body.dashboard-app-body .dash-setup-status.is-review { color: #ffe5a7; }
 body.dashboard-app-body .dash-setup-link { padding: .45rem .2rem; color: var(--mz-text); font-size: .85rem; text-decoration: underline; white-space: nowrap; }
+
+/* Shared Discord panel diagnostics reuse the setup check's status rows. */
+body.dashboard-app-body [data-panel-summary] { color: var(--mz-muted); font-size: .85rem; }
+body.dashboard-app-body .dash-panel-diagnostics .dash-setup-row { grid-template-columns: minmax(0, 1fr) auto; }
+body.dashboard-app-body .dash-panel-diagnostics h3 { margin: .9rem 0 .25rem; font-size: .9rem; color: var(--mz-text); }
+body.dashboard-app-body .dash-panel-diagnostics .dash-grid { align-items: start; gap: var(--mz-card-gap); }

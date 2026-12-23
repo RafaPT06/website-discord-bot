@@ -3,6 +3,8 @@ import { renderNavigationLink } from '../../components/serverNavigation.js';
 import { formatNumber } from '../../utils.js';
 import { emptyState } from '../../components/feedback.js';
 import { runServerSetupCheck, renderSetupCheckResults } from '../../components/serverSetupCheck.js';
+import { renderPanelDiagnosticsCard, mountPanelDiagnostics } from '../../components/panelDiagnostics.js';
+import { getPanelDiagnostics } from '../../api.js';
 
 /** Server overview view; routing and simulation handlers remain in dashboard.js. */
 export function renderOverviewPage(server, { navigation, simulationPanel }) {
@@ -25,6 +27,7 @@ export function renderOverviewPage(server, { navigation, simulationPanel }) {
       <div data-setup-results aria-busy="false"></div>
       <small class="preview-note">Checks saved configuration, not unsaved edits, bot permissions or message delivery.</small>
     </article>
+    ${renderPanelDiagnosticsCard(server)}
     <section class="dash-overview-tools" aria-labelledby="overview-tools-title">
       <h2 id="overview-tools-title">Server tools</h2>
       <div class="dash-server-search-bar dash-overview-search-bar">
@@ -44,6 +47,7 @@ export function renderOverviewPage(server, { navigation, simulationPanel }) {
 export function mountOverviewPage(root, server, { navigation, loadSettings }) {
   if (!root || root.dataset.overviewMounted) return;
   root.dataset.overviewMounted = 'true';
+  mountPanelDiagnostics(root.querySelector('[data-panel-diagnostics]'), server, getPanelDiagnostics);
   const search = root.querySelector('[data-overview-tool-search]');
   const cards = [...root.querySelectorAll('[data-overview-shortcut]')];
   const count = root.querySelector('[data-overview-tool-summary]');
