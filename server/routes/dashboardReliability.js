@@ -91,6 +91,34 @@ function apiError(res, err, fallback) {
   });
 }
 
+// Keep the web dashboard read-only and scoped to the current installed guild.
+// This intentionally does not forward owner-only panel data or upstream errors.
+router.get('/dashboard/servers/:guildId/panel-diagnostics', requireAuth, requireDashboardServerAccess, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const data = await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/panel-diagnostics`, { timeoutMs: 6500 });
+    if (data?.ok !== true || String(data.guildId) !== String(req.guildId)) throw new Error('Invalid diagnostics response.');
+    const permissions = (Array.isArray(data.permissions) ? data.permissions : [])
+      .filter(item => ['ViewChannel', 'SendMessages', 'EmbedLinks', 'AttachFiles', 'ManageChannels'].includes(item?.key))
+      .map(item => ({ key: item.key, granted: typeof item.granted === 'boolean' ? item.granted : null }));
+    const destinations = (Array.isArray(data.destinations) ? data.destinations : [])
+      .filter(item => ['deploy', 'roblox', 'errors', 'feed'].includes(item?.key))
+      .map(item => ({
+        key: item.key,
+        state: ['enabled', 'disabled', 'not_configured', 'unavailable'].includes(item.state) ? item.state : 'unavailable',
+        channelId: /^\d{15,25}$/.test(String(item.channelId || '')) ? String(item.channelId) : null,
+        ...(item.key === 'feed' && [1, 2, 3].includes(item.level) ? { level: item.level } : {}),
+      }));
+    return res.json({
+      ok: true, guildId: req.guildId, permissions, destinations,
+      commandCount: Number.isInteger(data.commandCount) && data.commandCount >= 0 ? data.commandCount : null,
+      checkedAt: typeof data.checkedAt === 'string' && Number.isFinite(Date.parse(data.checkedAt)) ? data.checkedAt : null,
+    });
+  } catch {
+    return res.status(503).json({ ok: false, error: 'Bot diagnostics unavailable. Try again later.' });
+  }
+});
+
 router.get('/dashboard/servers/:guildId/leveling', requireAuth, requireDashboardServerAccess, async (req, res) => {
   try {
     return res.json(await requestBotApi(`/api/guilds/${encodeURIComponent(req.guildId)}/leveling`, { timeoutMs: 6500 }));

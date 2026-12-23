@@ -11,6 +11,7 @@ on:
       - 'scripts/build-pages.js'
       - 'scripts/test-access.js'
       - 'scripts/test-dashboard-cards.mjs'
+      - 'scripts/test-panel-diagnostics.mjs'
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-public-stats.mjs'
@@ -35,6 +36,7 @@ on:
       - 'scripts/build-pages.js'
       - 'scripts/test-access.js'
       - 'scripts/test-dashboard-cards.mjs'
+      - 'scripts/test-panel-diagnostics.mjs'
       - 'scripts/test-feature-navigation.mjs'
       - 'scripts/test-api-client.mjs'
       - 'scripts/test-public-stats.mjs'
@@ -101,6 +103,9 @@ jobs:
 
       - name: Test shared dashboard card components
         run: node scripts/test-dashboard-cards.mjs
+
+      - name: Test shared Discord panel diagnostics
+        run: node scripts/test-panel-diagnostics.mjs
 
       - name: Test Discord profile and avatar fallback
         run: node scripts/test-discord-profile.mjs
