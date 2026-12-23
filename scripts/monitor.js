@@ -21,6 +21,7 @@ const result = spawnSync('npx', args, {
     ...process.env,
     MONITOR_URL:
       process.env.MONITOR_URL ||
+      process.env.MEOWZ_BASE_URL ||
       process.env.WEBSITE_URL ||
       process.env.PUBLIC_URL ||
       'https://meowz.up.railway.app',

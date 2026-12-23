@@ -42,7 +42,6 @@ async function openAndCheck(page, route, expectedText) {
   expect(response.status(), `${route} should not be 404/500`).toBeLessThan(400);
 
   await page.waitForLoadState('networkidle', { timeout: 15000 }).catch(() => {});
-  await page.screenshot({ path: path.join(ARTIFACT_DIR, artifactName(route)), fullPage: true });
 
   await expect(page.locator('body')).toContainText(expectedText, { timeout: 15000 });
 
@@ -55,9 +54,35 @@ async function openAndCheck(page, route, expectedText) {
 
   const severeConsoleErrors = consoleErrors.filter((entry) => !/favicon|ResizeObserver/i.test(entry));
   expect(severeConsoleErrors, `${route} should not log console errors`).toEqual([]);
+  const screenshotPath = path.join(ARTIFACT_DIR, artifactName(route));
+  try {
+    await page.screenshot({ path: screenshotPath, fullPage: true, timeout: 5000 });
+  } catch {
+    // Screenshot capture is supplemental evidence, not the availability check.
+    await page.screenshot({ path: screenshotPath, timeout: 3000 }).catch(() => console.warn(`Could not capture ${route} screenshot`));
+  }
 }
 
 test.describe('Meowz public website monitor', () => {
+  test.setTimeout(60000);
+  test('bot readiness is online without internal diagnostics', async ({ request }) => {
+    await expect.poll(async () => {
+      const response = await request.get(BASE_URL + '/api/bot-stats/diagnostics');
+      if (response.status() !== 200) return false;
+      const data = await response.json();
+      expect(data.diagnostics).toEqual({ service: 'bot', reachable: true, online: true });
+      expect(response.headers()['cache-control']).toContain('no-store');
+      return data.ok === true;
+    }, { timeout: 45000 }).toBe(true);
+  });
+
+  test('protected server diagnostics reject anonymous users', async ({ request }) => {
+    const response = await request.get(BASE_URL + '/api/dashboard/servers/111111111111111111/panel-diagnostics');
+    expect(response.status()).toBe(401);
+    expect(response.headers()['cache-control']).toContain('no-store');
+    expect((await response.json()).ok).toBe(false);
+  });
+
   test('homepage loads bot status and live stats', async ({ page }) => {
     await openAndCheck(page, '/', 'Meowz');
     await expect(page.locator('body')).toContainText(/Bot online|Live|Checking bot status/i, { timeout: 15000 });

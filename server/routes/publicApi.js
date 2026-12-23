@@ -1,8 +1,8 @@
 const express = require('express');
-const { requestBotApi, requestBotApiBuffer, getBotApiDiagnostics } = require('../api/botApi');
+const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
 const { readSession } = require('../authSession');
 const { getCurrentDiscordUser, fetchDiscordAvatar, discordAvatarUrl } = require('../services/discordProfile');
-const { getOwnerId: resolveOwnerId, isBotOwner: checkOwner, hasManageGuild, requireAuth, requirePreviewAccess } = require('../middleware/access');
+const { getOwnerId: resolveOwnerId, isBotOwner: checkOwner, hasManageGuild, requireAuth } = require('../middleware/access');
 
 const router = express.Router();
 const DISCORD_API = 'https://discord.com/api/v10';
@@ -415,16 +415,21 @@ router.get('/bot-stats', async (req, res) => {
 });
 
 router.get('/bot-stats/diagnostics', async (req, res) => {
-  const diagnostics = getBotApiDiagnostics();
-  let statsOk = false;
-  let error = null;
+  let reachable = false;
+  let online = false;
   try {
-    await requestBotApi('/api/stats');
-    statsOk = true;
-  } catch (err) {
-    error = err.message || 'Could not reach the bot API.';
+    const stats = await requestBotApi('/api/stats');
+    reachable = true;
+    online = stats?.ok === true && stats?.online === true;
+  } catch {
+    // Public readiness must not expose internal configuration or errors.
   }
-  res.status(statsOk ? 200 : 502).json({ ok: statsOk, diagnostics, error, checkedAt: new Date().toISOString() });
+  const ok = reachable && online;
+  res.status(ok ? 200 : reachable ? 503 : 502).json({
+    ok, diagnostics: { service: 'bot', reachable, online },
+    error: ok ? null : 'Bot service is not ready.',
+    checkedAt: new Date().toISOString(),
+  });
 });
 
 router.get('/bot-commands', async (req, res) => {
@@ -540,32 +545,6 @@ function normalizeLevelRewardsPayload(data = {}) {
 
 
 
-router.post('/dashboard/preview/:kind', requirePreviewAccess, async (req, res) => {
-  try {
-    const kind = String(req.params.kind || '').trim().toLowerCase();
-    if (!['welcome', 'goodbye', 'level-up'].includes(kind)) {
-      return res.status(400).json({ ok: false, error: 'Unsupported preview type.' });
-    }
-
-    const sessionUser = req.sessionData?.user || {};
-    const payload = req.body && typeof req.body === 'object' ? req.body : {};
-    const result = await requestBotApiBuffer(`/api/previews/${encodeURIComponent(kind)}`, {
-      method: 'POST',
-      timeoutMs: 12_000,
-      body: JSON.stringify({
-        ...payload,
-        userName: payload.userName || sessionUser.globalName || sessionUser.username || 'Rafa',
-        displayName: payload.displayName || payload.userName || sessionUser.globalName || sessionUser.username || 'Rafa',
-      }),
-    });
-
-    res.setHeader('Content-Type', result.contentType.startsWith('image/') ? result.contentType : 'image/png');
-    res.setHeader('Cache-Control', 'private, no-store, max-age=0');
-    return res.send(result.buffer);
-  } catch (err) {
-    return res.status(err.statusCode || 502).json({ ok: false, error: err.message || 'Could not generate preview.' });
-  }
-});
 
 router.get('/dashboard/servers/:guildId/roles', requireAuth, requireManageableInstalledServer, async (req, res) => {
   const roleData = await getDashboardServerRoles(req.params.guildId);

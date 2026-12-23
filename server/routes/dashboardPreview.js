@@ -1,7 +1,7 @@
 const express = require('express');
 const { discordAvatarUrl } = require('../services/discordProfile');
 const { requestBotApi, requestBotApiBuffer } = require('../api/botApi');
-const { requirePreviewAccess } = require('../middleware/access');
+const { requirePreviewAccess, requireDashboardServerAccess } = require('../middleware/access');
 
 const router = express.Router();
 
@@ -24,7 +24,7 @@ async function resolveDashboardMember(guildId, userId) {
       timeoutMs: 4500,
     });
     const users = Array.isArray(data?.users) ? data.users : [];
-    return users.find((user) => String(user.userId || user.id || '') === String(userId)) || users[0] || null;
+    return users.find((user) => String(user.userId || user.id || '') === String(userId)) || null;
   } catch {
     return null;
   }
@@ -38,9 +38,17 @@ router.post('/api/dashboard/preview/:kind', requirePreviewAccess, async (req, re
     }
 
     const payload = req.body && typeof req.body === 'object' ? req.body : {};
-    const sessionUser = req.sessionData?.user || null;
-    const guildId = guildIdFromRequest(req, payload);
-    const member = payload.demo === true ? null : await resolveDashboardMember(guildId, sessionUser?.id);
+    const demo = payload.demo === true;
+    const sessionUser = demo ? null : req.sessionData?.user || null;
+    const requestedGuild = demo ? null : guildIdFromRequest(req, payload);
+    if (requestedGuild) {
+      req.params.guildId = requestedGuild;
+      let allowed = false;
+      await requireDashboardServerAccess(req, res, () => { allowed = true; });
+      if (!allowed) return;
+    }
+    const guildId = demo ? null : req.guildId || null;
+    const member = await resolveDashboardMember(guildId, sessionUser?.id);
 
     const sessionName = sessionUser?.globalName || sessionUser?.global_name || sessionUser?.username || null;
     const resolvedName = member?.displayName || member?.globalName || member?.username || sessionName
@@ -53,7 +61,8 @@ router.post('/api/dashboard/preview/:kind', requirePreviewAccess, async (req, re
       body: JSON.stringify({
         ...payload,
         guildId,
-        userId: sessionUser?.id || payload.userId || null,
+        serverId: guildId,
+        userId: sessionUser?.id || null,
         userName: resolvedName,
         displayName: resolvedName,
         avatarUrl: resolvedAvatar,
