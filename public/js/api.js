@@ -83,6 +83,33 @@ export function getPanelDiagnostics(guildId) {
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/panel-diagnostics`, { cacheMs: 0, timeoutMs: 10000 });
 }
 
+// Activity is fetched only on demand. The demo remains entirely local.
+export function getPanelActivity(guildId) {
+  if (isDemoRoute()) {
+    const now = Date.now();
+    const ago = minutes => new Date(now - minutes * 60_000).toISOString();
+    return Promise.resolve({
+      ok: true, guildId, demo: true, checkedAt: ago(0),
+      topCommands: [
+        { command: 'help', uses: 128, failures: 0 },
+        { command: 'cat', uses: 84, failures: 2 },
+        { command: 'level', uses: 36, failures: 0 },
+      ],
+      slowCommands: [
+        { command: 'roblox_profile', avgMs: 240, maxMs: 520, samples: 14 },
+        { command: 'cat', avgMs: 82, maxMs: 140, samples: 84 },
+      ],
+      recentErrors: [{ command: 'cat', createdAt: ago(35) }],
+      events: [
+        { kind: 'feed_test', createdAt: ago(12) },
+        { kind: 'deploy_test', createdAt: ago(48) },
+        { kind: 'setup_wizard', createdAt: ago(150) },
+      ],
+    });
+  }
+  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/panel-activity`, { cacheMs: 0, timeoutMs: 10000 });
+}
+
 export function searchGuildUsers(guildId, query, limit = 8) {
   const q = String(query || '').trim();
   if (isDemoRoute()) {
