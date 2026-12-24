@@ -1,3 +1,4 @@
+import { CHANNEL_PERMISSIONS } from '../../components/channelPermissions.js';
 import { switchField, textChannels, renderChannelSelectField } from '../../components/forms.js';
 import { cardHeader, editorPair, statusBadge } from '../../components/dashboardCards.js';
 import { escapeHtml as esc } from '../../utils.js';
@@ -60,7 +61,7 @@ export function renderBackupsPage(guildId, data, settings, { demo = false, dirty
       ${cardHeader("", "Database backups", "Automatically deliver a weekly JSON database export to Discord.", statusBadge(settings.enabled))}
       ${switchField('enabled', settings.enabled, 'Enable scheduled backups', 'Send a new backup when the previous one is at least seven days old.')}
       <hr>
-      ${renderChannelSelectField(textChannels({ channels: data.channels }, { includeAnnouncements: false, sort: false }), 'channelId', 'Backup Channel', settings.channelId, { placeholder: 'Choose a channel', description: 'Meowz must be able to view this channel and send files.' })}
+      ${renderChannelSelectField(textChannels({ channels: data.channels }, { includeAnnouncements: false, sort: false }), 'channelId', 'Backup Channel', settings.channelId, { placeholder: 'Choose a channel', description: 'Meowz must be able to view this channel and send files.', permissions: demo ? null : CHANNEL_PERMISSIONS.card })}
       <div class="dash-note dash-note-warning backup-security-note"><strong>Keep this channel private</strong><span>Exports contain PostgreSQL table data, including server configuration and bot data. Restrict access to trusted administrators.</span></div>
     </form>`;
   return `<section class="dash-feature-editor backups-layout" data-backups-page data-guild-id="${esc(guildId)}">

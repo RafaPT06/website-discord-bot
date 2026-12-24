@@ -1,4 +1,5 @@
 import { getFormValues, payloadForSection } from './dashboardSettings.js';
+import { welcomeChannelPermissions, updateChannelOptionPermissions } from './channelPermissions.js';
 import { updateStatusBadge } from './dashboardCards.js';
 
 export function syncSettingsFormStatus(form, section) {
@@ -25,6 +26,13 @@ export function mountDashboardSettingsForm(form, {
       if (counter) counter.textContent = textarea.value.length;
     }
     const values = getFormValues(form);
+    if (section === 'welcome') {
+      for (const kind of ['welcome', 'goodbye']) {
+        const channel = form.elements.namedItem(kind + 'ChannelId');
+        const style = form.elements.namedItem(kind + 'Style');
+        if (channel?.tagName === 'SELECT') updateChannelOptionPermissions(channel, welcomeChannelPermissions(style?.value));
+      }
+    }
     onDraft(payloadForSection(section, values));
     syncSettingsFormStatus(form, section);
     onPreview(values, form);

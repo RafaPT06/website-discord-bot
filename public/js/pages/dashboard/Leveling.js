@@ -2,6 +2,7 @@ import { cardHeader, editorPair, statusBadge } from '../../components/dashboardC
 import { escapeHtml } from '../../utils.js';
 import { renderLevelPreviewMeta } from '../../components/dashboardPreviews.js';
 import { switchField, numberField, channelSelectField, guildRoles, saveBtn } from '../../components/forms.js';
+import { CHANNEL_PERMISSIONS } from '../../components/channelPermissions.js';
 import { renderLevelingRewards } from '../../components/levelingRewards.js';
 
 /** Render leveling settings and rewards without owning API or draft state. */
@@ -14,7 +15,7 @@ export function renderLevelingPage(server, s, resources, previewStats, { livePre
       ${numberField('xpPerMessage', 'XP per message', s.xpPerMessage ?? s.xp, 1)}
       ${numberField('cooldownSeconds', 'Cooldown seconds', s.cooldownSeconds ?? s.cooldown, 5)}
     </div>
-    ${channelSelectField(server, 'channelId', 'Level-up channel', s.channelId ?? s.channel, 'level-up')}
+    ${channelSelectField(server, 'channelId', 'Level-up channel', s.channelId ?? s.channel, 'level-up', CHANNEL_PERMISSIONS.attachmentEmbed)}
     ${switchField('stackRoles', s.stackRoles !== false, 'Keep previous level roles', 'Do not remove older rewards when members level up.')}
     ${saveBtn()}
   </article>`;

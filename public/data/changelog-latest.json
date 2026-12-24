@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-24",
+    "title": "Channel permission hints",
+    "items": [
+      "Show missing bot delivery permissions in dashboard channel dropdowns and on the selected destination, including the attachment requirements for modern welcome cards, leveling and avatar tracking.",
+      "Distinguish unavailable channels from unknown permission snapshots. Preserve existing channel selections and read-only demo behavior; Discord permissions are validated again when saving.",
+      "Allow an existing avatar tracker to be paused even after its notification channel becomes unavailable."
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "Fresh Discord permission checks for dashboard changes",
     "items": [
       "Recheck Discord server management permissions before dashboard settings changes, role actions, simulations and other writes rather than trusting a cached guild list.",

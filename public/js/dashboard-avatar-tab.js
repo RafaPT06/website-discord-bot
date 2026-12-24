@@ -28,6 +28,9 @@ function renderPage(host, id, data) {
   const root = host.querySelector('[data-avatar-page]');
   const form = root.querySelector('[data-avatar-add]');
   const validChannels = new Set(trackerChannels(data).map(channel => channel.id));
+  // Existing unavailable destinations may be paused without replacing them.
+  const canSaveTracker = (row, current) => validChannels.has(current.channelId)
+    || (!current.enabled && Boolean(current.channelId) && current.channelId === savedValues(row).channelId);
   function sync() {
     const locked = draft.busy || readOnly;
     root.querySelector('[data-avatar-pending]').hidden = !draft.busy;
@@ -41,7 +44,7 @@ function renderPage(host, id, data) {
       const current = rowValues(row);
       const dirty = !sameTrackerValues(savedValues(row), current);
       row.querySelector('[data-avatar-dirty]').hidden = !dirty;
-      setDisabled(row.querySelector('[data-avatar-save]'), locked || !dirty || !validChannels.has(current.channelId));
+      setDisabled(row.querySelector('[data-avatar-save]'), locked || !dirty || !canSaveTracker(row, current));
     }
   }
   root.addEventListener('input', capture);
@@ -96,7 +99,7 @@ function renderPage(host, id, data) {
       void mutate('Tracker removed.', () => removeAvatarTracker(id, userId), () => draft.rows.delete(userId));
     } else if (event.target.closest('[data-avatar-save]')) {
       const { channelId, enabled } = rowValues(row);
-      if (!validChannels.has(channelId) || sameTrackerValues(savedValues(row), { channelId, enabled })) return;
+      if (!canSaveTracker(row, { channelId, enabled }) || sameTrackerValues(savedValues(row), { channelId, enabled })) return;
       void mutate('Tracker saved.', () => updateAvatarTracker(id, userId, channelId, enabled), () => draft.rows.delete(userId));
     }
   });

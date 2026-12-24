@@ -88,15 +88,29 @@ function invoke(fn, req = {}) {
   const router = Object.fromEntries(['get', 'post', 'put', 'patch', 'delete'].map(method =>
     [method, (route, ...handlers) => routes.set(method.toUpperCase() + ' ' + route, handlers)]));
   const legacyModule = { exports: {} };
-  let forceError = false;
+  let forceError = false, channelLookupFails = false;
+  const validSnapshot = { ViewChannel: true, SendMessages: true, EmbedLinks: false, AttachFiles: true };
+  const botChannels = [
+    { id: 'a', name: 'allowed', type: 0, botPermissions: { ...validSnapshot, extra: 'private' } },
+    { id: 'b', name: 'incomplete', type: 0, botPermissions: { ViewChannel: true } },
+    { id: 'c', name: 'legacy', type: 0 },
+  ];
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../server/routes/publicApi.js'), 'utf8'), {
-    module: legacyModule, process: { env: {} },
+    module: legacyModule, process: { env: { DISCORD_BOT_TOKEN: 'fixture-only' } },
+    AbortController, setTimeout, clearTimeout,
+    fetch: async () => ({ ok: true, json: async () => [{ id: 'fallback', name: 'fallback', type: 0, botPermissions: validSnapshot }] }),
     require(name) {
       if (name === 'express') return { Router: () => router };
       if (name === '../authSession') return { readSession: () => session };
       if (name === '../services/discordProfile') return {};
       if (name === '../middleware/access') return access;
-      if (name === '../api/botApi') return { requestBotApi: async () => ({ guilds: [{ id: guildId, name: 'Test' }] }) };
+      if (name === '../api/botApi') return { requestBotApi: async path => {
+        if (path.endsWith('/channels')) {
+          if (channelLookupFails) throw new Error('Bot API unavailable');
+          return { channels: botChannels };
+        }
+        return { guilds: [{ id: guildId, name: 'Test' }] };
+      } };
       if (name === '../services/discordGuilds') return {
         async getUserGuilds(_session, { fresh }) {
           legacyLookups.push(fresh);
@@ -127,6 +141,17 @@ function invoke(fn, req = {}) {
   assert.equal((await invoke(routes.get('PUT ' + welcomeRoute)[1], { ...req, method: 'PUT' })).status, 503);
   assert.equal((await invoke(routes.get('PUT ' + welcomeRoute)[1], { ...req, method: 'PUT', sessionData: { user: { id: 'owner' }, accessToken: 'token' } })).next, true);
   assert.equal(legacyLookups.at(-1), false);
+
+  const channelRoute = routes.get('GET /dashboard/servers/:guildId/channels');
+  const botResult = await invoke(channelRoute.at(-1), req);
+  assert.equal(botResult.status, 200);
+  assert.equal(botResult.body.source, 'bot-api');
+  assert.deepEqual(JSON.parse(JSON.stringify(botResult.body.channels.map(channel => channel.botPermissions))), [validSnapshot, null, null]);
+  channelLookupFails = true;
+  const fallbackResult = await invoke(channelRoute.at(-1), req);
+  assert.equal(fallbackResult.status, 200);
+  assert.equal(fallbackResult.body.source, 'discord-api');
+  assert.equal(fallbackResult.body.channels[0].botPermissions, null, 'raw Discord fallback cannot manufacture a bot permission snapshot');
 
   assert.equal(access.hasManageGuild('invalid'), false);
   assert.equal(access.hasManageGuild('0'), false);

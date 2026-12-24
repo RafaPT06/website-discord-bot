@@ -10,6 +10,7 @@ const loadedByGuild = new Map();
 
 function demoPayload() {
   return {
+    demo: true,
     settings: { enabled: true, channelId: 'demo-starboard', threshold: 3, emoji: '⭐' },
     channels: [
       { id: 'demo-starboard', name: 'starboard', typeName: 'text' },

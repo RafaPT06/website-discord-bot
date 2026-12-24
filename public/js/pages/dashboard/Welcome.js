@@ -1,4 +1,5 @@
 import { cardHeader, editorPair, statusBadge } from '../../components/dashboardCards.js';
+import { welcomeChannelPermissions } from '../../components/channelPermissions.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, switchGroup, channelSelectField, variableButtons, textareaField, saveBtn } from '../../components/forms.js';
 
@@ -10,7 +11,7 @@ function messageSettings(server, settings, kind) {
     ${cardHeader('', `${label} messages`, joining ? 'Send a message when a member joins.' : 'Send a message when a member leaves.', statusBadge(settings[`${kind}Enabled`]))}
     ${switchField(`${kind}Enabled`, settings[`${kind}Enabled`], `Enable ${kind} messages`, joining ? 'Notify the selected channel about new members.' : 'Notify the selected channel about departing members.')}
     <hr/>
-    ${channelSelectField(server, `${kind}ChannelId`, `${label} Channel`, settings[`${kind}ChannelId`], joining ? 'welcome' : 'bye')}
+    ${channelSelectField(server, `${kind}ChannelId`, `${label} Channel`, settings[`${kind}ChannelId`], joining ? 'welcome' : 'bye', welcomeChannelPermissions(style))}
     <label class="dash-field"><span>${label} Style</span><select name="${kind}Style">${(joining ? ['Custom Card (Modern)', 'Text only'] : ['Text only', 'Custom Card (Modern)']).map(option => `<option ${style === option ? 'selected' : ''}>${option}</option>`).join('')}</select></label>
     ${variableButtons(`${kind}Message`)}
     ${textareaField(`${kind}Message`, `${label} Message`, settings[`${kind}Message`], 200)}

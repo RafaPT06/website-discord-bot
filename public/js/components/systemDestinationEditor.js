@@ -1,4 +1,5 @@
 import { escapeHtml } from '../utils.js';
+import { CHANNEL_PERMISSIONS } from './channelPermissions.js';
 import { renderChannelSelectField, textChannels } from './forms.js';
 import { updateSystemDestination } from '../api.js';
 
@@ -30,7 +31,7 @@ export function renderSystemDestinationEditorRow(server, row, feedback = '') {
   const editable = available && channels.length > 0 && !server.demo;
   const levelEditable = available && Boolean(row.channelId) && [1, 2, 3].includes(row.level) && !server.demo;
   return `<section class="dash-system-editor-row" data-system-setting="${escapeHtml(row.key)}">
-    ${renderChannelSelectField(channels, 'system-channel-' + row.key, row.label, row.channelId || '', { placeholder: 'Not configured (reset)', disabled: !editable, hook: 'system-channel' })}
+    ${renderChannelSelectField(channels, 'system-channel-' + row.key, row.label, row.channelId || '', { placeholder: 'Not configured (reset)', disabled: !editable, hook: 'system-channel', permissions: server.demo ? null : CHANNEL_PERMISSIONS.embed })}
     <button type="button" class="dash-secondary-btn" data-system-save="${escapeHtml(row.key)}"${editable ? '' : ' disabled'}>Save channel</button>
     ${row.key === 'feed' ? `<label class="dash-field"><span>Feed level</span><select data-system-feed-level${levelEditable ? '' : ' disabled'}>${[1, 2, 3].map((level, i) => `<option value="${level}"${level === (row.level || 2) ? ' selected' : ''}>${['1 · Critical', '2 · System', '3 · Activity'][i]}</option>`).join('')}</select></label>
     <button type="button" class="dash-secondary-btn" data-system-save="feed-level"${levelEditable ? '' : ' disabled'}>Save level</button>` : ''}
