@@ -49,7 +49,11 @@ The current files were moved without rewriting selectors so the refactor does no
 Repeated selectors can be intentional: a base rule, a breakpoint override and a
 later state-specific correction may all be necessary. The CSS audit flags
 repetition for review, not as evidence that an earlier rule is safe to remove.
-Only remove a whole earlier rule when its declarations (including priority)
-are covered by a later rule with the same selector and conditional scope.
-Keep media/support conditions and declaration order intact, and check the
-public pages and both dashboard modes at desktop, tablet and mobile widths.
+For a conservative cleanup, remove an earlier declaration only when a later
+declaration has the exact same selector, conditional scope, property, value
+and priority. An earlier rule may be removed entirely only when all of its
+declarations are redundant. Keep differently valued declarations, shorthand
+or longhand interactions, fallback values and distinct conditional scopes.
+Preserve the order of the remaining declarations across the source manifest;
+do not reorder modules. Verify the generated bundle and check the public
+pages and both dashboard modes at desktop, tablet and mobile widths.

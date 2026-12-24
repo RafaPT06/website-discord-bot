@@ -5,10 +5,8 @@
     width: min(100% - clamp(1rem, 4vw, 1.5rem), 68rem) !important;
     margin-top: clamp(.55rem, 2.2vw, .9rem) !important;
     padding: clamp(.55rem, 1.8vw, .75rem) clamp(.7rem, 2.2vw, .95rem) !important;
-    border-radius: clamp(1rem, 4vw, 1.35rem) !important;
   }
   .nav[data-global-navbar] .brand {
-    min-width: 0 !important;
     gap: clamp(.55rem, 2vw, .8rem) !important;
     font-size: clamp(1rem, 4.5vw, 1.2rem) !important;
     overflow: hidden !important;
@@ -18,13 +16,10 @@
     height: clamp(2.2rem, 9vw, 2.65rem) !important;
     border-radius: clamp(.7rem, 2.6vw, .9rem) !important;
     font-size: clamp(.9rem, 3.8vw, 1.05rem) !important;
-    flex: 0 0 auto !important;
   }
   .nav[data-global-navbar] .mobile-menu-button {
     width: clamp(2.35rem, 10vw, 2.75rem) !important;
     height: clamp(2.35rem, 10vw, 2.75rem) !important;
-    border-radius: clamp(.75rem, 3vw, .95rem) !important;
-    flex: 0 0 auto !important;
   }
   .nav[data-global-navbar] .mobile-menu-button span {
     width: clamp(1rem, 4.4vw, 1.25rem) !important;
@@ -114,19 +109,12 @@
     display: flex !important;
     flex-direction: column !important;
     gap: .5rem !important;
-    width: 100% !important;
     margin-top: auto !important;
     padding-top: clamp(.85rem, 2.6vh, 1.15rem) !important;
     border-top: 1px solid rgba(255,255,255,.1) !important;
   }
   .nav[data-global-navbar] .mobile-account-panel {
-    display: flex !important;
-    flex-direction: column !important;
     gap: .55rem !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    background: transparent !important;
-    border: 0 !important;
   }
   .mobile-account-panel::before {
     content: 'ACCOUNT';
@@ -139,20 +127,15 @@
   .mobile-account-header {
     min-height: clamp(3.2rem, 9vh, 3.8rem) !important;
     padding: .65rem .75rem !important;
-    border-radius: .9rem !important;
-    background: rgba(255,255,255,.055) !important;
     border: 1px solid rgba(255,255,255,.11) !important;
-    display: flex !important;
     gap: .7rem !important;
-    align-items: center !important;
   }
-  .mobile-account-avatar { width: 2.35rem !important; height: 2.35rem !important; border-radius: .7rem !important; flex: 0 0 auto !important; }
+  .mobile-account-avatar { width: 2.35rem !important; height: 2.35rem !important; }
   .mobile-account-header strong { font-size: .95rem !important; line-height: 1.15 !important; }
   .mobile-account-header span { font-size: .82rem !important; line-height: 1.15 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
   .mobile-account-panel .logout-link,
   .nav[data-global-navbar] .login-button {
     min-height: clamp(2.55rem, 6vh, 2.9rem) !important;
-    background: rgba(255,255,255,.055) !important;
   }
 }
 
@@ -177,31 +160,26 @@
   .dash-server-meta { display:flex !important; flex-wrap:wrap !important; gap:.45rem !important; }
   .dash-server-meta span,
   .dash-server-meta a { min-height: 2rem !important; padding: 0 .75rem !important; border-radius: 999px !important; font-size: .82rem !important; }
-  .dash-tabs { display:flex !important; overflow-x:auto !important; gap:.45rem !important; padding-bottom:.35rem !important; scrollbar-width:none; }
-  .dash-tabs a { min-height: 2.35rem !important; padding: 0 .8rem !important; border-radius: .85rem !important; white-space: nowrap !important; font-size: .86rem !important; }
+  .dash-tabs { display:flex !important; gap:.45rem !important; padding-bottom:.35rem !important; }
+  .dash-tabs a { min-height: 2.35rem !important; padding: 0 .8rem !important; border-radius: .85rem !important; font-size: .86rem !important; }
   .dash-feature-grid.compact { gap: .75rem !important; }
-  .dash-feature-card { min-height: auto !important; padding: .9rem 1rem !important; }
+  .dash-feature-card { padding: .9rem 1rem !important; }
 }
 
 /* ===== Component refactor + compact mobile drawer 2026-07-08 ===== */
 @media (max-width: 720px) {
   .nav[data-global-navbar] {
-    position: sticky !important;
     top: max(.45rem, env(safe-area-inset-top, 0px)) !important;
     z-index: 75 !important;
     min-height: clamp(3.25rem, 9vw, 4rem) !important;
     padding: clamp(.42rem, 1.8vw, .6rem) clamp(.55rem, 2.4vw, .8rem) !important;
     border-radius: clamp(.95rem, 4vw, 1.35rem) !important;
   }
-  .nav[data-global-navbar] .brand { min-width: 0 !important; gap: clamp(.45rem, 2vw, .65rem) !important; }
-  .nav[data-global-navbar] .brand-icon { width: clamp(2rem, 9vw, 2.45rem) !important; height: clamp(2rem, 9vw, 2.45rem) !important; border-radius: .75rem !important; flex: 0 0 auto !important; }
+  .nav[data-global-navbar] .brand { gap: clamp(.45rem, 2vw, .65rem) !important; }
+  .nav[data-global-navbar] .brand-icon { width: clamp(2rem, 9vw, 2.45rem) !important; height: clamp(2rem, 9vw, 2.45rem) !important; border-radius: .75rem !important; }
   .nav[data-global-navbar] .brand span:last-child { min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
   .nav[data-global-navbar] .mobile-menu-button {
-    width: clamp(2.35rem, 10vw, 2.8rem) !important;
-    height: clamp(2.35rem, 10vw, 2.8rem) !important;
     border-radius: clamp(.75rem, 3vw, .95rem) !important;
-    display: grid !important;
-    place-content: center !important;
     padding: 0 !important;
     margin: 0 !important;
     flex: 0 0 auto !important;
@@ -210,30 +188,15 @@
 
   .nav[data-global-navbar] .nav-links.mobile-drawer-panel,
   .nav[data-global-navbar] .nav-links {
-    position: fixed !important;
-    inset-block: 0 !important;
-    left: auto !important;
-    right: 0 !important;
     width: min(20rem, 82vw) !important;
     max-width: 22rem !important;
-    height: 100dvh !important;
     min-height: 100dvh !important;
     padding: max(.85rem, env(safe-area-inset-top, 0px)) clamp(.85rem, 3vw, 1.1rem) max(.85rem, env(safe-area-inset-bottom, 0px)) !important;
-    border-radius: 0 !important;
-    border: 0 !important;
-    border-left: 1px solid rgba(255,255,255,.1) !important;
     background: rgba(8,8,8, .98) !important;
     box-shadow: -1.25rem 0 3rem rgba(0,0,0,.38) !important;
-    transform: translateX(105%) !important;
-    opacity: 1 !important;
-    pointer-events: none !important;
-    display: flex !important;
-    flex-direction: column !important;
     gap: clamp(.85rem, 2.2vh, 1.15rem) !important;
-    overflow-y: auto !important;
     overflow-x: hidden !important;
     z-index: 120 !important;
-    transition: transform .22s ease !important;
     backdrop-filter: blur(16px) !important;
   }
   body::after {
@@ -250,52 +213,36 @@
   body.menu-open::after { opacity: 1; pointer-events: auto; }
 
   .mobile-drawer-head {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: .75rem !important;
-    flex: 0 0 auto !important;
     padding-bottom: clamp(.45rem, 1.4vh, .75rem) !important;
   }
   .mobile-drawer-brand {
-    min-width: 0 !important;
     display: flex !important;
-    align-items: center !important;
     gap: .6rem !important;
-    color: var(--text) !important;
     background: transparent !important;
     border: 0 !important;
     padding: 0 !important;
     font-weight: 900 !important;
-    text-decoration: none !important;
   }
   .mobile-drawer-brand .brand-icon { width: 2rem !important; height: 2rem !important; }
   .mobile-drawer-close {
-    width: clamp(2.35rem, 10vw, 2.75rem) !important;
-    height: clamp(2.35rem, 10vw, 2.75rem) !important;
-    display: grid !important;
     place-items: center !important;
     border-radius: .85rem !important;
     border: 1px solid rgba(255,255,255,.15) !important;
-    background: rgba(255,255,255,.09) !important;
-    color: #ffffff !important;
     font-size: 1.6rem !important;
-    line-height: 1 !important;
     font-weight: 850 !important;
   }
   .mobile-drawer-section,
-  .mobile-drawer-account { display: flex !important; flex-direction: column !important; gap: .45rem !important; }
+  .mobile-drawer-account { gap: .45rem !important; }
   .mobile-drawer-section small,
   .mobile-drawer-account > small {
     padding-inline: .2rem !important;
     color: rgba(255,255,255,.48) !important;
     font-size: .72rem !important;
     line-height: 1 !important;
-    text-transform: uppercase !important;
     letter-spacing: .17em !important;
     font-weight: 900 !important;
   }
-  .mobile-drawer-list { display: flex !important; flex-direction: column !important; gap: .18rem !important; flex: 0 0 auto !important; }
+  .mobile-drawer-list { gap: .18rem !important; flex: 0 0 auto !important; }
   .nav[data-global-navbar] .nav-links .mobile-drawer-link,
   .nav[data-global-navbar] .nav-links > a,
   .nav[data-global-navbar] .nav-links a.mobile-drawer-link,
@@ -329,7 +276,6 @@
     transform: none !important;
   }
   .mobile-drawer-account {
-    margin-top: auto !important;
     padding-top: .8rem !important;
     border-top: 1px solid rgba(255,255,255,.1) !important;
     flex: 0 0 auto !important;
@@ -344,17 +290,13 @@
   }
   .mobile-account-header {
     display: flex !important;
-    align-items: center !important;
-    gap: .65rem !important;
     padding: .65rem !important;
     border-radius: .9rem !important;
-    background: rgba(255,255,255,.055) !important;
-    border: 1px solid rgba(255,255,255,.1) !important;
     min-width: 0 !important;
   }
-  .mobile-account-avatar { width: 2.1rem !important; height: 2.1rem !important; border-radius: .65rem !important; flex: 0 0 auto !important; }
+  .mobile-account-avatar { width: 2.1rem !important; height: 2.1rem !important; flex: 0 0 auto !important; }
   .mobile-account-header strong { font-size: .92rem !important; line-height: 1.1 !important; }
-  .mobile-account-header span { font-size: .78rem !important; color: var(--muted) !important; }
+  .mobile-account-header span { font-size: .78rem !important; }
   .mobile-account-panel .logout-link,
   .nav[data-global-navbar] .login-button {
     min-height: clamp(2.45rem, 6.6vh, 2.85rem) !important;
@@ -388,9 +330,8 @@
     padding: clamp(.55rem, 1.8vw, .75rem) clamp(.65rem, 2.6vw, .9rem) !important;
     border-radius: clamp(1rem, 4vw, 1.35rem) !important;
     min-height: auto !important;
-    z-index: 90 !important;
   }
-  .nav[data-global-navbar] .brand { gap: clamp(.5rem, 2vw, .7rem) !important; font-size: clamp(1rem, 4.4vw, 1.25rem) !important; min-width: 0 !important; }
+  .nav[data-global-navbar] .brand { gap: clamp(.5rem, 2vw, .7rem) !important; font-size: clamp(1rem, 4.4vw, 1.25rem) !important; }
   .nav[data-global-navbar] .brand > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .nav[data-global-navbar] .brand-icon {
     width: clamp(2.15rem, 9.4vw, 2.65rem) !important;
@@ -400,7 +341,6 @@
     flex: 0 0 auto;
   }
   .nav[data-global-navbar] .mobile-menu-button {
-    display: grid !important;
     place-content: center !important;
     width: clamp(2.35rem, 10vw, 2.8rem) !important;
     height: clamp(2.35rem, 10vw, 2.8rem) !important;
@@ -411,72 +351,40 @@
 
   .nav[data-global-navbar] .nav-links.mobile-drawer-panel,
   .nav[data-global-navbar] .nav-links {
-    position: fixed !important;
-    inset-block: 0 !important;
     left: auto !important;
     right: 0 !important;
     top: 0 !important;
     width: min(82vw, 21rem) !important;
     max-width: calc(100vw - clamp(2.2rem, 10vw, 4.5rem)) !important;
-    height: 100dvh !important;
     max-height: none !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 0 !important;
     padding: clamp(.9rem, 3.3vw, 1.2rem) !important;
-    border-radius: 0 !important;
-    border: 0 !important;
     border-left: 1px solid rgba(255,255,255,.1) !important;
     background: rgba(9,9,9, .985) !important;
     box-shadow: -1.2rem 0 4rem rgba(0,0,0,.38) !important;
-    backdrop-filter: none !important;
     transform: translateX(105%) !important;
-    opacity: 1 !important;
-    pointer-events: none !important;
-    z-index: 100 !important;
     transition: transform .24s ease !important;
   }
 
   .mobile-drawer-head {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
     gap: .75rem !important;
     padding-bottom: clamp(.8rem, 2.8dvh, 1rem) !important;
     margin-bottom: clamp(.25rem, 1.2dvh, .55rem) !important;
-    border-bottom: 1px solid rgba(255,255,255,.08) !important;
   }
   .mobile-drawer-brand {
-    min-width: 0 !important;
-    display: inline-flex !important;
-    align-items: center !important;
     gap: .65rem !important;
-    color: var(--text) !important;
-    text-decoration: none !important;
   }
-  .mobile-drawer-brand strong { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: clamp(1rem, 4.5vw, 1.2rem) !important; }
+  .mobile-drawer-brand strong { font-size: clamp(1rem, 4.5vw, 1.2rem) !important; }
   .mobile-drawer-close {
-    display: grid !important;
-    place-content: center !important;
-    flex: 0 0 auto !important;
     width: clamp(2.35rem, 10vw, 2.75rem) !important;
     height: clamp(2.35rem, 10vw, 2.75rem) !important;
     border-radius: clamp(.75rem, 3vw, 1rem) !important;
-    border: 1px solid rgba(255,255,255,.16) !important;
     background: rgba(255,255,255,.09) !important;
     color: var(--text) !important;
     font-size: clamp(1.45rem, 6vw, 1.75rem) !important;
     font-weight: 900 !important;
-    line-height: 1 !important;
   }
 
   .mobile-drawer-body {
-    min-height: 0 !important;
-    flex: 1 1 auto !important;
-    display: flex !important;
-    flex-direction: column !important;
     gap: clamp(.75rem, 2.5dvh, 1rem) !important;
   }
   .mobile-drawer-section { display: grid !important; gap: clamp(.35rem, 1.2dvh, .55rem) !important; }
@@ -489,8 +397,6 @@
     padding-inline: .25rem !important;
   }
   .mobile-drawer-list {
-    display: flex !important;
-    flex-direction: column !important;
     gap: clamp(.18rem, .75dvh, .35rem) !important;
   }
   .nav[data-global-navbar] .mobile-drawer-link,
@@ -527,31 +433,21 @@
   }
 
   .mobile-drawer-account {
-    margin-top: auto !important;
     padding-top: clamp(.75rem, 2.5dvh, 1rem) !important;
-    border-top: 1px solid rgba(255,255,255,.08) !important;
   }
   .nav[data-global-navbar] .mobile-account-panel {
     display: grid !important;
     gap: clamp(.35rem, 1.2dvh, .5rem) !important;
-    width: 100% !important;
-    background: transparent !important;
-    border: 0 !important;
-    padding: 0 !important;
   }
   .mobile-account-header {
-    display: grid !important;
     grid-template-columns: clamp(2rem, 8.5vw, 2.4rem) minmax(0, 1fr) !important;
-    align-items: center !important;
     gap: .65rem !important;
     padding: clamp(.55rem, 2.2vw, .7rem) !important;
     border-radius: clamp(.75rem, 3vw, .95rem) !important;
-    border: 1px solid rgba(255,255,255,.1) !important;
-    background: rgba(255,255,255,.055) !important;
   }
   .mobile-account-avatar { width: clamp(2rem, 8.5vw, 2.4rem) !important; height: clamp(2rem, 8.5vw, 2.4rem) !important; border-radius: .7rem !important; }
   .mobile-account-header strong { font-size: clamp(.9rem, 3.5vw, .98rem) !important; }
-  .mobile-account-header span { font-size: clamp(.78rem, 3.2vw, .86rem) !important; color: var(--muted) !important; }
+  .mobile-account-header span { font-size: clamp(.78rem, 3.2vw, .86rem) !important; }
 
   .dashboard-app-root { padding-top: clamp(.85rem, 3dvh, 1.25rem) !important; }
   .dash-shell { width: 100% !important; max-width: none !important; padding-inline: clamp(.75rem, 3.5vw, 1rem) !important; }

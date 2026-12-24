@@ -526,7 +526,6 @@ body.dashboard-app-body .footer-card p:last-child {
    loading states compact while optional API lookups finish. */
 .dash-loading.skeleton-panel {
   min-height: auto !important;
-  max-width: 100% !important;
 }
 .dash-loading .skeleton-stack .skeleton-block,
 .dash-loading .skeleton-block {

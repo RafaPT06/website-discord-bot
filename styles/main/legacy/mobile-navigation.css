@@ -10,73 +10,38 @@
     width: min(100% - clamp(1rem, 4vw, 1.5rem), 70rem) !important;
     min-height: clamp(3.25rem, 9vh, 3.9rem) !important;
     padding: clamp(.45rem, 1.6vw, .65rem) clamp(.55rem, 2.6vw, .8rem) !important;
-    border-radius: clamp(.95rem, 4vw, 1.35rem) !important;
-    z-index: 90 !important;
   }
 
   .nav[data-global-navbar] .brand {
-    min-width: 0 !important;
-    gap: clamp(.45rem, 2vw, .65rem) !important;
     font-size: clamp(.98rem, 4vw, 1.18rem) !important;
     overflow: visible !important;
   }
 
   .nav[data-global-navbar] .brand span:last-child {
     max-width: min(11rem, 48vw) !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
   }
 
   .nav[data-global-navbar] .brand-icon {
     width: clamp(2rem, 8.8vw, 2.35rem) !important;
     height: clamp(2rem, 8.8vw, 2.35rem) !important;
     border-radius: clamp(.65rem, 2.7vw, .9rem) !important;
-    flex: 0 0 auto !important;
   }
 
   .nav[data-global-navbar] .mobile-menu-button {
     width: clamp(2.15rem, 9vw, 2.55rem) !important;
     height: clamp(2.15rem, 9vw, 2.55rem) !important;
     border-radius: clamp(.7rem, 2.8vw, .95rem) !important;
-    flex: 0 0 auto !important;
-    display: grid !important;
-    place-content: center !important;
-    padding: 0 !important;
   }
 
   .nav[data-global-navbar] .mobile-menu-button span {
-    width: clamp(.95rem, 4vw, 1.1rem) !important;
     margin: clamp(.1rem, .45vw, .16rem) auto !important;
   }
 
   .nav[data-global-navbar] .nav-links {
-    position: fixed !important;
-    inset-block: 0 !important;
-    inset-inline-end: 0 !important;
-    inset-inline-start: auto !important;
     width: min(20rem, 82vw) !important;
-    height: 100dvh !important;
-    max-height: 100dvh !important;
-    min-height: 0 !important;
-    overflow-y: auto !important;
-    overscroll-behavior: contain !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
-    justify-content: flex-start !important;
-    gap: 0 !important;
     padding: clamp(4rem, 9dvh, 5rem) clamp(.85rem, 3.4vw, 1.05rem) clamp(.95rem, 2.6dvh, 1.35rem) !important;
-    border-radius: 0 !important;
-    border-block: 0 !important;
-    border-inline-end: 0 !important;
-    border-inline-start: 1px solid rgba(255,255,255,.09) !important;
     background: rgba(10,10,10, .985) !important;
     box-shadow: -1.35rem 0 4rem rgba(0,0,0,.48) !important;
-    transform: translateX(105%) !important;
-    opacity: 1 !important;
-    pointer-events: none !important;
-    transition: transform .24s cubic-bezier(.2,.8,.2,1) !important;
     z-index: 80 !important;
   }
 
@@ -94,21 +59,14 @@
   }
 
   .mobile-drawer-close {
-    position: absolute !important;
     top: clamp(.9rem, 3.3dvh, 1.25rem) !important;
     inset-inline-end: clamp(.85rem, 3.3vw, 1.05rem) !important;
     width: clamp(2.35rem, 10vw, 2.85rem) !important;
     height: clamp(2.35rem, 10vw, 2.85rem) !important;
-    display: grid !important;
-    place-items: center !important;
     border: 1px solid rgba(255,255,255,.18) !important;
-    border-radius: clamp(.75rem, 3vw, 1rem) !important;
     background: rgba(255,255,255,.08) !important;
-    color: #ffffff !important;
     font-size: clamp(1.75rem, 6vw, 2.2rem) !important;
-    line-height: 1 !important;
     font-weight: 500 !important;
-    cursor: pointer !important;
     z-index: 2 !important;
   }
 
@@ -116,25 +74,12 @@
   .nav[data-global-navbar] .auth-area > a,
   .nav[data-global-navbar] .auth-loading,
   .nav[data-global-navbar] .mobile-account-panel a {
-    flex: 0 0 auto !important;
-    width: 100% !important;
     min-height: clamp(2.45rem, 5.4dvh, 2.85rem) !important;
-    height: auto !important;
     max-height: none !important;
     margin: 0 0 clamp(.28rem, .9dvh, .45rem) !important;
     padding: clamp(.62rem, 1.45dvh, .78rem) clamp(.75rem, 3vw, .95rem) !important;
     border-radius: clamp(.72rem, 2.7vw, .9rem) !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    background: transparent !important;
-    border: 1px solid transparent !important;
-    box-shadow: none !important;
-    color: var(--text) !important;
     font-size: clamp(.9rem, 3.5vw, .98rem) !important;
-    line-height: 1.15 !important;
-    font-weight: 850 !important;
-    aspect-ratio: auto !important;
   }
 
   .nav[data-global-navbar] .nav-links > a.active,
@@ -149,14 +94,8 @@
   }
 
   .nav[data-global-navbar] .auth-area {
-    flex: 0 0 auto !important;
-    margin-top: auto !important;
     padding-top: clamp(.75rem, 2.2dvh, 1rem) !important;
-    border-top: 1px solid rgba(255,255,255,.09) !important;
-    display: flex !important;
-    flex-direction: column !important;
     gap: clamp(.25rem, .8dvh, .45rem) !important;
-    width: 100% !important;
   }
 
   .nav[data-global-navbar] .auth-area::before {
@@ -182,27 +121,17 @@
     flex: 0 0 auto !important;
     min-height: clamp(2.8rem, 6.6dvh, 3.25rem) !important;
     padding: clamp(.5rem, 1.5dvh, .68rem) clamp(.6rem, 2.5vw, .8rem) !important;
-    border: 1px solid rgba(255,255,255,.12) !important;
     border-radius: clamp(.78rem, 2.7vw, .95rem) !important;
-    background: rgba(255,255,255,.045) !important;
-    display: grid !important;
-    grid-template-columns: auto minmax(0, 1fr) !important;
-    align-items: center !important;
-    gap: clamp(.55rem, 2.2vw, .75rem) !important;
   }
 
   .nav[data-global-navbar] .mobile-account-avatar {
     width: clamp(1.75rem, 7.6vw, 2.15rem) !important;
     height: clamp(1.75rem, 7.6vw, 2.15rem) !important;
-    border-radius: clamp(.55rem, 2.4vw, .75rem) !important;
   }
 
   .nav[data-global-navbar] .mobile-account-header strong,
   .nav[data-global-navbar] .mobile-account-header span {
     min-width: 0 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
   }
 
 
@@ -228,7 +157,6 @@
    device sizes and uses clamp/rem/vw/dvh so small and large phones scale well. */
 @media (max-width: 720px) {
   body.menu-open {
-    overflow: hidden !important;
     touch-action: none !important;
   }
 
@@ -246,10 +174,8 @@
 
   .nav[data-global-navbar] .brand {
     flex: 1 1 auto !important;
-    min-width: 0 !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: clamp(.45rem, 2vw, .65rem) !important;
     font-size: clamp(1rem, 4.4vw, 1.18rem) !important;
     line-height: 1 !important;
   }
@@ -258,24 +184,16 @@
     width: clamp(2rem, 8.5vw, 2.3rem) !important;
     height: clamp(2rem, 8.5vw, 2.3rem) !important;
     border-radius: clamp(.65rem, 2.8vw, .85rem) !important;
-    flex: 0 0 auto !important;
   }
 
   .nav[data-global-navbar] .brand span:last-child {
-    min-width: 0 !important;
     max-width: min(13rem, 52vw) !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
   }
 
   .nav[data-global-navbar] .mobile-menu-button {
     width: clamp(2.15rem, 9vw, 2.5rem) !important;
     height: clamp(2.15rem, 9vw, 2.5rem) !important;
     border-radius: clamp(.72rem, 2.8vw, .95rem) !important;
-    flex: 0 0 auto !important;
-    display: grid !important;
-    place-content: center !important;
   }
 
   .nav[data-global-navbar] .mobile-menu-button span {
@@ -284,31 +202,19 @@
   }
 
   .nav[data-global-navbar] .nav-links {
-    position: fixed !important;
-    inset-block: 0 !important;
     inset-inline-start: auto !important;
     inset-inline-end: 0 !important;
     width: min(19rem, 80vw) !important;
-    height: 100dvh !important;
     min-height: 0 !important;
-    max-height: 100dvh !important;
-    overflow-y: auto !important;
     overscroll-behavior: contain !important;
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: stretch !important;
     justify-content: flex-start !important;
-    gap: 0 !important;
     padding: clamp(4rem, 9dvh, 4.8rem) clamp(.78rem, 3.2vw, 1rem) clamp(.9rem, 2.6dvh, 1.25rem) !important;
-    border-radius: 0 !important;
     border-block: 0 !important;
     border-inline-end: 0 !important;
     border-inline-start: 1px solid rgba(255,255,255,.09) !important;
     background: rgba(10,10,10, .988) !important;
     box-shadow: -1.2rem 0 3.5rem rgba(0,0,0,.52) !important;
     transform: translateX(105%) !important;
-    opacity: 1 !important;
-    pointer-events: none !important;
     transition: transform .24s cubic-bezier(.2,.8,.2,1) !important;
     z-index: 130 !important;
   }
@@ -332,14 +238,10 @@
     inset-inline-end: clamp(.75rem, 3vw, .95rem) !important;
     width: clamp(2.35rem, 9.5vw, 2.75rem) !important;
     height: clamp(2.35rem, 9.5vw, 2.75rem) !important;
-    display: grid !important;
-    place-items: center !important;
     border: 1px solid rgba(255,255,255,.2) !important;
     border-radius: clamp(.75rem, 3vw, .95rem) !important;
     background: rgba(255,255,255,.1) !important;
-    color: #ffffff !important;
     font-size: clamp(1.65rem, 6vw, 2.05rem) !important;
-    line-height: 1 !important;
     cursor: pointer !important;
     opacity: 1 !important;
   }
@@ -379,13 +281,9 @@
 
   .nav[data-global-navbar] .auth-area {
     flex: 0 0 auto !important;
-    margin-top: auto !important;
     padding-top: clamp(.75rem, 2dvh, 1rem) !important;
     border-top: 1px solid rgba(255,255,255,.09) !important;
-    display: flex !important;
-    flex-direction: column !important;
     gap: clamp(.3rem, .8dvh, .45rem) !important;
-    width: 100% !important;
   }
 
   .nav[data-global-navbar] .auth-area::before {
@@ -401,13 +299,7 @@
   }
 
   .nav[data-global-navbar] .mobile-account-panel {
-    display: flex !important;
-    flex-direction: column !important;
     gap: clamp(.3rem, .8dvh, .45rem) !important;
-    padding: 0 !important;
-    margin: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
   }
 
   .nav[data-global-navbar] .mobile-account-header {
@@ -454,7 +346,7 @@
   .dash-tabs { margin: 0 calc(-1 * clamp(.35rem, 1.5vw, .6rem)) clamp(.7rem, 1.6dvh, .95rem) !important; padding: 0 clamp(.35rem, 1.5vw, .6rem) clamp(.35rem, 1dvh, .55rem) !important; gap: clamp(.35rem, 1.2vw, .5rem) !important; }
   .dash-tabs a { min-height: clamp(1.95rem, 4.8dvh, 2.25rem) !important; padding-inline: clamp(.6rem, 2.4vw, .8rem) !important; border-radius: clamp(.65rem, 2.4vw, .8rem) !important; font-size: clamp(.74rem, 2.85vw, .82rem) !important; }
   .welcome-save-button { min-height: clamp(2.65rem, 6.2dvh, 3rem) !important; border-radius: clamp(.78rem, 3vw, .95rem) !important; }
-  .footer-card { width: min(100% - clamp(1rem, 4vw, 1.35rem), 52rem) !important; margin-block: clamp(1rem, 2.8dvh, 1.45rem) clamp(.85rem, 2.2dvh, 1.15rem) !important; padding: clamp(.85rem, 3vw, 1rem) !important; border-radius: clamp(1rem, 4vw, 1.25rem) !important; }
+  .footer-card { width: min(100% - clamp(1rem, 4vw, 1.35rem), 52rem) !important; margin-block: clamp(1rem, 2.8dvh, 1.45rem) clamp(.85rem, 2.2dvh, 1.15rem) !important; border-radius: clamp(1rem, 4vw, 1.25rem) !important; }
 }
 
 @media (max-width: 380px) {
