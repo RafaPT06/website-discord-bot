@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-24",
+    "title": "Fresh Discord permission checks for dashboard changes",
+    "items": [
+      "Recheck Discord server management permissions before dashboard settings changes, role actions, simulations and other writes rather than trusting a cached guild list.",
+      "Block writes when Discord permissions are missing or verification fails, and prevent slower earlier lookups from restoring a superseded cached permission snapshot.",
+      "Keep normal dashboard reads and read-only previews cached; concurrent fresh checks share a lookup and the existing bot-owner access rules are preserved."
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "Lean legacy responsive CSS",
     "items": [
       "Remove 445 redundant earlier declarations, including 366 important declarations, from the ordered shared stylesheet source modules.",

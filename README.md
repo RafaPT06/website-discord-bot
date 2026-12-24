@@ -86,3 +86,7 @@ Edit `views/layouts/base.html`, the shared partials, page fragments in `views/pa
 ## Shared stylesheet source
 
 Edit the ordered CSS modules in `styles/main/` and run `npm run build:css` to regenerate `public/css/main.css`. Commit source and generated changes together. `npm run check:css` and the CSS audit reject stale bundles. The public file and its stylesheet order are unchanged, with no runtime build or added requests. See [CSS architecture](public/css/README.md) for where new CSS belongs.
+
+## Dashboard permission verification
+
+Ordinary guild-list reads reuse a short, per-session Discord permission cache. Non-owner dashboard writes recheck the authenticated user’s Discord guild permissions instead of trusting completed cached grants. A fresh lookup supersedes an older pending read, and a failed fresh check cannot restore the old grant. Concurrent fresh lookups share a request to avoid unnecessary Discord traffic. The explicitly read-only image preview route retains the read policy; existing bot-owner access and bot-side validation remain in place.
