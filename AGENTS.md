@@ -38,6 +38,10 @@ Repositories:
 
 Every website change must update the changelog.
 
+Edit shared bundled CSS in styles/main/ rather than directly editing
+public/css/main.css. Preserve the order in styles/main/manifest.json,
+run npm run build:css, and commit the source and generated bundle together.
+
 Before finishing, run:
 
 npm run audit:css

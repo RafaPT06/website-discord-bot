@@ -1,0 +1,12 @@
+
+
+/* ===== responsive.css ===== */
+.skeleton-card strong, .skeleton-card span, .skeleton-line, .skeleton-block { color: transparent !important; position: relative; overflow: hidden; }
+.skeleton-card span::after, .skeleton-card strong::after, .skeleton-line::after, .skeleton-block::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.16), rgba(255,255,255,.06)); background-size: 200% 100%; animation: shimmer 1.25s infinite;
+}
+.skeleton-line { height: 22px; border-radius: 999px; width: 100%; background: rgba(255,255,255,.06); }
+.skeleton-line.short { width: 68%; }
+.skeleton-block { min-height: 120px; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+@keyframes detailsIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }

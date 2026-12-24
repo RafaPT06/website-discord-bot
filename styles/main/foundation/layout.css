@@ -1,0 +1,20 @@
+
+
+/* ===== layout.css ===== */
+main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; }
+h1 { max-width: 720px; margin: 20px 0 18px; font-size: clamp(2.75rem, 8vw, 6.4rem); line-height: .92; letter-spacing: -.07em; }
+.muted { color: var(--muted); font-size: 1.08rem; line-height: 1.75; }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 24px; border-radius: 16px; text-decoration: none; font-weight: 800; transition: transform .2s ease, border .2s ease, background .2s ease; }
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { color: #080808; background: linear-gradient(135deg, var(--primary), var(--primary-2)); box-shadow: 0 20px 50px rgba(124,124,124,.32); }
+.btn-secondary { color: var(--text); border: 1px solid var(--border); background: rgba(255,255,255,.06); }
+
+.footer-card { border: 1px solid var(--border); background: linear-gradient(180deg, rgba(255,255,255,.1), rgba(255,255,255,.045)); box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+.online { color: var(--success); }
+
+.section { padding: 58px 0; scroll-margin-top: 110px; }
+.section-heading { text-align: center; margin-bottom: 26px; }
+.section-heading.left { text-align: left; margin-bottom: 0; }
+.section-heading span { color: var(--primary-2); font-weight: 900; text-transform: uppercase; letter-spacing: .14em; font-size: .75rem; }
+.section-heading h2 { margin: 8px 0 0; font-size: clamp(2rem, 4vw, 3.4rem); letter-spacing: -.04em; }

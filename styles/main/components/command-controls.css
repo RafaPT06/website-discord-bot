@@ -1,0 +1,14 @@
+
+
+/* ===== components.css ===== */
+.command-chip, .visibility-badge { display: inline-flex; align-items: center; width: fit-content; border: 1px solid var(--border); border-radius: 999px; padding: 6px 10px; color: var(--muted); background: rgba(255,255,255,.05); font-size: .82rem; font-weight: 800; }
+.visibility-badge.public { color: #c9ffd9; border-color: rgba(57,229,140,.28); background: rgba(57,229,140,.08); }
+.visibility-badge.admin { color: #ffe5a7; border-color: rgba(255,197,87,.32); background: rgba(255,197,87,.08); }
+.visibility-badge.owner { color: #ffc6d2; border-color: rgba(255,92,122,.32); background: rgba(255,92,122,.08); }
+.pagination { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+.pagination button { border: 1px solid var(--border); background: rgba(255,255,255,.06); color: var(--text); border-radius: 12px; min-width: 40px; height: 40px; padding: 0 12px; cursor: pointer; font-weight: 800; }
+.pagination-edge { min-width: 92px; }
+.pagination-jump { letter-spacing: .08em; }
+.pagination button.active { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; }
+.pagination button:disabled { opacity: .45; cursor: not-allowed; }
+.empty-card { padding: 24px; border: 1px solid var(--border); border-radius: 20px; color: var(--muted); background: rgba(255,255,255,.05); }
