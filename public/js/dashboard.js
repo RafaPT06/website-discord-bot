@@ -1,6 +1,7 @@
+import { dashboardChannels, refreshMountedChannelPickers, channelRefreshMessage, CHANNELS_REFRESHED, hasChannelRefresh } from './components/dashboardChannelRefresh.js';
 import { featureDrafts } from './components/featureDrafts.js';
 import { createDashboardDrafts } from './components/dashboardDrafts.js';
-import { payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
+import { getFormValues, payloadForSection, readStoredSettings, writeStoredSettings } from './components/dashboardSettings.js';
 import { mountDashboardSettingsForm } from './components/dashboardSettingsForm.js';
 import { createDashboardSimulationControls } from './components/dashboardSimulationControls.js';
 import { syncServerNavigation, normalizeServerSection as normalizeSection, serverSectionTitle as sectionTitle, getServerSection, parseDashboardRoute, createDashboardRouteDispatcher, serverNavigationItems } from './components/serverNavigation.js';
@@ -62,6 +63,45 @@ const serverData = createDashboardServerData({
 });
 let serverRenderNonce = 0;
 let activeServerShellId = null;
+let activeChannelServer = null;
+const channelRefreshFeedback = new Map();
+
+function syncChannelRefreshUI(id) {
+  if (activeServerShellId !== id || routeInfo().id !== id) return;
+  const button = els.detailContent.querySelector('[data-refresh-channels]');
+  const status = els.detailContent.querySelector('[data-channel-refresh-status]');
+  if (!button || !status) return;
+  const pending = dashboardChannels.isPending(id);
+  button.disabled = pending;
+  button.textContent = pending ? 'Refreshing…' : 'Refresh channels';
+  status.textContent = pending ? 'Fetching channels and permissions…' : channelRefreshFeedback.get(id) || '';
+}
+
+async function handleChannelRefresh(event) {
+  const button = event.target.closest?.('[data-refresh-channels]');
+  if (!button || button.disabled || isDemoMode() || button.closest('[hidden]')) return;
+  const { id, section } = routeInfo();
+  if (!id || activeServerShellId !== id || !hasChannelRefresh(section) || dashboardChannels.isPending(id)) return;
+  const request = dashboardChannels.refresh(id);
+  syncChannelRefreshUI(id);
+  let feedback;
+  try {
+    const snapshot = await request;
+    feedback = channelRefreshMessage(snapshot);
+    dashboardChannels.apply(id, serverData.readServer(id));
+    if (activeServerShellId === id && routeInfo().id === id) {
+      if (activeChannelServer?.id === id) dashboardChannels.apply(id, activeChannelServer);
+      refreshMountedChannelPickers(els.detailContent.querySelector('[data-server-tab-content]'), snapshot);
+    }
+  } catch {
+    feedback = 'Could not refresh channels. Previous list kept.';
+  } finally {
+    channelRefreshFeedback.delete(id);
+    channelRefreshFeedback.set(id, feedback);
+    if (channelRefreshFeedback.size > 64) channelRefreshFeedback.delete(channelRefreshFeedback.keys().next().value);
+    syncChannelRefreshUI(id);
+  }
+}
 
 function directoryScope() {
   return dashboardDirectoryScope(activeUser(), viewMode, isDemoMode());
@@ -330,12 +370,7 @@ function attachModerationAccess(server) {
 }
 function attachSettingsForm(server, section) {
   const form = document.querySelector(`[data-settings-form="${section}"]`);
-  mountDashboardSettingsForm(form, {
-    section,
-    notify: showStatusToast,
-    onDraft: values => setDraft(server.id, section, values),
-    onSubmit: () => saveDirtyTabs(server.id),
-    onPreview(values) {
+  function preview(values) {
       if (section === 'welcome') updateWelcomePreview(server, form, values);
       if (section === 'leveling') updateLevelingPreview(server, form, values);
       if (section === 'logs') {
@@ -346,7 +381,13 @@ function attachSettingsForm(server, section) {
         const host = form.closest('[data-moderation-page]')?.querySelector('[data-moderation-status]');
         if (host) host.innerHTML = renderModerationStatus(server, values);
       }
-    },
+  }
+  mountDashboardSettingsForm(form, {
+    section,
+    notify: showStatusToast,
+    onDraft: values => setDraft(server.id, section, values),
+    onSubmit: () => saveDirtyTabs(server.id),
+    onPreview: preview,
     mountExtra() {
       if (section !== 'leveling') return;
       mountLevelingRoleManager(form, {
@@ -363,6 +404,7 @@ function attachSettingsForm(server, section) {
       });
     },
   });
+  form?.closest('[data-server-tab-content]')?.firstElementChild?.addEventListener(CHANNELS_REFRESHED, () => preview(getFormValues(form)));
 }
 
 
@@ -450,6 +492,8 @@ function updatePersistentServerChrome(section) {
 }
 
 function attachActiveSection(server, active) {
+  activeChannelServer = server;
+  syncChannelRefreshUI(server.id);
   if (server.settingsLoadError) {
     document.querySelector('[data-retry-settings]')?.addEventListener('click', () => renderServerPage(server.id, active));
     attachGlobalSaveBar(server);
@@ -474,6 +518,7 @@ async function renderServerPage(id, section = 'overview') {
   if (els.home) els.home.hidden = true;
   els.detail.hidden = false;
   const active = normalizeSection(section);
+  activeChannelServer = null;
   const renderNonce = ++serverRenderNonce;
   let finishedFullLoad = false;
   const hasPersistentShell = activeServerShellId === id && Boolean(els.detailContent.querySelector('[data-server-tab-content]'));
@@ -490,6 +535,7 @@ async function renderServerPage(id, section = 'overview') {
     });
     syncDashTabs(els.detailContent);
     attachGlobalSaveBar(snapshot);
+    syncChannelRefreshUI(snapshot.id);
   }
 
   if (hasPersistentShell) {
@@ -514,6 +560,7 @@ async function renderServerPage(id, section = 'overview') {
   try {
     const payload = await serverData.loadServer(id);
     const server = await serverData.loadSection(payload.server, active);
+    dashboardChannels.apply(id, server);
     finishedFullLoad = true;
     if (renderNonce !== serverRenderNonce) return;
     document.title = `${server.name} — ${sectionTitle(active)} — Meowz`;
@@ -607,6 +654,7 @@ export function initDashboard() {
     navigationMounted = true;
     document.addEventListener('click', handleHashTabNavigation);
     document.addEventListener('click', handleOwnerMode);
+    document.addEventListener('click', handleChannelRefresh);
     window.addEventListener('popstate', () => void dispatchRoute());
     window.addEventListener('hashchange', () => void dispatchRoute());
   }

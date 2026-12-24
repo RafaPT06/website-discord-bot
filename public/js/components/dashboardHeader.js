@@ -1,3 +1,4 @@
+import { hasChannelRefresh } from './dashboardChannelRefresh.js';
 import { escapeHtml, formatNumber } from '../utils.js';
 import { headingCopy, serverIcon } from './dashboardCards.js';
 import { getServerSection, normalizeServerSection, renderNavigationLink, serverSectionTitle } from './serverNavigation.js';
@@ -46,7 +47,7 @@ export function renderServerHeader({ server, navigation, active }) {
   const pills = `<div class="dash-pills"><span>${escapeHtml(members)}</span><span>${escapeHtml(server.accessLabel || 'Manage Server')}</span><span>Bot Installed</span></div>`;
   const tabs = navigation.map(item => renderNavigationLink({ ...item, active })).join('');
   const heading = serverHeadingModel(server.name, active);
-  return `<section class="dash-server-title" data-server-heading data-server-name="${escapeHtml(server.name)}" data-server-section="${escapeHtml(heading.active)}">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy(heading.eyebrow, heading.title, heading.description)}${pills}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>`;
+  return `<section class="dash-server-title" data-server-heading data-server-name="${escapeHtml(server.name)}" data-server-section="${escapeHtml(heading.active)}">${serverIcon(server, 'dash-title-icon')}<div class="dash-heading-copy">${headingCopy(heading.eyebrow, heading.title, heading.description)}${pills}</div></section><nav class="dash-tabs" data-server-feature-nav aria-label="Server features">${tabs}</nav>${server.demo ? '' : `<div class="dash-setup-actions" data-channel-refresh-toolbar${hasChannelRefresh(heading.active) ? '' : ' hidden'}><button type="button" class="dash-secondary-btn" data-refresh-channels>Refresh channels</button><small class="preview-note" data-channel-refresh-status role="status"></small></div>`}`;
 }
 
 /** Refresh only heading text and its layout variant; do not remount navigation or controls. */
@@ -55,6 +56,8 @@ export function updateServerHeader(root, section) {
   if (!header) return;
   const heading = serverHeadingModel(header.dataset.serverName, section);
   header.dataset.serverSection = heading.active;
+  const toolbar = root.querySelector('[data-channel-refresh-toolbar]');
+  if (toolbar) toolbar.hidden = !hasChannelRefresh(heading.active);
   const copy = header.querySelector('.dash-heading-copy');
   copy.querySelector(':scope > span').textContent = heading.eyebrow;
   copy.querySelector(':scope > h1').textContent = heading.title;

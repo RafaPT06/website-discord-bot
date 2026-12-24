@@ -1,3 +1,4 @@
+import { dashboardChannels, CHANNELS_REFRESHED } from './components/dashboardChannelRefresh.js';
 import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { escapeHtml as esc, getServerGuildId as guildIdFromPath } from './utils.js';
@@ -60,6 +61,7 @@ async function loadBackups(guildId) {
     getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/backups`),
     getDashboardServer(guildId),
   ]);
+  dashboardChannels.apply(guildId, serverResult?.server);
   const channels = Array.isArray(serverResult?.server?.channels) ? serverResult.server.channels : [];
   const data = { settings: normalizeSettings(settingsResult?.settings), channels };
   loadedByGuild.set(guildId, data);
@@ -82,6 +84,12 @@ function bindPage(host, guildId, data) {
     const statusHost = host.querySelector('[data-backups-status]');
     if (statusHost) statusHost.innerHTML = renderBackupStatus(state.current, data.channels, { demo: isDemo(), dirty: state.dirty });
   };
+  host.firstElementChild?.addEventListener(CHANNELS_REFRESHED, () => {
+    dashboardChannels.apply(guildId, data);
+    const state = drafts.get(guildId);
+    const statusHost = host.querySelector('[data-backups-status]');
+    if (state && statusHost) statusHost.innerHTML = renderBackupStatus(state.current, data.channels, { demo: isDemo(), dirty: state.dirty });
+  });
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
@@ -183,6 +191,7 @@ const page = mountFeaturePage({
   load: loadBackups,
   invalidate: guildId => loadedByGuild.delete(guildId),
   render(host, guildId, data) {
+    dashboardChannels.apply(guildId, data);
     const state = drafts.ensure(guildId, data.settings);
     host.innerHTML = renderBackupsPage(guildId, data, state.current, { demo: isDemo(), dirty: state.dirty });
     bindPage(host, guildId, data);

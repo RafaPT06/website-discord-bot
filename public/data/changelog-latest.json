@@ -1,6 +1,15 @@
 [
   {
     "date": "2026-12-24",
+    "title": "Refresh dashboard channels without losing drafts",
+    "items": [
+      "Refresh channel choices and bot delivery permission hints on demand from the server dashboard without reloading the current tab.",
+      "Keep unsaved settings and removed channel selections intact, recover unavailable channel lists, and share the newest snapshot across channel-enabled tabs.",
+      "Keep the last available list if the refresh fails, and leave the demo read-only."
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "Channel permission hints",
     "items": [
       "Show missing bot delivery permissions in dashboard channel dropdowns and on the selected destination, including the attachment requirements for modern welcome cards, leveling and avatar tracking.",

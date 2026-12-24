@@ -1,3 +1,4 @@
+import { dashboardChannels, CHANNELS_REFRESHED } from './dashboardChannelRefresh.js';
 import { escapeHtml } from '../utils.js';
 import { CHANNEL_PERMISSIONS } from './channelPermissions.js';
 import { renderChannelSelectField, textChannels } from './forms.js';
@@ -17,8 +18,9 @@ function restoreDraft(row, server) {
     const value = drafts.get(draftKey(server.id, field));
     if (value === undefined || !select || select.disabled) continue;
     if (![...select.options].some(option => option.value === value)) {
-      row.querySelector('[data-system-feedback]').textContent = 'Previous selection is unavailable. Choose a channel again.';
-      continue;
+      if (field === 'feed-level') continue;
+      const option = new Option('Unavailable channel (' + value + ')', value);
+      select.add(option);
     }
     select.value = value;
     row.querySelector('[data-system-feedback]').textContent = 'Unsaved selection restored.';
@@ -30,8 +32,8 @@ export function renderSystemDestinationEditorRow(server, row, feedback = '') {
   const channels = textChannels(server, { includeAnnouncements: row.key !== 'feed' });
   const editable = available && channels.length > 0 && !server.demo;
   const levelEditable = available && Boolean(row.channelId) && [1, 2, 3].includes(row.level) && !server.demo;
-  return `<section class="dash-system-editor-row" data-system-setting="${escapeHtml(row.key)}">
-    ${renderChannelSelectField(channels, 'system-channel-' + row.key, row.label, row.channelId || '', { placeholder: 'Not configured (reset)', disabled: !editable, hook: 'system-channel', permissions: server.demo ? null : CHANNEL_PERMISSIONS.embed })}
+  return `<section class="dash-system-editor-row" data-system-setting="${escapeHtml(row.key)}" data-system-available="${available}">
+    ${renderChannelSelectField(channels, 'system-channel-' + row.key, row.label, row.channelId || '', { placeholder: 'Not configured (reset)', disabled: !editable, hook: 'system-channel', permissions: server.demo ? null : CHANNEL_PERMISSIONS.embed, includeAnnouncements: row.key !== 'feed' })}
     <button type="button" class="dash-secondary-btn" data-system-save="${escapeHtml(row.key)}"${editable ? '' : ' disabled'}>Save channel</button>
     ${row.key === 'feed' ? `<label class="dash-field"><span>Feed level</span><select data-system-feed-level${levelEditable ? '' : ' disabled'}>${[1, 2, 3].map((level, i) => `<option value="${level}"${level === (row.level || 2) ? ' selected' : ''}>${['1 · Critical', '2 · System', '3 · Activity'][i]}</option>`).join('')}</select></label>
     <button type="button" class="dash-secondary-btn" data-system-save="feed-level"${levelEditable ? '' : ' disabled'}>Save level</button>` : ''}
@@ -51,6 +53,21 @@ export function mountSystemDestinationEditor(results, server, { normalize, rende
   const editor = results.querySelector?.('[data-system-editor]');
   if (!editor || server.demo) return;
   let pending = false;
+  let refreshNeeded = false;
+  function syncChannelAvailability() {
+    if (pending) { refreshNeeded = true; return; }
+    refreshNeeded = false;
+    for (const row of editor.querySelectorAll('[data-system-setting]')) {
+      const editable = row.dataset.systemAvailable === 'true' && textChannels(server, { includeAnnouncements: row.dataset.systemSetting !== 'feed' }).length > 0;
+      row.querySelector('[data-system-channel]').disabled = !editable;
+      row.querySelector('[data-system-save]').disabled = !editable;
+      if (editable) restoreDraft(row, server);
+    }
+  }
+  editor.addEventListener(CHANNELS_REFRESHED, () => {
+    dashboardChannels.apply(server.id, server);
+    syncChannelAvailability();
+  });
   editor.querySelectorAll('[data-system-setting]').forEach(row => restoreDraft(row, server));
   editor.addEventListener('change', event => {
     const select = event.target;
@@ -87,6 +104,7 @@ export function mountSystemDestinationEditor(results, server, { normalize, rende
       if (!saved) {
         feedback.textContent = 'Saved. Run diagnostics again to confirm the setting.';
         // Avoid another mutation based on an unconfirmed snapshot.
+        rowEl.dataset.systemAvailable = 'false';
         rowEl.querySelectorAll('select, button').forEach(control => { control.disabled = true; });
         previous.splice(0, previous.length, ...previous.filter(([control]) => !rowEl.contains(control)));
       } else {
@@ -105,6 +123,7 @@ export function mountSystemDestinationEditor(results, server, { normalize, rende
         refreshButton.disabled = false;
       }
       pending = false;
+      if (refreshNeeded && editor.isConnected) syncChannelAvailability();
     }
   });
 }

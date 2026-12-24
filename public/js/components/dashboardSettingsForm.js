@@ -30,7 +30,10 @@ export function mountDashboardSettingsForm(form, {
       for (const kind of ['welcome', 'goodbye']) {
         const channel = form.elements.namedItem(kind + 'ChannelId');
         const style = form.elements.namedItem(kind + 'Style');
-        if (channel?.tagName === 'SELECT') updateChannelOptionPermissions(channel, welcomeChannelPermissions(style?.value));
+        const permissions = welcomeChannelPermissions(style?.value);
+        const field = channel?.closest('[data-channel-picker]');
+        if (field?.dataset.channelPermissions) field.dataset.channelPermissions = permissions.join(',');
+        if (channel?.tagName === 'SELECT') updateChannelOptionPermissions(channel, permissions);
       }
     }
     onDraft(payloadForSection(section, values));

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createChannelDirectory, channelRefreshMessage, hasChannelRefresh } from '../public/js/components/dashboardChannelRefresh.js';
 import { CHANNEL_PERMISSIONS, channelPermissionHint, normalizeBotPermissions, welcomeChannelPermissions, updateChannelOptionPermissions } from '../public/js/components/channelPermissions.js';
 import { textChannels, renderChannelOptions, renderChannelSelectField, channelSelectField } from '../public/js/components/forms.js';
 
@@ -72,3 +73,36 @@ assert.match(channelSelectField(metadataServer, 'channelId', 'Channel', 'partial
 assert.doesNotMatch(channelSelectField({ ...metadataServer, demo: true }, 'channelId', 'Channel', 'partial', 'general', CHANNEL_PERMISSIONS.card), /Missing bot permissions|data-channel-permission-feedback/);
 assert.match(channelSelectField({ channels: [], channelSource: 'bot-api' }, 'channelId', 'Channel', 'saved'), /<option value=""\s*>Select channel<\/option>.*value="saved" selected/);
 console.log('Shared channel option and delivery permission hint tests passed');
+
+// The directory coalesces manual refreshes per guild, rejects mismatches,
+// keeps last-known-good data on errors, and overlays older tab payloads.
+let resolveA;
+let loads = 0;
+const directory = createChannelDirectory(id => {
+  loads++;
+  if (id === 'a') return new Promise(resolve => { resolveA = resolve; });
+  return { ok: true, guildId: id, source: 'discord-api', channels: [{ id: 'b-1', name: 'other', type: 0, botPermissions: fullPermissions }] };
+});
+const a = directory.refresh('a');
+assert.equal(directory.refresh('a'), a);
+assert.equal(directory.isPending('a'), true);
+await directory.refresh('b');
+assert.equal(loads, 2);
+assert.equal(directory.read('b').channels[0].botPermissions, null);
+resolveA({ ok: true, guildId: 'a', source: 'bot-api', channels: [{ id: 'a-1', name: 'new', type: 0, botPermissions: partial }] });
+const snapshot = await a;
+assert.equal(directory.isPending('a'), false);
+assert.equal(directory.apply('a', { channels: [], channelSource: null }).channels[0].id, 'a-1');
+assert.deepEqual(snapshot.channels[0].botPermissions, partial);
+const bad = directory.refresh('a');
+await Promise.resolve();
+resolveA({ ok: true, guildId: 'b', source: 'bot-api', channels: [] });
+await assert.rejects(bad, /Invalid channel response/);
+assert.equal(directory.read('a'), snapshot);
+assert.equal(directory.read('b').channels[0].id, 'b-1');
+assert.match(channelRefreshMessage(directory.read('b')), /unknown/);
+assert.match(channelRefreshMessage({ channels: [] }), /No text channels/);
+assert.equal(hasChannelRefresh('welcome'), true);
+assert.equal(hasChannelRefresh('music-voice'), false);
+assert.match(renderChannelOptions([{ id: '123456789012345679', name: '123456789012345678' }], '123456789012345678', { matchName: true }), /value="123456789012345678" selected>Unavailable/);
+console.log('Channel directory refresh lifecycle tests passed');

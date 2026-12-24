@@ -1,3 +1,4 @@
+import { dashboardChannels, CHANNELS_REFRESHED } from './components/dashboardChannelRefresh.js';
 import { getServerGuildId } from './utils.js';
 import { isDemoRoute } from './demoData.js';
 import { getAvatarTrackerData, addAvatarTracker, updateAvatarTracker, removeAvatarTracker } from './api.js';
@@ -18,6 +19,7 @@ function activeRoot(id) {
 }
 
 function renderPage(host, id, data) {
+  dashboardChannels.apply(id, data.server?.server);
   const draft = drafts.forGuild(id);
   const users = new Map((data.trackers?.trackers || []).map(t => [String(t.userId), trackerValues(t)]));
   for (const [user, values] of draft.rows) {
@@ -27,7 +29,7 @@ function renderPage(host, id, data) {
   host.innerHTML = renderAvatarTrackerPage(id, data, draft, { demo: readOnly });
   const root = host.querySelector('[data-avatar-page]');
   const form = root.querySelector('[data-avatar-add]');
-  const validChannels = new Set(trackerChannels(data).map(channel => channel.id));
+  let validChannels = new Set(trackerChannels(data).map(channel => channel.id));
   // Existing unavailable destinations may be paused without replacing them.
   const canSaveTracker = (row, current) => validChannels.has(current.channelId)
     || (!current.enabled && Boolean(current.channelId) && current.channelId === savedValues(row).channelId);
@@ -47,6 +49,12 @@ function renderPage(host, id, data) {
       setDisabled(row.querySelector('[data-avatar-save]'), locked || !dirty || !canSaveTracker(row, current));
     }
   }
+  root.addEventListener(CHANNELS_REFRESHED, () => {
+    dashboardChannels.apply(id, data.server?.server);
+    validChannels = new Set(trackerChannels(data).map(channel => channel.id));
+    root.querySelector('[data-avatar-no-channels]').hidden = Boolean(validChannels.size);
+    sync();
+  });
   root.addEventListener('input', capture);
   root.addEventListener('change', capture);
   function capture(event) {

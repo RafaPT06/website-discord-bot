@@ -29,7 +29,7 @@ function trackerRow(tracker, channels, draft, demo) {
       <div><h3>${esc(tracker.username || 'Roblox user')}</h3><p>Roblox ID: ${esc(id)}${profile ? ' · ' + profile : ''}</p></div>
       ${statusBadge(original.enabled)}
     </div>
-    ${renderChannelSelectField(channels, 'channelId', 'Notification channel', current.channelId, { placeholder: 'Choose channel', hook: 'avatar-channel', permissions: demo ? null : CHANNEL_PERMISSIONS.attachmentEmbed })}
+    ${renderChannelSelectField(channels, 'channelId', 'Notification channel', current.channelId, { placeholder: 'Choose channel', hook: 'avatar-channel', permissions: demo ? null : CHANNEL_PERMISSIONS.attachmentEmbed, includeAnnouncements: false })}
     ${switchField('enabled', current.enabled, 'Enable tracking', 'Send notifications for avatar changes.')}
     <small data-avatar-dirty ${dirty ? '' : 'hidden'}>Unsaved tracker changes</small>
     <div class="avatar-tracker-actions"><button type="button" class="dash-save-btn" data-avatar-save ${dirty && current.channelId ? '' : 'disabled'}>Save changes</button>
@@ -44,8 +44,8 @@ export function renderAvatarTrackerPage(guildId, data, draft, { demo = false } =
   const add = `<form class="dash-card dash-form-card avatar-tracker-form" data-avatar-add>
     ${cardHeader('', 'Add Roblox user', 'Track avatar changes in a selected Discord text channel. Meowz checks every five minutes.')}
     <label class="dash-field"><span>Roblox user</span><input name="user" required maxlength="150" value="${esc(draft.add.user)}" placeholder="Username, user ID or profile link"></label>
-    ${renderChannelSelectField(channels, 'channelId', 'Notification channel', draft.add.channelId, { placeholder: 'Choose channel', required: true, permissions: demo ? null : CHANNEL_PERMISSIONS.attachmentEmbed })}
-    ${channels.length ? '' : '<div class="dash-note dash-note-warning"><strong>No text channels available</strong><span>Check the server channels and Meowz permissions, then refresh.</span></div>'}
+    ${renderChannelSelectField(channels, 'channelId', 'Notification channel', draft.add.channelId, { placeholder: 'Choose channel', required: true, permissions: demo ? null : CHANNEL_PERMISSIONS.attachmentEmbed, includeAnnouncements: false })}
+    <div class="dash-note dash-note-warning" data-avatar-no-channels ${channels.length ? 'hidden' : ''}><strong>No text channels available</strong><span>Check the server channels and Meowz permissions, then refresh.</span></div>
     <button class="dash-save-btn" type="submit" ${channels.length ? '' : 'disabled'}>Add tracker</button>
   </form>`;
   const list = `<article class="dash-card avatar-tracker-list">

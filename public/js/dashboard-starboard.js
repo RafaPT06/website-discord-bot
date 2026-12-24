@@ -1,3 +1,4 @@
+import { dashboardChannels, CHANNELS_REFRESHED } from './components/dashboardChannelRefresh.js';
 import { createFeatureDraftStore, featureDrafts } from './components/featureDrafts.js';
 import { isDemoRoute as isDemo } from './demoData.js';
 import { updateStatusBadge } from './components/dashboardCards.js';
@@ -34,8 +35,9 @@ async function loadStarboard(guildId) {
     getJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/starboard`),
     getDashboardServer(guildId),
   ]);
+  dashboardChannels.apply(guildId, serverResult?.server);
   const channels = Array.isArray(serverResult?.server?.channels) ? serverResult.server.channels : [];
-  if (!channels.length && serverResult?.channelErrors?.length) throw new Error(serverResult.channelErrors.join(' · '));
+  if (!dashboardChannels.read(guildId) && !channels.length && serverResult?.channelErrors?.length) throw new Error(serverResult.channelErrors.join(' · '));
   const data = { settings: normalizeSettings(settingsResult?.settings), channels };
   loadedByGuild.set(guildId, data);
   return data;
@@ -64,6 +66,11 @@ function bindPage(host, guildId, data) {
     const preview = host.querySelector('[data-starboard-preview]');
     if (preview) preview.innerHTML = renderStarboardPreview(state.current, data.channels);
   };
+  host.firstElementChild?.addEventListener(CHANNELS_REFRESHED, () => {
+    dashboardChannels.apply(guildId, data);
+    const preview = host.querySelector('[data-starboard-preview]');
+    if (preview) preview.innerHTML = renderStarboardPreview(readForm(form), data.channels);
+  });
   form.addEventListener('submit', event => event.preventDefault());
   form.addEventListener('input', refresh);
   form.addEventListener('change', refresh);
@@ -73,7 +80,7 @@ async function saveStarboard(guildId, submitted = drafts.snapshot(guildId)) {
   if (!submitted) return true;
   if (isDemo()) return false;
   const payload = normalizeSettings(submitted);
-  if (payload.enabled && !starboardChannels(loadedByGuild.get(guildId)?.channels || []).some(channel => channel.id === payload.channelId)) {
+  if (payload.enabled && !starboardChannels(dashboardChannels.read(guildId)?.channels ?? loadedByGuild.get(guildId)?.channels ?? []).some(channel => channel.id === payload.channelId)) {
     throw new Error('Choose an available Starboard text channel before enabling it.');
   }
   // The bot's disabled PUT only toggles the enabled flag, so it cannot save
@@ -112,6 +119,7 @@ const page = mountFeaturePage({
   load: loadStarboard,
   invalidate: guildId => loadedByGuild.delete(guildId),
   render(host, guildId, data) {
+    dashboardChannels.apply(guildId, data);
     const state = drafts.ensure(guildId, data.settings);
     host.innerHTML = renderStarboardPage(guildId, data, state.current);
     bindPage(host, guildId, data);
