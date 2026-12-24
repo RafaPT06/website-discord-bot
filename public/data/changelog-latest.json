@@ -1,6 +1,14 @@
 [
   {
     "date": "2026-12-24",
+    "title": "Lean legacy responsive CSS",
+    "items": [
+      "Remove 445 redundant earlier declarations, including 366 important declarations, from the ordered shared stylesheet source modules.",
+      "Retain the identical later declarations, distinct breakpoints, fallback values and original ordering; regenerate the existing public stylesheet without changing the layout or adding requests."
+    ]
+  },
+  {
+    "date": "2026-12-24",
     "title": "Modular shared stylesheet sources",
     "items": [
       "Separate the shared CSS into 19 ordered source modules for foundation, navbar, controls, dialogs, loading states, dashboard features and historical responsive fixes.",

@@ -1,11 +1,7 @@
 
 /* Server settings pages */
 .server-section-tabs {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
   padding: 2px 0 4px;
-  scrollbar-width: none;
 }
 
 
@@ -159,7 +155,6 @@
   .server-section-tabs a {
     min-height: 36px;
     padding: 0 12px;
-    font-size: .86rem;
   }
 
   .settings-list div {
