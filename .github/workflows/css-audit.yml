@@ -8,6 +8,9 @@ on:
       - 'public/**/*.js'
       - 'server/**/*.js'
       - 'scripts/css-audit.js'
+      - 'scripts/build-css.js'
+      - 'scripts/test-css-build.js'
+      - 'styles/**'
       - 'scripts/build-pages.js'
       - 'scripts/test-access.js'
       - 'scripts/test-dashboard-cards.mjs'
@@ -38,6 +41,9 @@ on:
       - 'public/**/*.js'
       - 'server/**/*.js'
       - 'scripts/css-audit.js'
+      - 'scripts/build-css.js'
+      - 'scripts/test-css-build.js'
+      - 'styles/**'
       - 'scripts/build-pages.js'
       - 'scripts/test-access.js'
       - 'scripts/test-dashboard-cards.mjs'
@@ -142,6 +148,9 @@ jobs:
 
       - name: Verify generated page layouts
         run: npm run check:pages
+
+      - name: Test stylesheet source assembly and drift detection
+        run: node scripts/test-css-build.js
 
       - name: Audit stylesheets and references
         run: npm run audit:css

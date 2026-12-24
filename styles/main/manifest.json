@@ -1,0 +1,21 @@
+[
+  "foundation/base.css",
+  "components/navbar.css",
+  "foundation/layout.css",
+  "dashboard/server-management-legacy.css",
+  "components/command-controls.css",
+  "components/page-modal.css",
+  "components/footer.css",
+  "components/loading.css",
+  "responsive/legacy-base.css",
+  "dashboard/server-settings-legacy.css",
+  "dashboard/owner-and-app-layout.css",
+  "dashboard/welcome-designer.css",
+  "legacy/dashboard-foundation.css",
+  "legacy/mobile-density.css",
+  "legacy/mobile-navigation.css",
+  "legacy/mobile-drawer-final-pass.css",
+  "legacy/dashboard-flow.css",
+  "dashboard/live-previews.css",
+  "dashboard/profile-and-simulation.css"
+]

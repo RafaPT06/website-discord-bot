@@ -82,3 +82,7 @@ or a raw array of Discord channel objects. The website only exposes the dropdown
 ## Shared page layouts
 
 Edit `views/layouts/base.html`, the shared partials, page fragments in `views/pages/`, or the page configuration in `views/pages.json` instead of editing the generated public HTML directly. Run `npm run build:pages` to regenerate the seven HTML pages, and commit the source and generated files together. CI runs `npm run check:pages` to detect drift. Existing Express routes and static HTML URLs remain unchanged; no template dependency or runtime compilation is required. The demo and standalone pages retain their own assets and layout options.
+
+## Shared stylesheet source
+
+Edit the ordered CSS modules in `styles/main/` and run `npm run build:css` to regenerate `public/css/main.css`. Commit source and generated changes together. `npm run check:css` and the CSS audit reject stale bundles. The public file and its stylesheet order are unchanged, with no runtime build or added requests. See [CSS architecture](public/css/README.md) for where new CSS belongs.

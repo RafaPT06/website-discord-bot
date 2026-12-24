@@ -1,0 +1,40 @@
+
+.page-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(0,0,0,.58);
+  backdrop-filter: blur(10px);
+}
+.page-modal-backdrop[hidden] { display: none; }
+body.modal-open { overflow: hidden; }
+.page-modal {
+  width: min(520px, 100%);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 22px;
+  background: rgba(16,16,16,.96);
+  box-shadow: var(--shadow);
+}
+.page-modal-top { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; margin-bottom: 18px; }
+.page-modal h3 { margin: 0 0 6px; font-size: 1.35rem; }
+.page-modal p { margin: 0; color: var(--muted); }
+.page-modal-close {
+  width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 12px;
+  background: rgba(255,255,255,.06); color: var(--text); cursor: pointer; font-size: 1.3rem;
+}
+.page-modal-input {
+  width: 100%; min-height: 48px; padding: 0 14px; margin-bottom: 14px;
+  border: 1px solid rgba(124,124,124,.7); border-radius: 12px; outline: 0;
+  background: rgba(0,0,0,.2); color: var(--text); font-size: 1rem;
+}
+.page-modal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.page-modal-grid button, .page-modal-actions button {
+  border: 1px solid var(--border); border-radius: 12px; min-height: 46px;
+  background: rgba(255,255,255,.045); color: var(--text); cursor: pointer; font-weight: 800;
+}
+.page-modal-grid button.active, .page-modal-actions .primary { background: linear-gradient(135deg, var(--primary), var(--primary-2)); border-color: transparent; }
+.page-modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }

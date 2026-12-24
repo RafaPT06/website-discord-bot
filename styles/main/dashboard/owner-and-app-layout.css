@@ -1,0 +1,157 @@
+
+/* Owner/User dashboard view toggle */
+.owner-view-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin: 6px 0 18px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.035));
+  box-shadow: 0 18px 50px rgba(0,0,0,.22);
+}
+.owner-view-panel strong { display: block; color: var(--text); font-size: 1.05rem; margin-top: 3px; }
+.owner-view-toggle { display: inline-flex; gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 18px; background: rgba(0,0,0,.22); }
+.owner-view-toggle button {
+  border: 0;
+  border-radius: 14px;
+  color: var(--muted);
+  background: transparent;
+  padding: 11px 14px;
+  font: inherit;
+  font-weight: 900;
+  cursor: pointer;
+}
+.owner-view-toggle button.is-active {
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-2));
+  box-shadow: 0 12px 30px rgba(124,124,124,.32);
+}
+.server-row-main em {
+  display: inline-flex;
+  width: fit-content;
+  margin-top: 6px;
+  padding: 4px 8px;
+  border: 1px solid rgba(124,124,124,.28);
+  border-radius: 999px;
+  color: var(--primary-2);
+  background: rgba(124,124,124,.12);
+  font-size: .68rem;
+  font-style: normal;
+  font-weight: 900;
+}
+
+/* App-style server settings layout */
+.server-app-shell {
+  width: 100%;
+}
+.server-app-sidebar { display: none; }
+.server-app-topbar {
+  display: none;
+}
+.server-app-status {
+  color: var(--text);
+  font-weight: 900;
+}
+
+@media (min-width: 1100px) {
+  .dashboard-page:has(.server-app-shell) {
+    width: min(100% - 22px, 1600px);
+  }
+  .server-app-shell {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+    min-height: 720px;
+  }
+  .server-app-sidebar {
+    position: sticky;
+    top: 94px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: calc(100vh - 118px);
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background: rgba(10,10,10, .78);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(18px);
+  }
+  .server-sidebar-brand,
+  .server-sidebar-current {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+  }
+  .server-sidebar-current {
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: rgba(255,255,255,.045);
+  }
+  .server-sidebar-icon { width: 44px; height: 44px; border-radius: 14px; overflow: hidden; flex: 0 0 auto; display: grid; place-items: center; background: linear-gradient(135deg, var(--primary), var(--primary-2)); font-weight: 900; }
+  .server-sidebar-icon img { width: 100%; height: 100%; object-fit: cover; }
+  .server-sidebar-current small { display: block; color: var(--muted); margin-top: 3px; font-weight: 700; }
+  .server-sidebar-nav {
+    display: grid;
+    gap: 8px;
+    padding-top: 6px;
+  }
+  .server-sidebar-nav > span {
+    margin: 6px 8px;
+    color: var(--muted);
+    font-size: .72rem;
+    font-weight: 900;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+  }
+  .server-sidebar-nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    color: var(--muted);
+    font-weight: 850;
+    text-decoration: none;
+  }
+  .server-sidebar-nav a:hover,
+  .server-sidebar-nav a.is-active {
+    color: var(--text);
+    border-color: rgba(124,124,124,.28);
+    background: rgba(124,124,124,.18);
+  }
+  .server-sidebar-help {
+    margin-top: auto;
+    display: grid;
+    gap: 9px;
+    padding: 16px;
+    border: 1px solid rgba(124,124,124,.28);
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(124,124,124,.18), rgba(161,161,161,.08));
+  }
+  .server-sidebar-help span { color: var(--muted); line-height: 1.5; }
+  .server-sidebar-help a { color: var(--text); text-align: center; text-decoration: none; font-weight: 900; border-radius: 13px; padding: 10px; background: rgba(255,255,255,.08); }
+  .server-app-main { min-width: 0; }
+  .server-app-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 52px;
+    margin-bottom: 26px;
+    padding: 0 2px;
+  }
+  .server-app-main .server-detail-hero-plain {
+    margin-bottom: 24px;
+  }
+  .server-app-main .server-detail-heading-plain h2 {
+    font-size: clamp(2.4rem, 5vw, 4.5rem);
+  }
+}
