@@ -2,6 +2,7 @@ import { cardHeader, editorPair, infoRow, statusBadge } from '../../components/d
 import { configuredChannelLabel, configurationStatusRow } from '../../components/configurationStatus.js';
 import { escapeHtml } from '../../utils.js';
 import { switchField, switchGroup, channelSelectField, saveBtn } from '../../components/forms.js';
+import { CHANNEL_PERMISSIONS } from '../../components/channelPermissions.js';
 import { renderPanelActivityCard } from '../../components/panelActivity.js';
 
 const LOG_EVENTS = [
@@ -33,7 +34,7 @@ export function renderLogsPage(server, s, { simulationPanel }) {
   const settings = `<article class="dash-card dash-form-card">
     ${cardHeader('', 'Logging settings', 'Choose the events Meowz sends to the configured channel.', statusBadge(s.enabled))}
     ${switchField('enabled', s.enabled, 'Enable logs', 'Send selected events to a log channel.')}<hr/>
-    ${channelSelectField(server, 'channelId', 'Log channel', s.channelId ?? s.channel, 'logs')}
+    ${channelSelectField(server, 'channelId', 'Log channel', s.channelId ?? s.channel, 'logs', CHANNEL_PERMISSIONS.embed)}
     ${switchGroup('Log events', LOG_EVENTS.map(event => switchField(event.key, s[event.key] ?? s[event.alias], event.label, event.description)))}
     ${saveBtn()}
   </article>`;

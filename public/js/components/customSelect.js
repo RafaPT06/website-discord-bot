@@ -54,7 +54,19 @@ function sync(select) {
   const selected = select.options[select.selectedIndex] || select.options[0];
   const trigger = root.querySelector('[data-meowz-select-trigger]');
   const value = root.querySelector('[data-meowz-select-value]');
-  if (value) value.textContent = selected?.textContent?.trim() || 'Choose an option';
+  if (value) value.textContent = selected?.dataset.channelLabel || selected?.textContent?.trim() || 'Choose an option';
+  const feedback = select.closest('.dash-field')?.querySelector('[data-channel-permission-feedback]');
+  if (feedback) {
+    const hint = selected?.dataset.channelHint || '';
+    const message = hint ? hint + '. Permissions are rechecked on save.' : '';
+    if (feedback.textContent !== message) feedback.textContent = message;
+    feedback.hidden = !message;
+    feedback.id ||= root.id + '-channel-permissions';
+    if (trigger) {
+      if (message) trigger.setAttribute('aria-describedby', feedback.id);
+      else trigger.removeAttribute('aria-describedby');
+    }
+  }
   if (trigger) trigger.disabled = Boolean(select.disabled);
   root.querySelectorAll('[data-meowz-select-option]').forEach((option) => {
     const active = option.dataset.value === String(select.value);
@@ -295,5 +307,5 @@ export function initCustomSelects() {
       sync(select);
     });
   });
-  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'label', 'value', 'selected'], characterData: true });
+  observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled', 'label', 'value', 'selected', 'data-channel-hint'], characterData: true });
 }

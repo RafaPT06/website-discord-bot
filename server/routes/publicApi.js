@@ -135,7 +135,7 @@ async function getDashboardGuildData(session, options = {}) {
 }
 
 
-function normalizeDiscordChannel(channel) {
+function normalizeDiscordChannel(channel, { allowBotPermissions = false } = {}) {
   if (!channel) return null;
   const rawType = channel.type ?? channel.channelType ?? channel.typeName;
   const numericType = Number(rawType);
@@ -163,11 +163,18 @@ function normalizeDiscordChannel(channel) {
     : ['MEDIA', 'GUILDMEDIA'].includes(stringType) ? 'GUILD_MEDIA'
     : 'GUILD_TEXT';
 
+  const keys = ['ViewChannel', 'SendMessages', 'EmbedLinks', 'AttachFiles'];
+  const snapshot = allowBotPermissions ? channel.botPermissions : null;
+  const botPermissions = snapshot && typeof snapshot === 'object' && !Array.isArray(snapshot)
+    && keys.every(key => typeof snapshot[key] === 'boolean')
+    ? Object.fromEntries(keys.map(key => [key, snapshot[key]])) : null;
+
   return {
     id: String(id),
     name: String(name).replace(/^#\s*/, ''),
     type: typeName,
     position: Number.isFinite(Number(channel.position)) ? Number(channel.position) : 0,
+    botPermissions,
   };
 }
 
@@ -306,9 +313,9 @@ function fallbackAccessPayload(req, kind = 'moderation') {
   return { ok: true, defaultUsers, users: [], allowedUsers: [], fallback: true, kind };
 }
 
-function sortDashboardChannels(channels) {
+function sortDashboardChannels(channels, options) {
   return channels
-    .map(normalizeDiscordChannel)
+    .map(channel => normalizeDiscordChannel(channel, options))
     .filter(Boolean)
     .sort((a, b) => (a.position - b.position) || a.name.localeCompare(b.name));
 }
@@ -319,7 +326,7 @@ async function getDashboardServerChannels(guildId) {
   try {
     const data = await requestBotApi(`/api/guilds/${encodeURIComponent(guildId)}/channels`);
     const raw = Array.isArray(data?.channels) ? data.channels : (Array.isArray(data) ? data : []);
-    const channels = sortDashboardChannels(raw);
+    const channels = sortDashboardChannels(raw, { allowBotPermissions: true });
     if (Array.isArray(data?.channels) || Array.isArray(data)) return { channels, source: 'bot-api', errors };
     errors.push('Bot API returned an invalid channel list.');
   } catch (err) {

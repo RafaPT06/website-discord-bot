@@ -1,4 +1,5 @@
 import { escapeHtml } from '../utils.js';
+import { normalizeBotPermissions, channelPermissionHint, channelOptionText } from './channelPermissions.js';
 
 export function switchField(name, checked, label, desc) {
   return `<label class="dash-switch"><input type="checkbox" name="${escapeHtml(name)}" ${checked ? 'checked' : ''}/><i></i><span><strong>${escapeHtml(label)}</strong><small>${escapeHtml(desc)}</small></span></label>`;
@@ -45,6 +46,7 @@ export function textChannels(server, { includeAnnouncements = true, sort = true 
     .map((channel) => ({
       id: String(channel.id ?? channel.value ?? channel.name ?? ''),
       name: String(channel.name ?? channel.label ?? channel.id ?? 'channel').replace(/^#\s*/, ''),
+      botPermissions: normalizeBotPermissions(channel.botPermissions),
     }))
     .filter((channel) => channel.id && channel.name);
   return sort ? normalized.sort((a, b) => a.name.localeCompare(b.name)) : normalized;
@@ -52,33 +54,38 @@ export function textChannels(server, { includeAnnouncements = true, sort = true 
 
 // Options are shared by feature-specific layouts as well as channelSelectField.
 // Keep a missing saved value selected so editing another field cannot clear it.
-export function renderChannelOptions(channels, value, { placeholder = 'Select channel', prefix = '#', matchName = false } = {}) {
+export function renderChannelOptions(channels, value, { placeholder = 'Select channel', prefix = '#', matchName = false, permissions = null } = {}) {
   const savedValue = String(value ?? '');
   const current = normalizeChannelValue(savedValue);
   const selectedChannel = savedValue ? channels.find(channel => channel.id === savedValue)
     || (matchName && current ? channels.find(channel => normalizeChannelValue(channel.name) === current) : null) : null;
-  const options = channels.map((channel) =>
-    `<option value="${escapeHtml(channel.id)}" ${channel === selectedChannel ? 'selected' : ''}>${escapeHtml(prefix)}${escapeHtml(channel.name)}</option>`
-  ).join('');
+  const options = channels.map(channel => {
+    const label = prefix + channel.name;
+    const hint = channelPermissionHint(channel.botPermissions, permissions);
+    const metadata = permissions?.length
+      ? ` data-channel-label="${escapeHtml(label)}" data-channel-hint="${escapeHtml(hint)}" data-bot-permissions="${escapeHtml(JSON.stringify(normalizeBotPermissions(channel.botPermissions)))}"`
+      : '';
+    return `<option value="${escapeHtml(channel.id)}" ${channel === selectedChannel ? 'selected' : ''}${metadata}>${escapeHtml(channelOptionText(label, hint))}</option>`;
+  }).join('');
   const unavailable = selectedChannel || !savedValue ? '' : `<option value="${escapeHtml(savedValue)}" selected>Unavailable channel (${escapeHtml(savedValue)})</option>`;
   return `<option value="" ${!savedValue ? 'selected' : ''}>${escapeHtml(placeholder)}</option>${unavailable}${options}`;
 }
 
 /** Shared labeled channel picker for both general and feature-specific editors. */
 export function renderChannelSelectField(channels, name, label, value, {
-  placeholder = 'Select channel', matchName = false, description = '', disabled = false, required = false, hook = '',
+  placeholder = 'Select channel', matchName = false, description = '', disabled = false, required = false, hook = '', permissions = null,
 } = {}) {
   const marker = /^[a-z][a-z0-9-]*$/.test(hook) ? ` data-${hook}` : '';
-  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}"${marker}${required ? ' required' : ''}${disabled ? ' disabled' : ''}>${renderChannelOptions(channels, value, { placeholder, matchName })}</select>${description ? `<small>${escapeHtml(description)}</small>` : ''}</label>`;
+  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}"${marker}${required ? ' required' : ''}${disabled ? ' disabled' : ''}>${renderChannelOptions(channels, value, { placeholder, matchName, permissions })}</select>${permissions?.length ? '<small data-channel-permission-feedback role="status" hidden></small>' : ''}${description ? `<small>${escapeHtml(description)}</small>` : ''}</label>`;
 }
 
-export function channelSelectField(server, name, label, value, fallbackName = 'general') {
+export function channelSelectField(server, name, label, value, fallbackName = 'general', permissions = null) {
   const channels = textChannels(server);
-  if (!channels.length) {
+  if (!channels.length && !server?.channelSource) {
     const savedValue = value === undefined || value === null ? '' : String(value);
     return `<label class="dash-field"><span>${escapeHtml(label)}</span><select data-meowz-select-ignore disabled><option>Channel list unavailable</option></select><input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(savedValue)}" /><small>The saved channel is preserved, but the channel list could not be loaded.</small></label>`;
   }
-  return renderChannelSelectField(channels, name, label, value, { matchName: true });
+  return renderChannelSelectField(channels, name, label, value, { matchName: true, permissions: server?.demo ? null : permissions });
 }
 
 export function guildRoles(server) {

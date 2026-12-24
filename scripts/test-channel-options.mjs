@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { CHANNEL_PERMISSIONS, channelPermissionHint, normalizeBotPermissions, welcomeChannelPermissions, updateChannelOptionPermissions } from '../public/js/components/channelPermissions.js';
 import { textChannels, renderChannelOptions, renderChannelSelectField, channelSelectField } from '../public/js/components/forms.js';
 
 const server = { channels: [
@@ -40,4 +41,34 @@ assert.ok(field.includes('&lt;Channel&gt;'));
 assert.ok(!field.includes('value="2"'));
 assert.ok(!renderChannelSelectField(channels, 'channelId', 'Channel', '', { hook: 'x onfocus="evil"' }).includes('onfocus'));
 assert.match(renderChannelSelectField([], 'channelId', 'Channel', 'saved'), /value="saved" selected/);
-console.log('Shared channel option tests passed');
+const fullPermissions = { ViewChannel: true, SendMessages: true, EmbedLinks: true, AttachFiles: true };
+const partial = { ...fullPermissions, AttachFiles: false };
+const metadataServer = { channelSource: 'bot-api', channels: [
+  { id: 'good', name: 'good', type: 0, botPermissions: fullPermissions },
+  { id: 'partial', name: 'no-files', type: 0, botPermissions: partial },
+  { id: 'unknown', name: 'unknown', type: 0, botPermissions: { ViewChannel: true } },
+] };
+const destinations = textChannels(metadataServer);
+const hints = renderChannelOptions(destinations, 'partial', { permissions: CHANNEL_PERMISSIONS.attachmentEmbed });
+assert.match(hints, /value="partial" selected[^>]*>#no-files — Missing bot permissions: Attach Files/);
+assert.match(hints, /value="unknown" [^>]*>#unknown — Bot permissions unknown/);
+assert.match(hints, /value="good" [^>]*>#good<\/option>/);
+assert.doesNotMatch(renderChannelOptions(destinations, 'partial', { permissions: CHANNEL_PERMISSIONS.text }), /Missing bot permissions/);
+assert.equal(channelPermissionHint(partial, CHANNEL_PERMISSIONS.embed), '');
+assert.equal(channelPermissionHint(partial, CHANNEL_PERMISSIONS.card), 'Missing bot permissions: Attach Files');
+assert.equal(channelPermissionHint(null, CHANNEL_PERMISSIONS.embed), 'Bot permissions unknown');
+assert.equal(normalizeBotPermissions({ ...fullPermissions, AttachFiles: 'true' }), null);
+assert.deepEqual(normalizeBotPermissions({ ...fullPermissions, extra: 'private' }), fullPermissions);
+assert.deepEqual(welcomeChannelPermissions('Text only'), CHANNEL_PERMISSIONS.text);
+assert.deepEqual(welcomeChannelPermissions('Custom Card (Modern)'), CHANNEL_PERMISSIONS.card);
+const option = { value: 'partial', selected: true, dataset: { channelLabel: '#no-files', channelHint: '', botPermissions: JSON.stringify(partial) }, textContent: '#no-files' };
+updateChannelOptionPermissions({ options: [option] }, CHANNEL_PERMISSIONS.card);
+assert.equal(option.textContent, '#no-files — Missing bot permissions: Attach Files');
+assert.equal(option.value, 'partial');
+assert.equal(option.selected, true);
+updateChannelOptionPermissions({ options: [option] }, CHANNEL_PERMISSIONS.text);
+assert.equal(option.textContent, '#no-files');
+assert.match(channelSelectField(metadataServer, 'channelId', 'Channel', 'partial', 'general', CHANNEL_PERMISSIONS.card), /data-channel-permission-feedback/);
+assert.doesNotMatch(channelSelectField({ ...metadataServer, demo: true }, 'channelId', 'Channel', 'partial', 'general', CHANNEL_PERMISSIONS.card), /Missing bot permissions|data-channel-permission-feedback/);
+assert.match(channelSelectField({ channels: [], channelSource: 'bot-api' }, 'channelId', 'Channel', 'saved'), /<option value=""\s*>Select channel<\/option>.*value="saved" selected/);
+console.log('Shared channel option and delivery permission hint tests passed');

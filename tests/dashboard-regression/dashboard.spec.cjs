@@ -1986,7 +1986,8 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   const id = '111111111111111111';
   const channelId = '222222222222222222';
   const server = { id, name: 'Fixture Server', memberCount: 2, manageable: true, channels: [{ id: channelId, name: 'avatar-updates', type: 0 }, { id: '333333333333333333', name: 'other', type: 0 }, { id: '444444444444444444', name: 'news', type: 5 }] };
-  let trackers = [{ userId: '1234', username: 'FirstUser', channelId, enabled: true }, { userId: '5678', username: 'SecondUser', channelId, enabled: true }];
+  const deletedChannelId = '555555555555555555';
+  let trackers = [{ userId: '1234', username: 'FirstUser', channelId: deletedChannelId, enabled: true }, { userId: '5678', username: 'SecondUser', channelId, enabled: true }];
   let requests = 0;
   let loads = 0;
   let releaseMutation;
@@ -2014,6 +2015,8 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   await expect(first).toBeVisible();
   const pageInstance = await root.elementHandle();
   await expect(first.locator('[data-avatar-save]')).toBeDisabled();
+  await expect(first.locator('[data-avatar-channel]')).toHaveValue(deletedChannelId);
+  await expect(first.locator('[data-meowz-select-value]')).toContainText('Unavailable channel');
   await expect(root.locator('option[value="444444444444444444"]')).toHaveCount(0);
   const initialLoads = loads;
   const toggle = row => row.locator('input[name="enabled"]').evaluate(el => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
@@ -2034,6 +2037,7 @@ test('Avatar Tracker preserves independent drafts and prevents overlapping fake 
   await expect(second.locator('[data-avatar-save]')).toBeDisabled();
   releaseMutation();
   await expect(first.locator('.status')).toHaveText('Disabled');
+  expect(trackers[0].channelId).toBe(deletedChannelId);
   await expect(second.locator('[data-avatar-dirty]')).toBeVisible();
   await expect(second.locator('[data-avatar-save]')).toBeEnabled();
   await expect(root.locator('input[name="user"]')).toHaveValue('PendingUser');
