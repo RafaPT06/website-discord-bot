@@ -796,12 +796,6 @@ h1 { max-width: 720px; margin: 20px 0 18px; font-size: clamp(2.75rem, 8vw, 6.4re
   box-shadow: 0 20px 55px rgba(124,124,124,.24);
 }
 
-.server-detail-icon img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .server-detail-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1526,11 +1520,6 @@ body.modal-open { overflow: hidden; }
     width: 100%;
   }
 
-  .nav-links {
-    background: rgba(10,10,10, .97);
-    backdrop-filter: blur(12px);
-  }
-
   .nav-user-button {
     min-height: 58px;
     border-radius: 18px;
@@ -2105,21 +2094,6 @@ body.modal-open { overflow: hidden; }
 
 .server-row-action.danger {
   color: #fb7185;
-}
-
-@media (max-width: 720px) {
-  .ai-access-input-row {
-    grid-template-columns: 1fr;
-  }
-
-  .ai-access-user-row {
-    grid-template-columns: 42px minmax(0, 1fr);
-  }
-
-  .ai-access-user-row .server-row-action {
-    grid-column: 1 / -1;
-    width: 100%;
-  }
 }
 
 /* Mobile polish for server feature pages */
@@ -3125,7 +3099,6 @@ body.modal-open { overflow: hidden; }
 .access-row small, .access-row em { color:rgba(255,255,255,.58); font-style:normal; }
 .access-remove { min-height:36px; border-radius:10px; border:1px solid rgba(255,92,122,.22); background:rgba(255,92,122,.08); color:#fb7185; font-weight:900; }
 .access-remove:disabled { color:rgba(255,255,255,.38); border-color:rgba(255,255,255,.08); background:rgba(255,255,255,.04); }
-.dashboard-login-screen { min-height:100vh; display:grid; place-items:center; padding:24px; }
 .dashboard-login-card { width:min(520px,100%); border:1px solid rgba(255,255,255,.09); border-radius:22px; padding:28px; background:rgba(255,255,255,.06); box-shadow:var(--shadow); }
 
 @media (max-width: 980px) {
@@ -3940,9 +3913,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     height: 38px !important;
     border-radius: 12px !important;
   }
-  .mobile-account-header span {
-    font-size: .82rem !important;
-  }
 }
 
 /* ===== Mobile dashboard density pass 2026-07-07 =====
@@ -4000,9 +3970,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     transition: transform .24s ease, opacity .18s ease !important;
     box-shadow: -26px 0 80px rgba(0,0,0,.46) !important;
     background: rgba(10,10,10, .985) !important;
-  }
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
   }
   .nav[data-global-navbar] .nav-links a,
   .nav[data-global-navbar] .auth-area > a,
@@ -4274,13 +4241,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     overflow: hidden !important;
   }
 
-  .nav[data-global-navbar] .brand span:last-child {
-    min-width: 0 !important;
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
-
   .nav[data-global-navbar] .brand-icon {
     width: clamp(2rem, 9vw, 2.35rem) !important;
     height: clamp(2rem, 9vw, 2.35rem) !important;
@@ -4353,14 +4313,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     border: 1px solid transparent !important;
     font-size: clamp(.9rem, 3.7vw, 1rem) !important;
     line-height: 1.1 !important;
-  }
-
-  .nav[data-global-navbar] .nav-links > a.active,
-  .nav[data-global-navbar] .nav-links > a:hover,
-  .nav[data-global-navbar] .auth-area > a:hover,
-  .nav[data-global-navbar] .mobile-account-panel a:hover {
-    background: rgba(124,124,124, .16) !important;
-    border-color: rgba(124,124,124, .28) !important;
   }
 
   .nav[data-global-navbar] .auth-area {
@@ -4441,14 +4393,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
    Keep the drawer fluid, but force nav links to stay grouped and prevent
    active links from growing into card-sized blocks on tall mobile screens. */
 @media (max-width: 720px) {
-
-  .nav[data-global-navbar] {
-    z-index: 90 !important;
-  }
-
-  .nav[data-global-navbar] .brand {
-    overflow: visible !important;
-  }
 
   .nav[data-global-navbar] .brand span:last-child {
     max-width: 10rem !important;
@@ -5021,10 +4965,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   color: var(--muted);
   font-weight: 900;
 }
-.skeleton-stack {
-  display: grid;
-  gap: .75rem;
-}
 .skeleton-stack i { display: block; }
 .skeleton-stack .skeleton-block {
   min-height: clamp(6rem, 18dvh, 10rem);
@@ -5326,11 +5266,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     font-size: clamp(1rem, 4.5vw, 1.2rem) !important;
     overflow: hidden !important;
   }
-  .nav[data-global-navbar] .brand span:last-child {
-    overflow: hidden !important;
-    text-overflow: ellipsis !important;
-    white-space: nowrap !important;
-  }
   .nav[data-global-navbar] .brand-icon {
     width: clamp(2.2rem, 9vw, 2.65rem) !important;
     height: clamp(2.2rem, 9vw, 2.65rem) !important;
@@ -5496,7 +5431,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
   .dash-server-meta span,
   .dash-server-meta a { min-height: 2rem !important; padding: 0 .75rem !important; border-radius: 999px !important; font-size: .82rem !important; }
   .dash-tabs { display:flex !important; overflow-x:auto !important; gap:.45rem !important; padding-bottom:.35rem !important; scrollbar-width:none; }
-  .dash-tabs::-webkit-scrollbar { display:none; }
   .dash-tabs a { min-height: 2.35rem !important; padding: 0 .8rem !important; border-radius: .85rem !important; white-space: nowrap !important; font-size: .86rem !important; }
   .dash-feature-grid.compact { gap: .75rem !important; }
   .dash-feature-card { min-height: auto !important; padding: .9rem 1rem !important; }
@@ -5653,7 +5587,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     border-top: 1px solid rgba(255,255,255,.1) !important;
     flex: 0 0 auto !important;
   }
-  .nav[data-global-navbar] .auth-area { width: 100% !important; display: block !important; }
   .mobile-account-panel {
     display: flex !important;
     flex-direction: column !important;
@@ -5758,10 +5691,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     z-index: 100 !important;
     transition: transform .24s ease !important;
   }
-  .nav[data-global-navbar] .nav-links.is-open {
-    transform: translateX(0) !important;
-    pointer-events: auto !important;
-  }
 
   .mobile-drawer-head {
     display: flex !important;
@@ -5855,7 +5784,6 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     padding-top: clamp(.75rem, 2.5dvh, 1rem) !important;
     border-top: 1px solid rgba(255,255,255,.08) !important;
   }
-  .nav[data-global-navbar] .auth-area { display: block !important; width: 100% !important; }
   .nav[data-global-navbar] .mobile-account-panel {
     display: grid !important;
     gap: clamp(.35rem, 1.2dvh, .5rem) !important;
@@ -5875,11 +5803,8 @@ body.dashboard-signed-out .dash-top-actions .dash-owner-toggle {
     background: rgba(255,255,255,.055) !important;
   }
   .mobile-account-avatar { width: clamp(2rem, 8.5vw, 2.4rem) !important; height: clamp(2rem, 8.5vw, 2.4rem) !important; border-radius: .7rem !important; }
-  .mobile-account-header strong,
-  .mobile-account-header span { overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }
   .mobile-account-header strong { font-size: clamp(.9rem, 3.5vw, .98rem) !important; }
   .mobile-account-header span { font-size: clamp(.78rem, 3.2vw, .86rem) !important; color: var(--muted) !important; }
-  .nav[data-global-navbar] .logout-link { color: #fb7185 !important; }
 
   .dashboard-app-root { padding-top: clamp(.85rem, 3dvh, 1.25rem) !important; }
   .dash-shell { width: 100% !important; max-width: none !important; padding-inline: clamp(.75rem, 3.5vw, 1rem) !important; }
@@ -6463,7 +6388,6 @@ body.dashboard-app-body > .nav[data-global-navbar],
    Root fix: desktop and mobile navigation now have separate structures, so the
    mobile drawer can never leak its Menu/Account groups into the desktop topbar.
    The save bar remains in normal page flow but keeps a floating glass-card look. */
-.nav[data-global-navbar] > .nav-links.mobile-drawer-panel { display: none !important; }
 .nav[data-global-navbar] > .mobile-menu-button { display: none !important; }
 
 @media (min-width: 821px) {
@@ -6605,7 +6529,6 @@ body.dashboard-app-body .footer-card p:last-child {
 }
 
 @media (max-width: 900px) {
-  .dash-shell { width: 100% !important; padding-inline: clamp(.75rem, 3vw, 1rem) !important; }
   .dash-content { width: 100% !important; }
 
 
@@ -6653,15 +6576,6 @@ body.dashboard-app-body .footer-card p:last-child {
   .dash-content {
     min-width: 0 !important;
     overflow-x: clip !important;
-  }
-  .dash-server-title,
-  .dash-page-title,
-  .dash-card,
-  .dash-grid,
-  .dash-designer,
-  .dashboard-section-stack {
-    max-width: 100% !important;
-    min-width: 0 !important;
   }
   .dash-tabs {
     width: 100% !important;

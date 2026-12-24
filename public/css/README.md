@@ -22,3 +22,13 @@
 6. Run `npm run audit:css` before committing.
 
 The current files were moved without rewriting selectors so the refactor does not change desktop, tablet, mobile, authenticated or demo behavior.
+
+## Cascade cleanup
+
+Repeated selectors can be intentional: a base rule, a breakpoint override and a
+later state-specific correction may all be necessary. The CSS audit flags
+repetition for review, not as evidence that an earlier rule is safe to remove.
+Only remove a whole earlier rule when its declarations (including priority)
+are covered by a later rule with the same selector and conditional scope.
+Keep media/support conditions and declaration order intact, and check the
+public pages and both dashboard modes at desktop, tablet and mobile widths.
