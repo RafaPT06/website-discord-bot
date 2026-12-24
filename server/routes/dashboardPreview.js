@@ -1,7 +1,7 @@
 const express = require('express');
 const { discordAvatarUrl } = require('../services/discordProfile');
 const { requestBotApi, requestBotApiBuffer } = require('../api/botApi');
-const { requirePreviewAccess, requireDashboardServerAccess } = require('../middleware/access');
+const { requirePreviewAccess, requireDashboardPreviewServerAccess } = require('../middleware/access');
 
 const router = express.Router();
 
@@ -44,7 +44,7 @@ router.post('/api/dashboard/preview/:kind', requirePreviewAccess, async (req, re
     if (requestedGuild) {
       req.params.guildId = requestedGuild;
       let allowed = false;
-      await requireDashboardServerAccess(req, res, () => { allowed = true; });
+      await requireDashboardPreviewServerAccess(req, res, () => { allowed = true; });
       if (!allowed) return;
     }
     const guildId = demo ? null : req.guildId || null;

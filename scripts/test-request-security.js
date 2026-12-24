@@ -118,7 +118,7 @@ async function testPreview() {
       if (name === '../services/discordProfile') return { discordAvatarUrl: () => null };
       if (name === '../middleware/access') return {
         requirePreviewAccess() {},
-        async requireDashboardServerAccess(req, res, next) {
+        async requireDashboardPreviewServerAccess(req, res, next) {
           scopeCalls++;
           if (!allow) return res.status(403).json({ ok: false });
           req.guildId = req.params.guildId; next();

@@ -2,7 +2,7 @@ const express = require('express');
 const { requestBotApi, getBotApiDiagnostics } = require('../api/botApi');
 const { readSession } = require('../authSession');
 const { getCurrentDiscordUser, fetchDiscordAvatar, discordAvatarUrl } = require('../services/discordProfile');
-const { getOwnerId: resolveOwnerId, isBotOwner: checkOwner, hasManageGuild, requireAuth } = require('../middleware/access');
+const { getOwnerId: resolveOwnerId, isBotOwner: checkOwner, hasManageGuild, requireAuth, requiresFreshGuildPermissions } = require('../middleware/access');
 
 const router = express.Router();
 const DISCORD_API = 'https://discord.com/api/v10';
@@ -79,7 +79,7 @@ async function getDashboardGuildData(session, options = {}) {
   const ownerMode = options.ownerMode === true && isBotOwner(session);
   const [botData, userGuilds] = await Promise.all([
     requestBotApi('/api/guilds'),
-    getUserGuilds(session),
+    getUserGuilds(session, { fresh: options.freshPermissions === true }),
   ]);
 
   const rawBotGuilds = Array.isArray(botData.guilds) ? botData.guilds : [];
@@ -353,7 +353,10 @@ function botGuildToDashboardServer(guild, session, manageableIds = new Set()) {
 async function requireManageableInstalledServer(req, res, next) {
   try {
     const ownerMode = isBotOwner(req.sessionData);
-    const data = await getDashboardGuildData(req.sessionData, { ownerMode });
+    const data = await getDashboardGuildData(req.sessionData, {
+      ownerMode,
+      freshPermissions: !ownerMode && requiresFreshGuildPermissions(req),
+    });
     let server = data.installed.find((guild) => guild.id === req.params.guildId);
 
     if (!server && ownerMode) {
