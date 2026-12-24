@@ -66,6 +66,14 @@ export function getDashboardServer(guildId) {
   return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}`, { cacheMs: 10000, timeoutMs: 9000 });
 }
 
+// An explicit refresh reads only channel data, not saved settings or the whole dashboard.
+export function getDashboardChannels(guildId) {
+  if (isDemoRoute()) return Promise.reject(new Error('Demo channel data is read-only.'));
+  return fetchJson(`/api/dashboard/servers/${encodeURIComponent(guildId)}/channels`, {
+    cacheMs: 2500, force: true, timeoutMs: 16000,
+  });
+}
+
 // Always read fresh saved diagnostics. Demo mode never contacts the bot API.
 export function getPanelDiagnostics(guildId) {
   if (isDemoRoute()) return Promise.resolve({

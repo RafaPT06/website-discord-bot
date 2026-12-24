@@ -50,7 +50,7 @@ export function renderStarboardPage(guildId, data, settings) {
     ${cardHeader('', 'Starboard settings', 'Repost messages that reach a reaction threshold into a dedicated channel.', statusBadge(settings.enabled))}
     ${switchField('enabled', settings.enabled, 'Enable Starboard', 'Watch reactions and repost qualifying messages.')}
     <hr>
-    ${renderChannelSelectField(channels, 'channelId', 'Starboard Channel', settings.channelId, { placeholder: 'Choose a channel', disabled: !settings.enabled, description: 'Only Discord text channels can be used.', permissions: data.demo ? null : CHANNEL_PERMISSIONS.embed })}
+    ${renderChannelSelectField(channels, 'channelId', 'Starboard Channel', settings.channelId, { placeholder: 'Choose a channel', disabled: !settings.enabled, description: 'Only Discord text channels can be used.', permissions: data.demo ? null : CHANNEL_PERMISSIONS.embed, includeAnnouncements: false, sort: false })}
     <div class="dash-editor-fields">
     <label class="dash-field"><span>Reaction Emoji</span><input name="emoji" value="${esc(settings.emoji)}" maxlength="64" autocomplete="off" inputmode="text" ${disabled}><small>Unicode emoji or a custom Discord emoji name. Pasted custom emoji markup is saved as its name.</small></label>
     <label class="dash-field"><span>Reaction Threshold</span><input name="threshold" type="number" min="1" max="50" step="1" value="${esc(settings.threshold)}" ${disabled}><small>Matching reactions required to repost.</small></label>

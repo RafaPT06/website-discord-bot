@@ -9,7 +9,7 @@ function sharedDashboardRead(path) {
   const root = dashboardGuildRoot(path);
   if (!root) return false;
   const section = path.slice(root.length);
-  return !section || /^\/(?:welcome|leveling|level-rewards|roles|ai-image-access|image-access|logs|moderation|moderation-access|starboard|backups)$/.test(section) ||
+  return !section || /^\/(?:channels|welcome|leveling|level-rewards|roles|ai-image-access|image-access|logs|moderation|moderation-access|starboard|backups)$/.test(section) ||
     /^\/layout(?:\/snapshots(?:\/[^/]+(?:\/(?:diff|restore-plan))?)?)?$/.test(section);
 }
 

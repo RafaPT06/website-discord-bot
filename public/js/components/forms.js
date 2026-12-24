@@ -58,7 +58,7 @@ export function renderChannelOptions(channels, value, { placeholder = 'Select ch
   const savedValue = String(value ?? '');
   const current = normalizeChannelValue(savedValue);
   const selectedChannel = savedValue ? channels.find(channel => channel.id === savedValue)
-    || (matchName && current ? channels.find(channel => normalizeChannelValue(channel.name) === current) : null) : null;
+    || (matchName && current && !/^\d{15,25}$/.test(savedValue) ? channels.find(channel => normalizeChannelValue(channel.name) === current) : null) : null;
   const options = channels.map(channel => {
     const label = prefix + channel.name;
     const hint = channelPermissionHint(channel.botPermissions, permissions);
@@ -71,21 +71,50 @@ export function renderChannelOptions(channels, value, { placeholder = 'Select ch
   return `<option value="" ${!savedValue ? 'selected' : ''}>${escapeHtml(placeholder)}</option>${unavailable}${options}`;
 }
 
+function pickerMetadata({ placeholder = 'Select channel', permissions = null, includeAnnouncements = true, sort = true } = {}) {
+  return ` data-channel-picker data-channel-placeholder="${escapeHtml(placeholder)}" data-channel-permissions="${escapeHtml((permissions || []).join(','))}" data-channel-announcements="${includeAnnouncements}" data-channel-sort="${sort}"`;
+}
+
 /** Shared labeled channel picker for both general and feature-specific editors. */
 export function renderChannelSelectField(channels, name, label, value, {
-  placeholder = 'Select channel', matchName = false, description = '', disabled = false, required = false, hook = '', permissions = null,
+  placeholder = 'Select channel', matchName = false, description = '', disabled = false, required = false, hook = '', permissions = null, includeAnnouncements = true, sort = true,
 } = {}) {
   const marker = /^[a-z][a-z0-9-]*$/.test(hook) ? ` data-${hook}` : '';
-  return `<label class="dash-field"><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}"${marker}${required ? ' required' : ''}${disabled ? ' disabled' : ''}>${renderChannelOptions(channels, value, { placeholder, matchName, permissions })}</select>${permissions?.length ? '<small data-channel-permission-feedback role="status" hidden></small>' : ''}${description ? `<small>${escapeHtml(description)}</small>` : ''}</label>`;
+  return `<label class="dash-field"${pickerMetadata({ placeholder, permissions, includeAnnouncements, sort })}><span>${escapeHtml(label)}</span><select name="${escapeHtml(name)}"${marker}${required ? ' required' : ''}${disabled ? ' disabled' : ''}>${renderChannelOptions(channels, value, { placeholder, matchName, permissions })}</select>${permissions?.length ? '<small data-channel-permission-feedback role="status" hidden></small>' : ''}${description ? `<small>${escapeHtml(description)}</small>` : ''}</label>`;
 }
 
 export function channelSelectField(server, name, label, value, fallbackName = 'general', permissions = null) {
   const channels = textChannels(server);
   if (!channels.length && !server?.channelSource) {
     const savedValue = value === undefined || value === null ? '' : String(value);
-    return `<label class="dash-field"><span>${escapeHtml(label)}</span><select data-meowz-select-ignore disabled><option>Channel list unavailable</option></select><input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(savedValue)}" /><small>The saved channel is preserved, but the channel list could not be loaded.</small></label>`;
+    return `<label class="dash-field"${pickerMetadata({ permissions: server?.demo ? null : permissions })}><span>${escapeHtml(label)}</span><select data-meowz-select-ignore disabled><option>Channel list unavailable</option></select><input type="hidden" name="${escapeHtml(name)}" value="${escapeHtml(savedValue)}" /><small>The saved channel is preserved, but the channel list could not be loaded.</small></label>`;
   }
   return renderChannelSelectField(channels, name, label, value, { matchName: true, permissions: server?.demo ? null : permissions });
+}
+
+// Replace only native option choices, keeping the live selected value even
+// when Discord deleted that channel. No input/change event is emitted.
+export function refreshChannelSelectFields(root, channelList) {
+  for (const field of root.querySelectorAll('[data-channel-picker]')) {
+    const select = field.querySelector('select');
+    if (!select) continue;
+    const permissions = (field.dataset.channelPermissions || '').split(',').filter(Boolean);
+    const includeAnnouncements = field.dataset.channelAnnouncements !== 'false';
+    const sort = field.dataset.channelSort !== 'false';
+    const placeholder = field.dataset.channelPlaceholder || 'Select channel';
+    const options = { permissions, includeAnnouncements, sort, placeholder };
+    const channels = textChannels({ channels: channelList }, options);
+    const hidden = field.querySelector('input[type="hidden"]');
+    if (hidden) {
+      // The initial list was unavailable. Replace just this field, not the
+      // parent form, to make the recovered picker interactive.
+      field.outerHTML = renderChannelSelectField(channels, hidden.name, field.querySelector('span')?.textContent || 'Channel', hidden.value, options);
+    } else {
+      const current = select.value;
+      select.innerHTML = renderChannelOptions(channels, current, options);
+      select.value = current;
+    }
+  }
 }
 
 export function guildRoles(server) {

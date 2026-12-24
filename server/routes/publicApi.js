@@ -488,6 +488,7 @@ router.get('/dashboard/servers/:guildId/channels', requireAuth, requireManageabl
   const status = channelData.source ? 200 : 502;
   res.status(status).json({
     ok: Boolean(channelData.source),
+    guildId: req.params.guildId,
     channels: channelData.channels,
     source: channelData.source,
     errors: channelData.errors,
